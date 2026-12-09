@@ -8,6 +8,7 @@
   <meta property="og:title" content="Taylor Amarel | Ranked Research, Benchmarks &amp; Open Datasets">
   <meta property="og:description" content="Flagship ranked links to Harbor 0.20.0 multi-document benchmarks, 101,896 zero-PII Parquet rows, live Cloudflare Edge verification studios, and peer-audited AI safety work.">
   <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318181B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23F7F6F3'%3ET%3C/text%3E%3C/svg%3E">
   <style>
     :root {
       --bg: #F7F6F3;
@@ -275,6 +276,7 @@
 
     .tier-section {
       margin-bottom: 28px;
+      scroll-margin-top: 72px;
     }
     .tier-section[hidden] {
       display: none;
@@ -403,19 +405,28 @@
       background: var(--subtle);
       color: var(--muted);
       font-family: var(--mono);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.025em;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      white-space: normal;
+      line-height: 1.35;
     }
     td {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
       color: var(--ink);
+    }
+    td a,
+    .card-links a,
+    .footer-links a {
+      display: inline-block;
+      padding: 4px 2px;
+      min-height: 28px;
+      line-height: 1.45;
     }
     tr:last-child td {
       border-bottom: none;
@@ -485,6 +496,9 @@
       }
     }
     @media (max-width: 640px) {
+      .site-header {
+        position: static;
+      }
       main {
         padding: 20px 16px 48px;
       }
