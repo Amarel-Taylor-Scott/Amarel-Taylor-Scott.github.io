@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a broken check, script failure, documentation inaccuracy, or broken link.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Summary
+      description: Concise description of the observed defect and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction Steps
+      description: Exact commands, file paths, or URLs needed to reproduce the issue.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Python version, OS, Docker version (if applicable), and commit SHA.
+      placeholder: "Python 3.12, Ubuntu 24.04, commit abc1234"
+    validations:
+      required: false

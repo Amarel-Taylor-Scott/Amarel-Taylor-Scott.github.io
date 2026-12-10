@@ -1,0 +1,47 @@
+name: Repository Governance & Integrity Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  governance-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify required governance artifacts, zero secrets, and zero sealed holdouts
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          for req in ["README.md", "LICENSE", "CITATION.cff", "SECURITY.md", "CONTRIBUTING.md"]:
+              p = root / req
+              assert p.exists() and p.stat().st_size > 100, f"Missing or empty {req}"
+
+          secret_re = re.compile(r"(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})")
+          for p in root.rglob("*"):
+              if ".git" in p.parts or p.is_dir():
+                  continue
+              low = p.name.lower()
+              assert "sealed" not in low and "private_holdout" not in low, f"Sealed path forbidden: {p}"
+              if p.suffix.lower() in {".md", ".cff", ".yml", ".yaml", ".json", ".html", ".py", ".txt"}:
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  if p.name not in {"governance-audit.yml", "test_audit_shield.py"}:
+                      assert not secret_re.search(txt), f"Secret pattern detected in {p}"
+
+          readme = (root / "README.md").read_text(encoding="utf-8")
+          assert "\u2014" not in readme and "&mdash;" not in readme, "Em dashes forbidden in README.md"
+          assert any(k in readme for k in ["@techreport{", "@software{", "@dataset{", "@misc{"]), "BibTeX missing in README.md"
+          html = (root / "index.html").read_text(encoding="utf-8")
+          assert "<main" in html and "<header" in html and "<footer" in html, "Missing landmarks"
+          assert "'Inter'" not in html and "Inter," not in html, "Forbidden Inter font"
+          assert not re.search(r"border-left:\s*[34]px\s+solid", html), "Forbidden left-border rail" 
+          print("GOVERNANCE_AUDIT_PASS")
+          PY

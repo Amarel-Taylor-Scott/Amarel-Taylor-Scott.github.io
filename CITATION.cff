@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this repository, dataset, or technical report in your research, please cite it as below."
+title: "Taylor Amarel Research, Benchmarks & Open Datasets Portfolio Hub"
+type: software
+version: "2026.12"
+date-released: "2026-12-10"
+license: "MIT"
+repository-code: "https://github.com/Amarel-Taylor-Scott/Amarel-Taylor-Scott.github.io"
+url: "https://amarel-taylor-scott.github.io/"
+authors:
+  - family-names: "Amarel"
+    given-names: "Taylor"
+    affiliation: "Teleion Labs Incorporated"
+    email: "taylor@teleionlabs.com"
+abstract: "Static GitHub Pages hub ranking Taylor Amarel and Teleion Labs Incorporated flagship Harbor benchmarks, zero-PII open Parquet datasets, technical reports, and live Cloudflare Edge verification studios."
+keywords:
+  - research-portfolio
+  - ai-benchmarks
+  - ai-safety
+  - harbor
+  - open-datasets
+  - teleion-labs
+preferred-citation:
+  type: report
+  title: "FieldOps-MatrixBench v2: A Five-Outcome Counterfactual Matrix and Isolated Container Benchmark for Multi-Document Agent Verification"
+  authors:
+    - family-names: "Amarel"
+      given-names: "Taylor"
+      affiliation: "Teleion Labs Incorporated"
+  institution:
+    name: "Teleion Labs Incorporated"
+  year: 2026
+  month: 12
+  url: "https://benchmarks.teleionlabs.com/FieldOps_MatrixBench_v2_ArXiv_Technical_Report_2026.pdf"
