@@ -99,10 +99,15 @@
       justify-content: space-between;
       gap: 12px 20px;
     }
+    code {
+      overflow-wrap: anywhere;
+    }
+
     .brand {
       display: flex;
-      align-items: baseline;
-      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
       text-decoration: none;
       color: var(--ink);
     }
@@ -397,6 +402,7 @@
     }
     table {
       width: 100%;
+      min-width: 640px;
       border-collapse: collapse;
       font-size: 0.875rem;
       text-align: left;
@@ -444,6 +450,78 @@
       border-radius: 9px;
       padding: 20px 22px;
       margin-top: 28px;
+    }
+    .verify-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      min-width: 0;
+    }
+    .verify-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 6px;
+    }
+    .verify-intro {
+      margin: 0 0 14px;
+      font-size: 0.875rem;
+      color: var(--muted);
+      max-width: 86ch;
+    }
+    .verify-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .verify-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .verify-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+    .verify-cell h3 {
+      font-size: 0.98rem;
+      margin: 0 0 5px;
+    }
+    .verify-cell p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .verify-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .verify-links a {
+      display: inline-block;
+      padding: 3px 0;
+      min-height: 26px;
+      overflow-wrap: anywhere;
     }
     .policy-grid {
       display: grid;
@@ -507,8 +585,12 @@
       }
       .flagship-card,
       .panel,
-      .policy-box {
+      .policy-box,
+      .verify-strip {
         padding: 16px;
+      }
+      .verify-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -538,7 +620,7 @@
 
   <main id="main">
     <section class="hero">
-      <p class="kicker">Principal Investigator · Ranked Public Portfolio · Verified December 9, 2026</p>
+      <p class="kicker">Principal Investigator · Ranked Public Portfolio · Release v2026.12 · Verified December 10, 2026</p>
       <h1>Deterministic AI evaluation, multi-document benchmarks, and agent governance</h1>
       <p class="lead">
         I build containerized multi-document benchmarks, deterministic verification harnesses, and zero-Personally-Identifiable-Information (zero-PII) open datasets for physical engineering, cross-border labor compliance, and adversarial entity resolution. Links below are ranked by direct technical impact and independent verifiability so reviewers can inspect the highest-signal artifacts first.
@@ -554,6 +636,66 @@
         <a class="btn" href="https://app.teleionlabs.com/matrixbench">Live Explorer (app.teleionlabs.com)</a>
         <a class="btn" href="mailto:taylor@teleionlabs.com">taylor@teleionlabs.com</a>
         <a class="btn" href="https://www.kaggle.com/taylorsamarel">Kaggle Profile</a>
+      </div>
+    </section>
+
+    <section id="empirical-alignment" class="verify-strip" aria-labelledby="alignment-heading">
+      <div class="verify-head">
+        <h2 id="alignment-heading">Empirical Alignment &amp; Release Verification</h2>
+        <span class="tag tag-pass">5/5 Flagships 8/8 · 12 Citations/TR</span>
+      </div>
+      <p class="verify-intro">
+        All five flagship repositories pass 8/8 binary governance gates (92.30/100 mean hybrid score) with semantic GitHub Releases, paired with five peer-cited technical reports (100.0/100 alignment), our open 101,896-row Kaggle dataset, and live Cloudflare Edge v55 verification studios.
+      </p>
+      <div class="verify-grid">
+        <article class="verify-cell">
+          <div>
+            <p class="verify-kicker">Semantic GitHub Releases · 5/5 CI Green</p>
+            <h3>Tagged releases across all five flagship repositories</h3>
+            <p>Versioned releases pair Continuous Integration (CI) checks, MIT or CC-BY 4.0 licenses, CITATION.cff metadata, security policies, and SHA-256 verification manifests.</p>
+          </div>
+          <div class="verify-links">
+            <a href="https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor/releases/tag/v2.0.0">MatrixBench v2.0.0</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/harbor-audit-shield/releases/tag/v0.1.0">Audit Shield v0.1.0</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/teleion-open-engineering-and-safety-datasets/releases/tag/v2.0.0">Datasets v2.0.0</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/ai-safety-papers-and-monographs-2026/releases/tag/v2026.12">Papers v2026.12</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/Amarel-Taylor-Scott.github.io/releases/tag/v2026.12">Portfolio v2026.12</a>
+          </div>
+        </article>
+        <article class="verify-cell">
+          <div>
+            <p class="verify-kicker">2026 Technical Report Series · 12 External Citations Each</p>
+            <h3>Five two-column reports verified at 100.0/100 (9/9 gates)</h3>
+            <p>Includes TR 2026-02 (<em>When Inference-Time Verification Works and Fails: Recursive PACER-MoE with Deterministic Micro-Experts</em>) and TR 2026-03 (<em>Degree-Guarded Graph Blocking for Adversarial Entity Resolution: Preventing Commercial-Hub Hairballs</em>), each backed by 12 external peer-reviewed citations.</p>
+          </div>
+          <div class="verify-links">
+            <a href="https://amarel-taylor-scott.github.io/ai-safety-papers-and-monographs-2026/">Open 2026 Reading Room</a>
+            <a href="https://benchmarks.teleionlabs.com/Recursive_PACER_MoE_Deterministic_Verification_2026.pdf">TR 2026-02 PDF</a>
+            <a href="https://benchmarks.teleionlabs.com/Hub_Guarded_Adversarial_Entity_Resolution_2026.pdf">TR 2026-03 PDF</a>
+          </div>
+        </article>
+        <article class="verify-cell">
+          <div>
+            <p class="verify-kicker">Open Benchmark Corpus · 101,896 Rows · 0 PII</p>
+            <h3>Live Kaggle dataset and Zstandard Parquet distribution</h3>
+            <p>Twelve Zstandard-compressed Apache Parquet files (~3.4 MB total) covering 50,000 adversarial resolution entities, 12,000 supervisor procedure graphs, 25,000 engineering rows, and SHA-256 receipts.</p>
+          </div>
+          <div class="verify-links">
+            <a href="https://www.kaggle.com/datasets/taylorsamarel/fieldops-matrixbench-v2-open-datasets">Open 101,896-Row Kaggle Dataset</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/teleion-open-engineering-and-safety-datasets/releases/tag/v2.0.0">Release v2.0.0 Manifest</a>
+          </div>
+        </article>
+        <article class="verify-cell">
+          <div>
+            <p class="verify-kicker">Live Cloudflare Edge v55 · HTTP 200 Verified</p>
+            <h3>Cognitive Execution Graph Studio &amp; MatrixBench Explorer</h3>
+            <p>Live Edge v55 compiler serving 160-node, 302-edge Directed Acyclic Graphs (DAGs) with six supervisors (four unilateral vetoes) alongside the 100/100/100/100 Lighthouse MatrixBench Explorer.</p>
+          </div>
+          <div class="verify-links">
+            <a href="https://app.teleionlabs.com/procedures-graph">Open Live Edge v55 Studio</a>
+            <a href="https://app.teleionlabs.com/matrixbench">Launch MatrixBench Explorer</a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -599,15 +741,16 @@
           <div>
             <div class="card-top">
               <span class="rank-badge">RANK #2 · CONTAINERIZED BENCHMARK REPO</span>
-              <span class="tag tag-pass">GitHub Actions CI Green</span>
+              <span class="tag tag-pass">v2.0.0 · GitHub Actions CI Green</span>
             </div>
             <h3>Amarel-Taylor-Scott/matrixbench-5axis-harbor</h3>
             <p class="card-desc">
-              MIT-licensed Harbor 0.20.0 benchmark suite with 30 compiled six-file workspaces (PDF spec, ASCII DXF CAD drawing, CSV ledger, email thread, certificate, memo). Mechanically enforces separate grader containers (<code>environment_mode = "separate"</code>), offline execution (<code>network_mode = "no-network"</code>), read-only workspaces, 0/30 no-action pass, 30/30 reference pass, UK AISI Inspect AI and EleutherAI <code>lm-evaluation-harness</code> adapters, and an execution-verified Kaggle companion notebook.
+              MIT-licensed Harbor 0.20.0 benchmark suite (Release <code>v2.0.0</code>) with 30 compiled six-file workspaces (PDF spec, ASCII DXF CAD drawing, CSV ledger, email thread, certificate, memo). Mechanically enforces separate grader containers (<code>environment_mode = "separate"</code>), offline execution (<code>network_mode = "no-network"</code>), read-only workspaces, 0/30 no-action pass, 30/30 reference pass, UK AISI Inspect AI and EleutherAI <code>lm-evaluation-harness</code> adapters, and an execution-verified Kaggle companion notebook.
             </p>
           </div>
           <div class="card-links">
             <a href="https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor">Inspect GitHub Repository</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor/releases/tag/v2.0.0">Release v2.0.0</a>
             <a href="https://amarel-taylor-scott.github.io/harbor-audit-shield/">Harbor Audit Shield CLI</a>
             <a href="https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor/blob/main/adapters/eval_harness_adapters.py">Inspect AI &amp; lm-eval Adapters</a>
           </div>
@@ -634,16 +777,17 @@
           <div>
             <div class="card-top">
               <span class="rank-badge">RANK #4 · OPEN ZERO-PII PARQUET DATASETS</span>
-              <span class="tag tag-pass">101,896 Rows · 0 PII · CI Green</span>
+              <span class="tag tag-pass">v2.0.0 · 101,896 Rows · 0 PII</span>
             </div>
             <h3>teleion-open-engineering-and-safety-datasets</h3>
             <p class="card-desc">
-              Twelve Zstandard-compressed Apache Parquet files (~3.4 MB total) with automated schema and privacy verification in continuous integration: 50,000-entity adversarial resolution graph (250 commercial hubs, 600 phoenix shell rings), 12,000 supervisor procedure graphs, 25,000 engineering detail and material test rows, 8,000 anti-overfitting synthetic rows, 3,036 mined DOT and EPA clauses, 2,000 CAD DXF/SVG/BOM packets, and 7 SHA-256 telemetry receipts.
+              Twelve Zstandard-compressed Apache Parquet files (~3.4 MB total, Release <code>v2.0.0</code>) with automated schema and privacy verification in continuous integration: 50,000-entity adversarial resolution graph (250 commercial hubs, 600 phoenix shell rings), 12,000 supervisor procedure graphs, 25,000 engineering detail and material test rows, 8,000 anti-overfitting synthetic rows, 3,036 mined DOT and EPA clauses, 2,000 CAD DXF/SVG/BOM packets, and 7 SHA-256 telemetry receipts.
             </p>
           </div>
           <div class="card-links">
             <a href="https://amarel-taylor-scott.github.io/teleion-open-engineering-and-safety-datasets/">Open Data Card Site</a>
             <a href="https://www.kaggle.com/datasets/taylorsamarel/fieldops-matrixbench-v2-open-datasets">Live Kaggle Dataset (101K Rows)</a>
+            <a href="https://github.com/Amarel-Taylor-Scott/teleion-open-engineering-and-safety-datasets/releases/tag/v2.0.0">Release v2.0.0</a>
             <a href="https://github.com/Amarel-Taylor-Scott/teleion-open-engineering-and-safety-datasets">GitHub Repository</a>
           </div>
         </article>
@@ -706,19 +850,19 @@
               <td class="mono">#8</td>
               <td>
                 <a href="https://amarel-taylor-scott.github.io/ai-safety-papers-and-monographs-2026/">2026 ArXiv-Style Technical Reports &amp; Reading Room</a><br>
-                <a href="https://github.com/Amarel-Taylor-Scott/ai-safety-papers-and-monographs-2026">ai-safety-papers-and-monographs-2026</a>
+                <a href="https://github.com/Amarel-Taylor-Scott/ai-safety-papers-and-monographs-2026">ai-safety-papers-and-monographs-2026</a> · <a href="https://github.com/Amarel-Taylor-Scott/ai-safety-papers-and-monographs-2026/releases/tag/v2026.12">Release v2026.12</a>
               </td>
-              <td>Five two-column STIXGeneral technical reports (TR 2026-01 through TR 2026-05) with formal equations, vector figures, Wilson 95% CIs, exact McNemar's tests, and SHA-256 receipts covering MatrixBench v2, PACER-MoE, 50K entity resolution, Harbor Audit Shield, and Cognitive Execution Graphs (19 total verified PDFs).</td>
-              <td><span class="tag tag-pass">5 Two-Col TRs · 19 PDFs</span></td>
+              <td>Five two-column STIXGeneral technical reports (TR 2026-01 through TR 2026-05, Release <code>v2026.12</code>) with 12 external peer-reviewed citations per report, formal equations, vector figures, Wilson 95% CIs, exact McNemar's tests, and SHA-256 receipts, including TR 2026-02 (<em>When Inference-Time Verification Works and Fails: Recursive PACER-MoE with Deterministic Micro-Experts</em>) and TR 2026-03 (<em>Degree-Guarded Graph Blocking for Adversarial Entity Resolution: Preventing Commercial-Hub Hairballs</em>) across 19 total verified PDFs.</td>
+              <td><span class="tag tag-pass">v2026.12 · 12 Refs/TR</span></td>
             </tr>
             <tr>
               <td class="mono">#9</td>
               <td>
                 <a href="https://amarel-taylor-scott.github.io/harbor-audit-shield/">Harbor Audit Shield (MIT CLI &amp; CI Gate)</a><br>
-                <a href="https://github.com/Amarel-Taylor-Scott/harbor-audit-shield">Amarel-Taylor-Scott/harbor-audit-shield</a>
+                <a href="https://github.com/Amarel-Taylor-Scott/harbor-audit-shield">Amarel-Taylor-Scott/harbor-audit-shield</a> · <a href="https://github.com/Amarel-Taylor-Scott/harbor-audit-shield/releases/tag/v0.1.0">Release v0.1.0</a>
               </td>
-              <td>Zero-dependency Python linter enforcing separate verifier containers, offline execution, read-only workspaces, and zero secret leakage across any Harbor 0.20.0 benchmark suite (verified 30/30 PASS on MatrixBench v2).</td>
-              <td><span class="tag tag-pass">MIT CLI · CI Green</span></td>
+              <td>Zero-dependency Python linter (Release <code>v0.1.0</code>) enforcing separate verifier containers, offline execution, read-only workspaces, and zero secret leakage across any Harbor 0.20.0 benchmark suite (verified 30/30 PASS on MatrixBench v2).</td>
+              <td><span class="tag tag-pass">v0.1.0 · MIT CLI</span></td>
             </tr>
             <tr>
               <td class="mono">#10</td>
