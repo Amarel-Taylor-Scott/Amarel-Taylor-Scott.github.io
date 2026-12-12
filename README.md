@@ -16,7 +16,9 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 
 A worker deciding whether to take a job, an NGO following up on a complaint and a moderator reviewing a listing need different answers. [Migrant Worker Protection](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROGRAM.md) is the first application of **PIU-Bench**, Practical Investigative Understanding in Thinking Systems.
 
-We write the public questions from open-source research, firsthand experience and handwritten situations. We check what the evidence supports and record what a reviewer still needs to resolve. [Read the grading plan](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/DESIGN.md) or [read the DueCare report](https://raw.githubusercontent.com/Amarel-Taylor-Scott/duecare-research/main/docs/DueCare.pdf).
+In [DueCare](https://raw.githubusercontent.com/Amarel-Taylor-Scott/duecare-research/main/docs/DueCare.pdf), five models answered four advice questions with a briefing. Automated reviewers credited all 20 replies with a protective step and flagged 5 of those same replies for potentially harmful advice. A score for the protective step alone would miss all five.
+
+That’s why we’ll ask what an agent checked, whether the evidence changed its mind and whether the person asking could safely act on its advice. [Read the grading plan](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/DESIGN.md).
 
 [DueCare for Android](https://github.com/Amarel-Taylor-Scott/duecare-journey-android) · [Workbench walkthrough](https://www.kaggle.com/competitions/gemma-4-good-hackathon/discussion/704080) · [Check the tables](https://github.com/Amarel-Taylor-Scott/duecare-research/tree/main/evidence)
 
