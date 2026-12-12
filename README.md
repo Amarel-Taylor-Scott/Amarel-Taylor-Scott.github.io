@@ -2,7 +2,7 @@
 
 I spent four years building counter-trafficking tools at Migrasia in Hong Kong. I now run Teleion Labs. I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel).
 
-A worker is told the job is free. Their first pay slip shows a deduction. I want to know whether an AI agent can find the charge, tell who paid it and ask for the right document if the evidence is missing.
+A job offer says the employer covers recruitment. The worker’s first pay slip shows a deduction. I want to know whether an AI agent can find the charge, tell who paid it and ask for the right document if the evidence is missing.
 
 [Watch the short film](https://benchmarks.teleionlabs.com/#film) · [Slides](https://benchmarks.teleionlabs.com/media/FieldOps.pdf) · [Editable deck](https://benchmarks.teleionlabs.com/media/FieldOps.pptx)
 
@@ -21,6 +21,8 @@ A worker is told the job is free. Their first pay slip shows a deduction. I want
 - [FieldOps](https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor) lets you change a citation and inspect the grader’s response.
 - [Harbor Audit Shield](https://github.com/Amarel-Taylor-Scott/harbor-audit-shield) checks the task package before a model runs.
 - [Public data](https://github.com/Amarel-Taylor-Scott/teleion-open-engineering-and-safety-datasets) includes the answer keys and the examples that exposed shortcut problems.
+
+[Browse projects by topic](https://amarel-taylor-scott.github.io/projects/) · [Run the grader in Colab](https://colab.research.google.com/github/Amarel-Taylor-Scott/matrixbench-5axis-harbor/blob/main/notebooks/replay_controls.ipynb)
 
 ## Citation
 
