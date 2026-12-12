@@ -8,6 +8,8 @@ A migrant worker’s paycheck is $40 short. Payroll says it was an optional clas
 
 This is the first benchmark in [The Bad Investigator Problem](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark). In another fictional case, a model found two records showing a $17 rate, saw the worker received $14 and still missed the shortfall. [Check the wage case on Kaggle](https://www.kaggle.com/code/taylorsamarel/the-bad-investigator-problem).
 
+A short script passed all 1,036,800 variants of our public exercises. [See how it worked and why we need fresh cases](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/SCALE.md).
+
 We want to reuse those evidence checks in future studies of cross-border activity, white-collar crime and anti-money laundering reviews. Each would have its own cases and scores. [Read the plan](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROTOCOL.md).
 
 [Watch the film](https://benchmarks.teleionlabs.com/#film) · [Slides](https://benchmarks.teleionlabs.com/investigation/Investigation.pdf) · [Editable deck](https://benchmarks.teleionlabs.com/investigation/Investigation.pptx)
@@ -18,7 +20,7 @@ We want to reuse those evidence checks in future studies of cross-border activit
 2. [DueCare | Open-source tools for migrant-worker protection](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1779103293133)
 3. [Migrant Worker Protection | Try the wage case on Kaggle](https://www.kaggle.com/code/taylorsamarel/the-bad-investigator-problem)
 4. [What does a citation prove? | A test of the grader](https://www.kaggle.com/code/taylorsamarel/fieldops-what-does-a-citation-prove)
-5. [Reading noisy records | How many cases need a person?](https://benchmarks.teleionlabs.com/papers/Degraded_OCR_Transliteration_and_Missing_Officer_Verification_2026.pdf)
+5. [DueCare | 85,417 rubric grades across eight models](https://www.kaggle.com/datasets/taylorsamarel/duecare-harness-benchmark-grades)
 
 [Research library](https://benchmarks.teleionlabs.com/papers/#library) · [DueCare code](https://github.com/TaylorAmarelTech/duecare) · [Browse projects by topic](https://amarel-taylor-scott.github.io/projects/)
 
