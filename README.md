@@ -4,7 +4,7 @@ I run Teleion Labs and I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle
 
 ## [The Bad Investigator Problem](https://benchmarks.teleionlabs.com/)
 
-Does an agent keep looking after it finds evidence for its first guess? **Migrant Worker Protection** is the first benchmark. [The program](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROGRAM.md) sets out the stretch goals in cross-border fraud, financial misconduct, open-source intelligence and market research.
+Does an agent keep looking after it finds evidence for its first guess? **Migrant Worker Protection** is the first benchmark. [The program](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROGRAM.md) sets out the stretch goals in cross-border fraud, white-collar crime, anti-money laundering and market research.
 
 We repeated the same search five times on each of 34 US Department of Labor questions. DeepSeek picked the paired answer more often overall. On the question about understanding a contract, it missed all five times. GPT-OSS found the answer four times. [Inspect the five runs](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/selection/REPEATS.md).
 
