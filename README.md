@@ -1,28 +1,26 @@
 # Taylor Amarel
 
-I run Teleion Labs and I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel). Four years building counter-trafficking tools at Migrasia in Hong Kong led me to a question I still work on.
+I run Teleion Labs and I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel). I spent four years building counter-trafficking tools at Migrasia. My gpt-oss red team and DueCare work led to a question I’m still trying to answer. When records conflict, what would actually help a worker?
 
 ## [Migrant Worker Protection](https://benchmarks.teleionlabs.com/)
 
-A migrant worker’s paycheck is $40 short. Payroll says it was an optional class. Which document would change your mind?
+For 34 questions published by the US Department of Labor, we checked whether a model could find the agency’s answer twice, with the passages in opposite orders. GPT-OSS did so for 24 questions. DeepSeek did so for 28. This measures passage selection. Whether a worker gets better advice is still open.
 
-This is the first benchmark in [The Bad Investigator Problem](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark). In another fictional case, a model found two records showing a $17 rate, saw the worker received $14 and still missed the shortfall. [Check the wage case on Kaggle](https://www.kaggle.com/code/taylorsamarel/the-bad-investigator-problem).
+[Check the results](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/tree/main/selection) · [Watch the film](https://benchmarks.teleionlabs.com/#film) · [Download the slides](https://benchmarks.teleionlabs.com/investigation/Investigation.pdf)
 
-A short script passed all 1,036,800 variants of our public exercises. [See how it worked and why we need fresh cases](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/SCALE.md).
+## [Evaluation Evidence Kit](https://github.com/Amarel-Taylor-Scott/evaluation-evidence-kit)
 
-We want to reuse those evidence checks in future studies of cross-border activity, white-collar crime and anti-money laundering reviews. Each would have its own cases and scores. [Read the plan](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROTOCOL.md).
-
-[Watch the film](https://benchmarks.teleionlabs.com/#film) · [Slides](https://benchmarks.teleionlabs.com/investigation/Investigation.pdf) · [Editable deck](https://benchmarks.teleionlabs.com/investigation/Investigation.pptx)
+Trace each number back to the original file. Recount repeated observations, inspect failures and run the release checks offline.
 
 ## Selected work
 
 1. [OpenAI gpt-oss-20b red teaming | 2025 Honorable Mention](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/llm-complicity-in-modern-slavery-from-native-blind)
 2. [DueCare | Open-source tools for migrant-worker protection](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1779103293133)
-3. [Migrant Worker Protection | Try the wage case on Kaggle](https://www.kaggle.com/code/taylorsamarel/the-bad-investigator-problem)
-4. [What does a citation prove? | A test of the grader](https://www.kaggle.com/code/taylorsamarel/fieldops-what-does-a-citation-prove)
-5. [DueCare | How we counted 85,417 grades across eight models](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/SCALE.md#what-duecare-already-has)
+3. [Why 300 red-team grades cover 94 prompts](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/analysis/observed_scores.ipynb)
+4. [Can search find the answer a labour agency published?](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/analysis/published_pairs.ipynb)
+5. [Migrant Worker Protection | How we would judge an investigation](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/METHOD.md)
 
-[Research library](https://benchmarks.teleionlabs.com/papers/#library) · [DueCare code](https://github.com/TaylorAmarelTech/duecare) · [Browse projects by topic](https://amarel-taylor-scott.github.io/projects/)
+[Research library](https://benchmarks.teleionlabs.com/papers/#library) · [DueCare code](https://github.com/TaylorAmarelTech/duecare) · [Browse projects](https://amarel-taylor-scott.github.io/projects/)
 
 ## Citation
 
