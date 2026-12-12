@@ -2,9 +2,11 @@
 
 I run Teleion Labs and I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel). I spent four years building counter-trafficking tools at Migrasia. My gpt-oss red team and DueCare work led to a question I’m still trying to answer. When records conflict, what would actually help a worker?
 
-## [Migrant Worker Protection](https://benchmarks.teleionlabs.com/)
+## [The Bad Investigator Problem](https://benchmarks.teleionlabs.com/)
 
-For 34 questions published by the US Department of Labor, we checked whether a model could find the agency’s answer twice, with the passages in opposite orders. GPT-OSS did so for 24 questions. DeepSeek did so for 28. This measures passage selection. Whether a worker gets better advice is still open.
+Does an agent keep looking after it finds evidence for its first guess? **Migrant Worker Protection** is the first benchmark. [The program](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROGRAM.md) sets out the stretch goals in cross-border fraud, financial misconduct, open-source intelligence and market research.
+
+We repeated the same search five times on each of 34 US Department of Labor questions. DeepSeek picked the paired answer more often overall. On the question about understanding a contract, it missed all five times. GPT-OSS found the answer four times. [Inspect the five runs](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/selection/REPEATS.md).
 
 [Check the results](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/tree/main/selection) · [Watch the film](https://benchmarks.teleionlabs.com/#film) · [Download the slides](https://benchmarks.teleionlabs.com/investigation/Investigation.pdf)
 
