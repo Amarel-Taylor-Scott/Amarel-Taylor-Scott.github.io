@@ -20,7 +20,7 @@ We want to reuse those evidence checks in future studies of cross-border activit
 2. [DueCare | Open-source tools for migrant-worker protection](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1779103293133)
 3. [Migrant Worker Protection | Try the wage case on Kaggle](https://www.kaggle.com/code/taylorsamarel/the-bad-investigator-problem)
 4. [What does a citation prove? | A test of the grader](https://www.kaggle.com/code/taylorsamarel/fieldops-what-does-a-citation-prove)
-5. [DueCare | 85,417 rubric grades across eight models](https://www.kaggle.com/datasets/taylorsamarel/duecare-harness-benchmark-grades)
+5. [DueCare | How we counted 85,417 grades across eight models](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/SCALE.md#what-duecare-already-has)
 
 [Research library](https://benchmarks.teleionlabs.com/papers/#library) · [DueCare code](https://github.com/TaylorAmarelTech/duecare) · [Browse projects by topic](https://amarel-taylor-scott.github.io/projects/)
 
