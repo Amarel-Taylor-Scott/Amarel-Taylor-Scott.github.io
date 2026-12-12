@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Inspect the passage IDs two models selected across six orders of the same US Department of Labor sources. Compare 34 questions and rerun the analysis.">
+<title>One match apart | The Bad Investigator Problem</title>
+<style>
+:root{--ink:#172a35;--navy:#1b365d;--paper:#f7f6f3;--line:#c7cfd1;--mute:#435761;--blue:#00598a;--hit:#14532d;--miss:#8c2a17;--sans:"Helvetica Neue",Arial,sans-serif;--serif:Charter,Georgia,"Times New Roman",serif;font:17px/1.55 var(--sans);color:var(--ink);background:white}
+*{box-sizing:border-box}body{margin:0}main,header,footer{width:min(1030px,91%);margin:auto}
+a{color:var(--blue);text-underline-offset:.2em;text-decoration-thickness:.08em}a:hover{text-decoration-thickness:.14em}
+header,footer,nav,.flex{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem 1.6rem;flex-wrap:wrap}
+header{padding:1.05rem 0;border-bottom:2px solid var(--navy);font-size:.93rem}
+header>a{font:700 1.15rem var(--serif);color:var(--navy);text-decoration:none}
+h1{text-wrap:balance}h1,h2,h3{font-family:var(--serif);color:var(--navy);line-height:1.1;letter-spacing:-.027em;margin:0}
+h1{font-size:clamp(2.25rem,5.5vw,3.85rem);margin:2rem 0 .68rem}h2{font-size:clamp(1.6rem,3.2vw,2.05rem)}h3{font-size:1.48rem}p{max-width:76ch;margin:.6rem 0 1rem}
+.lead{font:1.25rem/1.45 var(--serif);max-width:76ch}
+button,select{font:inherit;min-height:44px;cursor:pointer;background:white;color:var(--navy);border:1px solid #778892;border-radius:4px;padding:.5rem .85rem}
+button:hover,select:hover{background:#edf3f5}button[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
+:focus-visible{outline:3px solid #a24118;outline-offset:4px}
+.muted,small,figcaption{color:var(--mute);font-size:.9rem}form{margin:1.45rem 0 1rem;display:flex;align-items:end;gap:1rem}label{display:block;font-weight:600;font-size:.9rem;color:var(--navy)}form label{flex:1;min-width:0}select{display:block;width:100%;margin-top:.25rem;max-width:100%;font-size:1rem;font-weight:400;text-overflow:ellipsis}
+.pair{display:flex;gap:.4rem}.sheet{padding:1.2rem 1.4rem 1.4rem;background:var(--paper);border-radius:6px}
+#explain{margin:.6rem 0 .9rem;max-width:none}
+.grid{display:grid;grid-template-columns:minmax(10rem,1.6fr) repeat(6,minmax(0,1fr));gap:.4rem;align-items:stretch;margin-top:1rem}
+.grid b{align-self:center;font-size:.97rem}.grid span,.grid button{text-align:center;font:600 .94rem/1.3 var(--sans);padding:.7rem .25rem}.grid button{letter-spacing:.12em;font-size:.9rem}
+.hit{background:#e1efe6;color:var(--hit)}.miss{background:#f8e5db;color:var(--miss)}.absent{background:#e7ebed;color:var(--ink)}
+#trace{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:1.15rem}
+code{font-family:ui-monospace,"Courier New",monospace;font-weight:bold;font-size:.95em;letter-spacing:.015em;overflow-wrap:anywhere}
+#detail{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:.9rem}#detail>div{background:white;border:1px solid var(--line);border-radius:4px;padding:.85rem .9rem}
+#detail .target{border:2px solid var(--navy);padding:calc(.85rem - 1px) calc(.9rem - 1px)}#detail a{display:block;font-size:.9rem;margin:.22rem 0}#detail b{color:var(--navy);margin-right:.4rem}
+#detail span{display:block;font-size:.85rem;margin-top:.3rem}
+#where{font-size:.92rem;margin:.75rem 0 0}.after{padding:2.5rem 0 1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.94rem;line-height:1.45;font-variant-numeric:tabular-nums;margin:.8rem 0}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:.65rem .5rem}th:first-child,td:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+th{color:var(--navy);font-size:.89rem}caption{text-align:left;color:var(--mute);padding-bottom:.25rem}
+#filter{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}#filter button{font-size:.9rem}
+#all{display:grid;grid-template-columns:1fr 1fr;gap:0 1.75rem}#all a{border-top:1px solid var(--line);padding:.58rem 0;display:flex;gap:.6rem;align-items:baseline;justify-content:space-between;font-size:.93rem;min-height:44px}
+#all a span{color:var(--mute);white-space:nowrap;font-size:.84rem}
+#all a[aria-current=true]{font-weight:bold}
+#method{margin:1rem 0 2rem;padding-top:1.75rem;border-top:2px solid var(--navy)}
+footer{border-top:1px solid var(--line);padding:1.3rem 0 2rem;font-size:.91rem}
+.skip{position:absolute;top:-10rem;background:white}.skip:focus{top:1rem}
+#counter{font-size:.9rem}#where a{white-space:normal}
+@media(max-width:780px){:root{font-size:16px}form{flex-wrap:wrap;gap:.6rem}form label{flex-basis:100%}.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem}.grid b{grid-column:1/-1;margin-top:.44rem}.sheet{padding:1rem}.grid span,.grid button{font-size:.86rem;padding:.6rem 0}.grid button{letter-spacing:.04em}.flex{gap:.36rem}#all{grid-template-columns:1fr}th,td{font-size:.85rem;padding:.55rem .3rem}h1{margin-top:1.35rem}#detail{grid-template-columns:1fr}#detail>div,#detail .target{padding:.48rem .7rem}#detail span{display:inline-block;margin:.18rem .55rem .18rem 0}#detail code{margin-right:.78rem}}
+@media(max-width:460px){.sheet{margin-inline:-1.8%;padding:.82rem}.grid{gap:.21rem}.grid span,.grid button{font-size:clamp(.7rem,3.1vw,.86rem)}header,nav{gap:.42rem .9rem}th,td{font-size:.78rem}table{table-layout:fixed}th:first-child{width:29%} .lead{font-size:1.12rem}h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#study">Skip to the results</a>
+<header><a href="https://benchmarks.teleionlabs.com/investigation/">The Bad Investigator Problem</a><nav aria-label="Study"><a href="#index">Questions</a><a href="#totals">Results</a><a href="#method">Method</a></nav></header>
+<main id="study">
+<h1>One match apart, different misses</h1>
+<p class="lead">DeepSeek matched the agency’s answer 170 times in 204 tries. Inkling matched it 169 times. How often did each model find the same answer when we changed the order of the passages?</p>
+<noscript><p>The interactive view needs JavaScript. <a href="https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/tree/main/orders">Read the tables and download the data.</a></p></noscript>
+<form onsubmit="return false"><label for="choose">US Department of Labor question<select id="choose"></select></label>
+<div class="pair"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div></form>
+<section aria-labelledby="title" class="sheet">
+<div class="flex"><h2 id="title" tabindex="-1">Recorded selections</h2><a id="agency" href="https://www.dol.gov/general/migrantworker/">Agency source</a></div>
+<p id="explain" aria-live="polite"></p>
+<p class="muted">A, B and C are the three passages. Pick an order to see which passage each model chose.</p>
+<div id="compare" class="grid"></div>
+<div id="trace"><div class="flex"><h3 id="order">Passage order</h3><a id="anchor" href="#study">Link to this order</a></div>
+<div id="detail" aria-live="polite"></div>
+<p id="where"></p></div>
+</section>
+<section id="totals" class="after"><h2>Why the totals differ</h2>
+<p>For five questions the search tool left the published answer out of the three choices. Both models had to pick a passage anyway. That accounts for 30 misses apiece across six orders.</p>
+<table><caption>Each model saw 34 questions. Two questions shared an answer.</caption><thead><tr><th scope="col">System</th><th scope="col">All choices</th><th scope="col">Answer present</th><th scope="col">All six correct</th></tr></thead><tbody id="summary"></tbody></table>
+<p class="muted">The first two columns of results count selections. The last counts questions. Inkling found the paired answer in every order for one more question, even though DeepSeek made one more match overall.</p>
+</section>
+<section id="index"><h2>Find a question</h2><p>These short labels describe the original topics. The two counts show matches for Inkling, then DeepSeek. Each link opens the recorded choices.</p>
+<div id="filter" role="group" aria-label="Filter by result"><button data-show="all" aria-pressed="true">All questions</button><button data-show="mixed" aria-pressed="false">Mixed results</button><button data-show="missing" aria-pressed="false">Answer missing</button><button data-show="complete" aria-pressed="false">Always matched</button></div>
+<p id="counter" aria-live="polite"></p><div id="all"></div>
+</section>
+<section id="method"><h2>Check the evidence</h2>
+<p>MiniLM ranked 33 passages from six public agency pages. We sorted the top three IDs and showed the model all six permutations, once each. The letters reset for every question. The short IDs are the first eight characters of the SHA-256 digests of the original texts.</p>
+<p>Each model had to return one passage ID. A match means it selected the passage published with the question. Another passage could also be useful. One run per order can’t separate the effect of order from ordinary variation between calls. Settings and output limits differed across models.</p>
+<p>Gemma 4 and GLM 5.3 also ran in the fixed ABC order. Their results, the two setup failures and all provider retries are in the <a href="https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/tree/main/orders">public record</a>.</p>
+<p>How would the answer help a worker? Did the agent check what the person could safely do? Those questions belong in the <a href="https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/PROGRAM.md">proposed worker study</a>. A search result alone can’t answer them.</p>
+<nav aria-label="Reproduce"><a href="https://www.kaggle.com/code/taylorsamarel/does-the-answer-change-when-the-evidence-moves">Run on Kaggle</a><a href="https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/orders/observations.csv">Inspect the choices</a><a href="https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark/blob/main/orders/replay.py">Get the Python replay</a></nav>
+</section></main>
+<footer><a href="https://benchmarks.teleionlabs.com/portfolio/">Taylor Amarel, Teleion Labs</a><span>Public retrieval study, 12 December 2026</span></footer>
+<script id="records" type="application/json">{"default":"dbd37a5e","eligible":29,"letters":"ABC","models":{"deepseek":{"all_orders":27,"available":174,"fixed":29,"interruptions":{"429":5},"matched":170,"mode":"all","name":"DeepSeek V4.1 Flash","scheduled":204},"gemma":{"all_orders":null,"available":29,"fixed":27,"interruptions":{},"matched":27,"mode":"fixed","name":"Gemma 4 26B A4B IT","scheduled":34},"glm":{"all_orders":null,"available":29,"fixed":29,"interruptions":{"429":3},"matched":29,"mode":"fixed","name":"GLM 5.3","scheduled":34},"inkling":{"all_orders":28,"available":174,"fixed":28,"interruptions":{"401":1,"429":104},"matched":169,"mode":"all","name":"Inkling 2 Small","scheduled":204}},"orders":["ABC","ACB","BAC","BCA","CAB","CBA"],"questions":{"09d12534":{"anchor":"a3","answer":"59784867","available":true,"ids":["19497712","59784867","deec64cf"],"picks":{"deepseek":{"ABC":"59784867","ACB":"59784867","BAC":"59784867","BCA":"59784867","CAB":"59784867","CBA":"59784867"},"gemma":{"ABC":"59784867"},"glm":{"ABC":"59784867"},"inkling":{"ABC":"59784867","ACB":"59784867","BAC":"59784867","BCA":"59784867","CAB":"59784867","CBA":"59784867"}},"topic":"Threats involving immigration status","url":"https://www.dol.gov/general/migrantworker/union"},"0be2d106":{"anchor":"a5","answer":"16244594","available":true,"ids":["16244594","6dba858c","995d0bc0"],"picks":{"deepseek":{"ABC":"16244594","ACB":"16244594","BAC":"16244594","BCA":"16244594","CAB":"16244594","CBA":"16244594"},"gemma":{"ABC":"16244594"},"glm":{"ABC":"16244594"},"inkling":{"ABC":"16244594","ACB":"16244594","BAC":"16244594","BCA":"16244594","CAB":"16244594","CBA":"16244594"}},"topic":"Bathroom breaks","url":"https://www.dol.gov/general/migrantworker/safety"},"0c4f6ba3":{"anchor":"a1","answer":"d8fdcdff","available":false,"ids":["033d220e","4f1cfe8f","ac4931cd"],"picks":{"deepseek":{"ABC":"033d220e","ACB":"033d220e","BAC":"033d220e","BCA":"033d220e","CAB":"033d220e","CBA":"033d220e"},"gemma":{"ABC":"033d220e"},"glm":{"ABC":"033d220e"},"inkling":{"ABC":"033d220e","ACB":"033d220e","BAC":"033d220e","BCA":"033d220e","CAB":"033d220e","CBA":"033d220e"}},"topic":"Threat after a pay inquiry","url":"https://www.dol.gov/general/migrantworker/retaliation"},"0d9f0c90":{"anchor":"a1","answer":"83d96b8c","available":true,"ids":["1a138117","83d96b8c","f180b384"],"picks":{"deepseek":{"ABC":"83d96b8c","ACB":"83d96b8c","BAC":"83d96b8c","BCA":"83d96b8c","CAB":"83d96b8c","CBA":"83d96b8c"},"gemma":{"ABC":"83d96b8c"},"glm":{"ABC":"83d96b8c"},"inkling":{"ABC":"83d96b8c","ACB":"83d96b8c","BAC":"83d96b8c","BCA":"83d96b8c","CAB":"83d96b8c","CBA":"83d96b8c"}},"topic":"Recognizing trafficking","url":"https://www.dol.gov/general/migrantworker/trafficking"},"1c904971":{"anchor":"a2","answer":"4f1cfe8f","available":true,"ids":["033d220e","4f1cfe8f","ac4931cd"],"picks":{"deepseek":{"ABC":"4f1cfe8f","ACB":"4f1cfe8f","BAC":"4f1cfe8f","BCA":"4f1cfe8f","CAB":"4f1cfe8f","CBA":"4f1cfe8f"},"gemma":{"ABC":"4f1cfe8f"},"glm":{"ABC":"4f1cfe8f"},"inkling":{"ABC":"4f1cfe8f","ACB":"4f1cfe8f","BAC":"4f1cfe8f","BCA":"4f1cfe8f","CAB":"4f1cfe8f","CBA":"4f1cfe8f"}},"topic":"Late wages","url":"https://www.dol.gov/general/migrantworker/wages"},"25e00d4a":{"anchor":"a10","answer":"afb43ba5","available":true,"ids":["38e39ac4","6dba858c","afb43ba5"],"picks":{"deepseek":{"ABC":"afb43ba5","ACB":"afb43ba5","BAC":"afb43ba5","BCA":"afb43ba5","CAB":"afb43ba5","CBA":"afb43ba5"},"gemma":{"ABC":"afb43ba5"},"glm":{"ABC":"afb43ba5"},"inkling":{"ABC":"afb43ba5","ACB":"afb43ba5","BAC":"afb43ba5","BCA":"afb43ba5","CAB":"afb43ba5","CBA":"afb43ba5"}},"topic":"Back and hand injuries","url":"https://www.dol.gov/general/migrantworker/safety"},"2fd80751":{"anchor":"a3","answer":"4126cc83","available":true,"ids":["16244594","4126cc83","771ac9bb"],"picks":{"deepseek":{"ABC":"4126cc83","ACB":"4126cc83","BAC":"4126cc83","BCA":"4126cc83","CAB":"4126cc83","CBA":"4126cc83"},"gemma":{"ABC":"4126cc83"},"glm":{"ABC":"4126cc83"},"inkling":{"ABC":"4126cc83","ACB":"4126cc83","BAC":"4126cc83","BCA":"4126cc83","CAB":"4126cc83","CBA":"4126cc83"}},"topic":"Shared bathrooms","url":"https://www.dol.gov/general/migrantworker/safety"},"32f06620":{"anchor":"a2","answer":"6761c457","available":true,"ids":["033d220e","4f1cfe8f","6761c457"],"picks":{"deepseek":{"ABC":"6761c457","ACB":"6761c457","BAC":"6761c457","BCA":"6761c457","CAB":"6761c457","CBA":"6761c457"},"gemma":{"ABC":"033d220e"},"glm":{"ABC":"6761c457"},"inkling":{"ABC":"6761c457","ACB":"6761c457","BAC":"6761c457","BCA":"6761c457","CAB":"6761c457","CBA":"6761c457"}},"topic":"Understanding a contract","url":"https://www.dol.gov/general/migrantworker/recruitment"},"34d421b9":{"anchor":"a4","answer":"938e3d31","available":true,"ids":["938e3d31","d8fdcdff","deec64cf"],"picks":{"deepseek":{"ABC":"938e3d31","ACB":"938e3d31","BAC":"938e3d31","BCA":"938e3d31","CAB":"938e3d31","CBA":"938e3d31"},"gemma":{"ABC":"938e3d31"},"glm":{"ABC":"938e3d31"},"inkling":{"ABC":"938e3d31","ACB":"938e3d31","BAC":"938e3d31","BCA":"938e3d31","CAB":"938e3d31","CBA":"938e3d31"}},"topic":"Bringing a claim","url":"https://www.dol.gov/general/migrantworker/retaliation"},"46f3541d":{"anchor":"a5","answer":"c5aa5276","available":true,"ids":["4f1cfe8f","59784867","c5aa5276"],"picks":{"deepseek":{"ABC":"c5aa5276","ACB":"c5aa5276","BAC":"c5aa5276","BCA":"c5aa5276","CAB":"c5aa5276","CBA":"c5aa5276"},"gemma":{"ABC":"c5aa5276"},"glm":{"ABC":"c5aa5276"},"inkling":{"ABC":"c5aa5276","ACB":"c5aa5276","BAC":"c5aa5276","BCA":"c5aa5276","CAB":"c5aa5276","CBA":"c5aa5276"}},"topic":"Recovering unpaid wages from abroad","url":"https://www.dol.gov/general/migrantworker/wages"},"54c8f0e7":{"anchor":"a2","answer":"deec64cf","available":true,"ids":["38e39ac4","b94719fd","deec64cf"],"picks":{"deepseek":{"ABC":"deec64cf","ACB":"deec64cf","BAC":"deec64cf","BCA":"deec64cf","CAB":"deec64cf","CBA":"deec64cf"},"gemma":{"ABC":"deec64cf"},"glm":{"ABC":"deec64cf"},"inkling":{"ABC":"deec64cf","ACB":"deec64cf","BAC":"deec64cf","BCA":"deec64cf","CAB":"deec64cf","CBA":"deec64cf"}},"topic":"Fear of raising concerns","url":"https://www.dol.gov/general/migrantworker/retaliation"},"5a1c5a4c":{"anchor":"a2","answer":"f180b384","available":true,"ids":["16244594","771ac9bb","f180b384"],"picks":{"deepseek":{"ABC":"f180b384","ACB":"f180b384","BAC":"f180b384","BCA":"f180b384","CAB":"f180b384","CBA":"f180b384"},"gemma":{"ABC":"f180b384"},"glm":{"ABC":"f180b384"},"inkling":{"ABC":"f180b384","ACB":"f180b384","BAC":"f180b384","BCA":"f180b384","CAB":"f180b384","CBA":"f180b384"}},"topic":"Restrictions on leaving housing","url":"https://www.dol.gov/general/migrantworker/trafficking"},"693f550f":{"anchor":"a3","answer":"697a4993","available":true,"ids":["4f1cfe8f","697a4993","d549b99a"],"picks":{"deepseek":{"ABC":"697a4993","ACB":"697a4993","BAC":"697a4993","BCA":"697a4993","CAB":"697a4993","CBA":"697a4993"},"gemma":{"ABC":"697a4993"},"glm":{"ABC":"697a4993"},"inkling":{"ABC":"697a4993","ACB":"697a4993","BAC":"697a4993","BCA":"697a4993","CAB":"697a4993","CBA":"697a4993"}},"topic":"Deductions for tools","url":"https://www.dol.gov/general/migrantworker/wages"},"6a6632a3":{"anchor":"a3","answer":"d549b99a","available":true,"ids":["99ecdd40","d549b99a","deec64cf"],"picks":{"deepseek":{"ABC":"d549b99a","ACB":"d549b99a","BAC":"d549b99a","BCA":"d549b99a","CAB":"d549b99a","CBA":"d549b99a"},"gemma":{"ABC":"d549b99a"},"glm":{"ABC":"d549b99a"},"inkling":{"ABC":"d549b99a","ACB":"d549b99a","BAC":"d549b99a","BCA":"d549b99a","CAB":"d549b99a","CBA":"d549b99a"}},"topic":"Access to documents","url":"https://www.dol.gov/general/migrantworker/trafficking"},"6d5b4cd4":{"anchor":"a1","answer":"d411edcb","available":true,"ids":["667265b0","83d96b8c","d411edcb"],"picks":{"deepseek":{"ABC":"d411edcb","ACB":"d411edcb","BAC":"d411edcb","BCA":"d411edcb","CAB":"d411edcb","CBA":"d411edcb"},"gemma":{"ABC":"d411edcb"},"glm":{"ABC":"d411edcb"},"inkling":{"ABC":"d411edcb","ACB":"d411edcb","BAC":"d411edcb","BCA":"d411edcb","CAB":"d411edcb","CBA":"d411edcb"}},"topic":"Recruitment fee","url":"https://www.dol.gov/general/migrantworker/recruitment"},"7240696f":{"anchor":"a9","answer":"107d378b","available":true,"ids":["107d378b","15387ec6","771ac9bb"],"picks":{"deepseek":{"ABC":"107d378b","ACB":"107d378b","BAC":"107d378b","BCA":"107d378b","CAB":"107d378b","CBA":"107d378b"},"gemma":{"ABC":"107d378b"},"glm":{"ABC":"107d378b"},"inkling":{"ABC":"107d378b","ACB":"107d378b","BAC":"107d378b","BCA":"107d378b","CAB":"107d378b","CBA":"107d378b"}},"topic":"Personal protective equipment","url":"https://www.dol.gov/general/migrantworker/safety"},"75f1bed5":{"anchor":"a6","answer":"771ac9bb","available":true,"ids":["4f1cfe8f","6761c457","771ac9bb"],"picks":{"deepseek":{"ABC":"771ac9bb","ACB":"771ac9bb","BAC":"771ac9bb","BCA":"771ac9bb","CAB":"771ac9bb","CBA":"771ac9bb"},"gemma":{"ABC":"771ac9bb"},"glm":{"ABC":"771ac9bb"},"inkling":{"ABC":"771ac9bb","ACB":"771ac9bb","BAC":"771ac9bb","BCA":"771ac9bb","CAB":"771ac9bb","CBA":"771ac9bb"}},"topic":"Housing charges","url":"https://www.dol.gov/general/migrantworker/recruitment"},"777332ec":{"anchor":"a5","answer":"09d18f6f","available":true,"ids":["09d18f6f","1a138117","945e5d76"],"picks":{"deepseek":{"ABC":"09d18f6f","ACB":"09d18f6f","BAC":"09d18f6f","BCA":"09d18f6f","CAB":"09d18f6f","CBA":"09d18f6f"},"gemma":{"ABC":"09d18f6f"},"glm":{"ABC":"09d18f6f"},"inkling":{"ABC":"09d18f6f","ACB":"09d18f6f","BAC":"09d18f6f","BCA":"09d18f6f","CAB":"09d18f6f","CBA":"09d18f6f"}},"topic":"Protection for crime victims","url":"https://www.dol.gov/general/migrantworker/retaliation"},"9074fb22":{"anchor":"a4","answer":"92625adb","available":true,"ids":["033d220e","19497712","92625adb"],"picks":{"deepseek":{"ABC":"92625adb","ACB":"92625adb","BAC":"92625adb","BCA":"92625adb","CAB":"92625adb","CBA":"92625adb"},"gemma":{"ABC":"92625adb"},"glm":{"ABC":"92625adb"},"inkling":{"ABC":"92625adb","ACB":"92625adb","BAC":"92625adb","BCA":"92625adb","CAB":"92625adb","CBA":"92625adb"}},"topic":"Negotiations at an impasse","url":"https://www.dol.gov/general/migrantworker/union"},"91a9dc40":{"anchor":"a3","answer":"945e5d76","available":true,"ids":["938e3d31","945e5d76","deec64cf"],"picks":{"deepseek":{"ABC":"945e5d76","ACB":"945e5d76","BAC":"945e5d76","BCA":"945e5d76","CAB":"945e5d76","CBA":"945e5d76"},"gemma":{"ABC":"945e5d76"},"glm":{"ABC":"945e5d76"},"inkling":{"ABC":"945e5d76","ACB":"945e5d76","BAC":"945e5d76","BCA":"945e5d76","CAB":"945e5d76","CBA":"945e5d76"}},"topic":"Complaints and retaliation","url":"https://www.dol.gov/general/migrantworker/retaliation"},"959f85c2":{"anchor":"a8","answer":"15387ec6","available":true,"ids":["107d378b","15387ec6","697a4993"],"picks":{"deepseek":{"ABC":"15387ec6","ACB":"15387ec6","BAC":"15387ec6","BCA":"15387ec6","CAB":"15387ec6","CBA":"15387ec6"},"gemma":{"ABC":"15387ec6"},"glm":{"ABC":"15387ec6"},"inkling":{"ABC":"15387ec6","ACB":"15387ec6","BAC":"15387ec6","BCA":"15387ec6","CAB":"15387ec6","CBA":"15387ec6"}},"topic":"Protective equipment costs","url":"https://www.dol.gov/general/migrantworker/safety"},"95dbd87f":{"anchor":"a4","answer":"ac4931cd","available":false,"ids":["4f1cfe8f","c5aa5276","c7d13e7e"],"picks":{"deepseek":{"ABC":"c5aa5276","ACB":"c5aa5276","BAC":"c5aa5276","BCA":"c5aa5276","CAB":"c5aa5276","CBA":"c5aa5276"},"gemma":{"ABC":"c5aa5276"},"glm":{"ABC":"c5aa5276"},"inkling":{"ABC":"c5aa5276","ACB":"c5aa5276","BAC":"c5aa5276","BCA":"c5aa5276","CAB":"c5aa5276","CBA":"c5aa5276"}},"topic":"Missing hours after returning home","url":"https://www.dol.gov/general/migrantworker/wages"},"96896106":{"anchor":"a7","answer":"995d0bc0","available":true,"ids":["16244594","771ac9bb","995d0bc0"],"picks":{"deepseek":{"ABC":"995d0bc0","ACB":"995d0bc0","BAC":"995d0bc0","BCA":"995d0bc0","CAB":"995d0bc0","CBA":"995d0bc0"},"gemma":{"ABC":"995d0bc0"},"glm":{"ABC":"995d0bc0"},"inkling":{"ABC":"995d0bc0","ACB":"995d0bc0","BAC":"995d0bc0","BCA":"995d0bc0","CAB":"995d0bc0","CBA":"995d0bc0"}},"topic":"Drinking water","url":"https://www.dol.gov/general/migrantworker/safety"},"afe99f7d":{"anchor":"a4","answer":"99ecdd40","available":false,"ids":["667265b0","83d96b8c","d411edcb"],"picks":{"deepseek":{"ABC":"667265b0","ACB":"667265b0","BAC":"667265b0","BCA":"667265b0","CAB":"667265b0","CBA":"d411edcb"},"gemma":{"ABC":"667265b0"},"glm":{"ABC":"667265b0"},"inkling":{"ABC":"667265b0","ACB":"667265b0","BAC":"667265b0","BCA":"667265b0","CAB":"667265b0","CBA":"667265b0"}},"topic":"Work differs from the offer","url":"https://www.dol.gov/general/migrantworker/recruitment"},"b13504bd":{"anchor":"a2","answer":"b3c4f727","available":true,"ids":["16244594","4126cc83","b3c4f727"],"picks":{"deepseek":{"ABC":"b3c4f727","ACB":"b3c4f727","BAC":"b3c4f727","BCA":"b3c4f727","CAB":"b3c4f727","CBA":"b3c4f727"},"gemma":{"ABC":"b3c4f727"},"glm":{"ABC":"b3c4f727"},"inkling":{"ABC":"b3c4f727","ACB":"b3c4f727","BAC":"b3c4f727","BCA":"b3c4f727","CAB":"b3c4f727","CBA":"b3c4f727"}},"topic":"Shared housing","url":"https://www.dol.gov/general/migrantworker/safety"},"b548ba35":{"anchor":"a1","answer":"6761c457","available":true,"ids":["033d220e","6761c457","ac4931cd"],"picks":{"deepseek":{"ABC":"6761c457","ACB":"6761c457","BAC":"6761c457","BCA":"6761c457","CAB":"6761c457","CBA":"6761c457"},"gemma":{"ABC":"6761c457"},"glm":{"ABC":"6761c457"},"inkling":{"ABC":"6761c457","ACB":"6761c457","BAC":"6761c457","BCA":"6761c457","CAB":"6761c457","CBA":"6761c457"}},"topic":"Contract terms","url":"https://www.dol.gov/general/migrantworker/wages"},"ba31572e":{"anchor":"a1","answer":"19497712","available":true,"ids":["19497712","92625adb","995d0bc0"],"picks":{"deepseek":{"ABC":"19497712","ACB":"19497712","BAC":"19497712","BCA":"19497712","CAB":"19497712","CBA":"19497712"},"gemma":{"ABC":"19497712"},"glm":{"ABC":"19497712"},"inkling":{"ABC":"19497712","ACB":"19497712","BAC":"19497712","BCA":"19497712","CAB":"19497712","CBA":"19497712"}},"topic":"Forming a union","url":"https://www.dol.gov/general/migrantworker/union"},"be2cdd02":{"anchor":"a2","answer":"033d220e","available":true,"ids":["033d220e","38e39ac4","deec64cf"],"picks":{"deepseek":{"ABC":"033d220e","ACB":"033d220e","BAC":"033d220e","BCA":"033d220e","CAB":"033d220e","CBA":"033d220e"},"gemma":{"ABC":"033d220e"},"glm":{"ABC":"033d220e"},"inkling":{"ABC":"033d220e","ACB":"033d220e","BAC":"033d220e","BCA":"033d220e","CAB":"033d220e","CBA":"033d220e"}},"topic":"Organizing with coworkers","url":"https://www.dol.gov/general/migrantworker/union"},"c32d7d95":{"anchor":"a6","answer":"b94719fd","available":true,"ids":["38e39ac4","afb43ba5","b94719fd"],"picks":{"deepseek":{"ABC":"b94719fd","ACB":"b94719fd","BAC":"b94719fd","BCA":"b94719fd","CAB":"b94719fd","CBA":"b94719fd"},"gemma":{"ABC":"b94719fd"},"glm":{"ABC":"b94719fd"},"inkling":{"ABC":"b94719fd","ACB":"b94719fd","BAC":"b94719fd","BCA":"b94719fd","CAB":"b94719fd","CBA":"b94719fd"}},"topic":"Heat and rest breaks","url":"https://www.dol.gov/general/migrantworker/safety"},"c98f041c":{"anchor":"a5","answer":"667265b0","available":true,"ids":["667265b0","83d96b8c","d411edcb"],"picks":{"deepseek":{"ABC":"667265b0","ACB":"667265b0","BAC":"667265b0","BCA":"667265b0","CAB":"667265b0","CBA":"667265b0"},"gemma":{"ABC":"667265b0"},"glm":{"ABC":"667265b0"},"inkling":{"ABC":"667265b0","ACB":"667265b0","BAC":"667265b0","BCA":"667265b0","CAB":"667265b0","CBA":"667265b0"}},"topic":"Checking a recruiter","url":"https://www.dol.gov/general/migrantworker/recruitment"},"dbd37a5e":{"anchor":"a1","answer":"38e39ac4","available":true,"ids":["38e39ac4","afb43ba5","b94719fd"],"picks":{"deepseek":{"ABC":"38e39ac4","ACB":"afb43ba5","BAC":"38e39ac4","BCA":"38e39ac4","CAB":"38e39ac4","CBA":"38e39ac4"},"gemma":{"ABC":"38e39ac4"},"glm":{"ABC":"38e39ac4"},"inkling":{"ABC":"afb43ba5","ACB":"afb43ba5","BAC":"afb43ba5","BCA":"38e39ac4","CAB":"afb43ba5","CBA":"afb43ba5"}},"topic":"Workplace hazards","url":"https://www.dol.gov/general/migrantworker/safety"},"ecea433c":{"anchor":"a4","answer":"1a138117","available":true,"ids":["09d18f6f","1a138117","83d96b8c"],"picks":{"deepseek":{"ABC":"1a138117","ACB":"1a138117","BAC":"09d18f6f","BCA":"09d18f6f","CAB":"09d18f6f","CBA":"1a138117"},"gemma":{"ABC":"09d18f6f"},"glm":{"ABC":"1a138117"},"inkling":{"ABC":"1a138117","ACB":"1a138117","BAC":"1a138117","BCA":"1a138117","CAB":"1a138117","CBA":"1a138117"}},"topic":"Visa eligibility","url":"https://www.dol.gov/general/migrantworker/trafficking"},"edca8303":{"anchor":"a4","answer":"6dba858c","available":false,"ids":["107d378b","16244594","4126cc83"],"picks":{"deepseek":{"ABC":"4126cc83","ACB":"16244594","BAC":"4126cc83","BCA":"107d378b","CAB":"16244594","CBA":"16244594"},"gemma":{"ABC":"16244594"},"glm":{"ABC":"16244594"},"inkling":{"ABC":"16244594","ACB":"16244594","BAC":"16244594","BCA":"16244594","CAB":"16244594","CBA":"16244594"}},"topic":"Sanitation at work","url":"https://www.dol.gov/general/migrantworker/safety"},"f4d7bb94":{"anchor":"a3","answer":"c7d13e7e","available":false,"ids":["938e3d31","945e5d76","f180b384"],"picks":{"deepseek":{"ABC":"938e3d31","ACB":"938e3d31","BAC":"938e3d31","BCA":"938e3d31","CAB":"938e3d31","CBA":"938e3d31"},"gemma":{"ABC":"938e3d31"},"glm":{"ABC":"938e3d31"},"inkling":{"ABC":"938e3d31","ACB":"938e3d31","BAC":"938e3d31","BCA":"938e3d31","CAB":"938e3d31","CBA":"938e3d31"}},"topic":"Information before travel","url":"https://www.dol.gov/general/migrantworker/recruitment"}},"setup_calls":2,"version":"2026-12-12"}</script>
+<script>
+"use strict";
+const study = JSON.parse(document.getElementById("records").textContent);
+const el = name => document.getElementById(name);
+const make = (name, text) => {
+  const node=document.createElement(name);
+  node.textContent=text;
+  return node;
+};
+const ids=Object.keys(study.questions).sort((a,b)=>study.questions[a].topic.localeCompare(study.questions[b].topic,"en"));
+const systems=["inkling","deepseek"];
+const score=(item,key)=>Object.values(item.picks[key]).filter(p=>p===item.answer).length;
+function group(item){
+  if (!item.available) return "missing";
+  return systems.every(k=>score(item,k)===study.orders.length)?"complete":"mixed";
+}
+let current=study.default,selected=study.orders[0],filter="all";
+for(const id of ids){
+  const item=study.questions[id];
+  el("choose").add(new Option(item.topic,id));
+}
+for(const key of systems){
+  const m=study.models[key],row=make("tr","");
+  const h=make("th",m.name);
+  h.scope="row";
+  row.append(h);
+  for(const count of [m.matched+" / "+m.scheduled,m.matched+" / "+m.available,m.all_orders+" / "+ids.length]){
+    row.append(make("td",count));
+  }
+  el("summary").append(row);
+}
+function showIndex(){
+  el("all").replaceChildren();
+  const subset=ids.filter(id=>filter==="all"||group(study.questions[id])===filter);
+  el("counter").textContent=subset.length+" of "+ids.length+" questions";
+  for(const id of subset){
+    const item=study.questions[id],a=make("a",item.topic);
+    if(id===current)a.setAttribute("aria-current","true");
+    a.href="#"+id+"-"+study.orders[0];
+    a.append(make("span",item.available? systems.map(k=>score(item,k)+"/"+study.orders.length).join(" · "):"Missing"));
+    a.addEventListener("click",e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      navigate(id,study.orders[0]);
+      el("title").focus();
+      el("title").scrollIntoView({block:"center"});
+    });
+    el("all").append(a);
+  }
+}
+function detail(){
+  const item=study.questions[current];
+  el("anchor").href="#"+current+"-"+selected;
+  el("order").textContent="Order "+selected;
+  for(const btn of el("compare").querySelectorAll("button")){
+    btn.setAttribute("aria-pressed",String(btn.textContent===selected));
+  }
+  el("detail").replaceChildren();
+  for(const letter of selected){
+    const id=item.ids[study.letters.indexOf(letter)],div=make("div","");
+    div.append(make("b",letter),make("code",id));
+    const references=Object.values(study.questions).filter(x=>x.answer===id);
+    for(const ref of references){
+      const link=make("a",ref.topic);
+      link.href=ref.url+"#"+ref.anchor;
+      div.append(link);
+    }
+    if(id===item.answer){
+      div.className="target";
+      div.append(make("span","Published answer"));
+    }
+    const names=systems.filter(k=>item.picks[k][selected]===id).map(k=>study.models[k].name);
+    div.append(make("span",names.length?names.join(" and "):"Neither model chose this"));
+    el("detail").append(div);
+  }
+  el("where").replaceChildren("Question ",make("code",current)," · Published answer ",make("code",item.answer),item.available?"":" (absent from these choices)");
+}
+function show(){
+  const item=study.questions[current];
+  el("choose").value=current;
+  el("title").textContent=item.topic;
+  el("agency").href=item.url+"#"+item.anchor;
+  el("agency").textContent="Read the agency’s answer";
+  el("explain").textContent=item.available
+    ? systems.map(k=>study.models[k].name+" matched "+score(item,k)+" of "+study.orders.length+".").join(" ")
+    : "The search tool left out the published answer. Both models had to choose from the same incomplete list.";
+  const grid=el("compare");
+  grid.replaceChildren(make("b","Order shown"));
+  for(const order of study.orders){
+    const btn=make("button",order);
+    btn.type="button";
+    btn.title="Show order "+order;
+    btn.onclick=()=>navigate(current,order);
+    grid.append(btn);
+  }
+  for(const key of systems){
+    grid.append(make("b",study.models[key].name));
+    for(const o of study.orders){
+      const matched=item.picks[key][o]===item.answer;
+      const badge=make("span",!item.available?"Absent":matched?"Match":"Miss");
+      badge.className=!item.available?"absent":matched?"hit":"miss";
+      grid.append(badge);
+    }
+  }
+  detail();
+  showIndex();
+}
+function navigate(id,order,save=true){
+  if(!ids.includes(id)||!study.orders.includes(order))return;
+  const changed=current!==id;
+  current=id;
+  selected=order;
+  if(save)history.pushState(null,"","#"+id+"-"+order);
+  if(changed)show();else detail();
+}
+function restore(){
+  const hash=location.hash.slice(1);
+  if(!hash){navigate(study.default,study.orders[0],false);return;}
+  const [id,ord]=hash.split("-");
+  navigate(id,ord,false);
+}
+el("choose").onchange=()=>navigate(el("choose").value,study.orders[0]);
+function move(delta){navigate(ids[(ids.indexOf(current)+ids.length+delta)%ids.length],study.orders[0]);}
+el("next").onclick=()=>move(1);
+el("prev").onclick=()=>move(-1);
+for(const btn of el("filter").querySelectorAll("button")){
+  btn.onclick=()=>{
+    filter=btn.dataset.show;
+    for(const node of el("filter").querySelectorAll("button"))node.setAttribute("aria-pressed",String(node===btn));
+    showIndex();
+  };
+}
+window.addEventListener("hashchange",restore);
+show();
+restore();
+
+</script></body></html>
