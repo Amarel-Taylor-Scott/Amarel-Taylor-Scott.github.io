@@ -9,6 +9,8 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 3. [DueCare study | When a warning and risky advice appear in the same answer](https://github.com/Amarel-Taylor-Scott/duecare-research/blob/main/docs/PAPER.md)
 4. [Gemma 4 | Testing DueCare with and without training and response checks](https://www.kaggle.com/datasets/taylorsamarel/duecare-gemma4-adapter-learning-study)
 5. [PACER and Teleion Labs | When extra checks miss evidence](https://github.com/Amarel-Taylor-Scott/duecare-research/blob/main/docs/EXPERIMENTS.md)
+6. [Continuously Variable PACER | Model, harness and hybrid adaptive MoE](https://benchmarks.teleionlabs.com/pacer/)
+7. [Teleion Labs | Meta Global AI Developer Hackathon showcase](https://cerebralvalley.ai/e/meta-ai-developer-hackathon/hackathon/gallery/4607)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
