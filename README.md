@@ -22,6 +22,12 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 16. [Entity Resolution & Trafficking Graphs | Hong Kong & billion-scale matching](https://papers.tayloramarel.com/Entity_Resolution_at_Billions_Per_Day_and_Cross_Border_Trafficking_Graphs_2026.pdf)
 17. [Research Papers Library | 15 monographs & empirical notebooks](https://papers.tayloramarel.com/)
 18. [Taylor Amarel | Research hub, blog & systems profile](https://tayloramarel.com/)
+19. [Evaluations & Red-Teaming Hub | DueCare, Divergence, Alpha & typed-decision records](https://evals.tayloramarel.com/)
+20. [Baltor Divergence Engine | Three-layer epistemic separation & A/B study](https://papers.tayloramarel.com/Baltor_Divergence_Engine_9_Stage_Architecture_and_Live_Ollama_Ab_Study_2026.pdf)
+21. [Bad Investigator Benchmark Repo | Original red-team grades & replay kit](https://github.com/Amarel-Taylor-Scott/bad-investigator-multi-hop-benchmark)
+22. [TAEDRI Code Graph | Repository symbol & dependency graph toolkit](https://github.com/Amarel-Taylor-Scott/TaedriCodeGraph)
+23. [Assay | Judge auditor & 41-shape evaluation harness failure taxonomy](https://github.com/aidonerightcorp/assay)
+24. [Technical Blog | Harnesses, epistemic divergence & investigative evaluations](https://blog.tayloramarel.com/)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
