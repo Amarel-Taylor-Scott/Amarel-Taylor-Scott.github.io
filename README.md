@@ -15,6 +15,13 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 9. [PACER & PIU-Bench Verification Audit | Executed Kaggle notebook](https://www.kaggle.com/code/taylorsamarel/pacer-and-piu-bench-verification-harness-audit)
 10. [Baltor & Loop Engine | Durable loop programming & agent orchestration](https://baltor.ai/)
 11. [TAEDRI & Baltor Evaluation | Verifier-bound execution & anti-benchmaxing](https://papers.tayloramarel.com/With_and_Without_Baltor_Ollama_Cloud_Evaluations_and_TAEDRI_2026.pdf)
+12. [Fenced Task Loop | Open-source Loop Engine leases & maker-checker runtime](https://github.com/aidonerightcorp/fenced-task-loop)
+13. [Teleion Fabric Python | Typed OmniNode & execution contracts](https://github.com/aidonerightcorp/teleion-fabric-python)
+14. [The Bad Investigator Problem | Multi-hop blindness & competing hypotheses](https://papers.tayloramarel.com/The_Bad_Investigator_Problem_Multi_Hop_Blindness_and_Competing_Hypotheses_2026.pdf)
+15. [Better Model or Better Harness? | Six-part agent harness architecture](https://papers.tayloramarel.com/Better_Model_or_Better_Harness_Six_Part_Agent_Harness_Architecture_2026.pdf)
+16. [Entity Resolution & Trafficking Graphs | Hong Kong & billion-scale matching](https://papers.tayloramarel.com/Entity_Resolution_at_Billions_Per_Day_and_Cross_Border_Trafficking_Graphs_2026.pdf)
+17. [Research Papers Library | 15 monographs & empirical notebooks](https://papers.tayloramarel.com/)
+18. [Taylor Amarel | Research hub, blog & systems profile](https://tayloramarel.com/)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
