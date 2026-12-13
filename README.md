@@ -13,6 +13,8 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 7. [Teleion Labs | Meta Global AI Developer Hackathon showcase](https://cerebralvalley.ai/e/meta-ai-developer-hackathon/hackathon/gallery/4607)
 8. [PACER Architecture & Kaggle SDK Adapter | Open-source GitHub repo](https://github.com/Amarel-Taylor-Scott/continuously-variable-pacer-architecture)
 9. [PACER & PIU-Bench Verification Audit | Executed Kaggle notebook](https://www.kaggle.com/code/taylorsamarel/pacer-and-piu-bench-verification-harness-audit)
+10. [Baltor & Loop Engine | Durable loop programming & agent orchestration](https://baltor.ai/)
+11. [TAEDRI & Baltor Evaluation | Verifier-bound execution & anti-benchmaxing](https://papers.tayloramarel.com/With_and_Without_Baltor_Ollama_Cloud_Evaluations_and_TAEDRI_2026.pdf)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
