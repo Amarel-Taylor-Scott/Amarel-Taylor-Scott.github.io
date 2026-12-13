@@ -28,6 +28,11 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 22. [TAEDRI Code Graph | Repository symbol & dependency graph toolkit](https://github.com/Amarel-Taylor-Scott/TaedriCodeGraph)
 23. [Assay | Judge auditor & 41-shape evaluation harness failure taxonomy](https://github.com/aidonerightcorp/assay)
 24. [Technical Blog | Harnesses, epistemic divergence & investigative evaluations](https://blog.tayloramarel.com/)
+25. [Weight-Space Programming Atlas | Atomic task graphs & weight editing](https://aidonerightcorp.github.io/)
+26. [EigenLoom | Weight-space editing & self-adapting cybernetic manifolds](https://github.com/aidonerightcorp/eigenloom)
+27. [ExtractGraph | Standardized multi-path input extraction & provenance](https://github.com/aidonerightcorp/extractgraph)
+28. [MatrixBench Harbor | Anti-fragility, perturbation & 5-axis robustness](https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor)
+29. [Master Multi-Year Index | Teleion Labs, Baltor, TAEDRI & historical archive](https://index.tayloramarel.com/)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
