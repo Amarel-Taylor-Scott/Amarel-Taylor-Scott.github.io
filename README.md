@@ -11,6 +11,8 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 5. [PACER and Teleion Labs | When extra checks miss evidence](https://github.com/Amarel-Taylor-Scott/duecare-research/blob/main/docs/EXPERIMENTS.md)
 6. [Continuously Variable PACER | Model, harness and hybrid adaptive MoE](https://benchmarks.teleionlabs.com/pacer/)
 7. [Teleion Labs | Meta Global AI Developer Hackathon showcase](https://cerebralvalley.ai/e/meta-ai-developer-hackathon/hackathon/gallery/4607)
+8. [PACER Architecture & Kaggle SDK Adapter | Open-source GitHub repo](https://github.com/Amarel-Taylor-Scott/continuously-variable-pacer-architecture)
+9. [PACER & PIU-Bench Verification Audit | Executed Kaggle notebook](https://www.kaggle.com/code/taylorsamarel/pacer-and-piu-bench-verification-harness-audit)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
