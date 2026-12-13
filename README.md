@@ -33,6 +33,8 @@ I’m a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and
 27. [ExtractGraph | Standardized multi-path input extraction & provenance](https://github.com/aidonerightcorp/extractgraph)
 28. [MatrixBench Harbor | Anti-fragility, perturbation & 5-axis robustness](https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor)
 29. [Master Multi-Year Index | Teleion Labs, Baltor, TAEDRI & historical archive](https://index.tayloramarel.com/)
+30. [Bad Investigator Live Diagnostic Samples | 13 models, 32K ablation & 24-item audit](https://benchmarks.teleionlabs.com/papers/Bad_Investigator_Problem_Live_Diagnostic_Samples_2026.pdf)
+31. [Bad Investigator Diagnostic Audit | Executed Kaggle notebook & receipts](https://www.kaggle.com/code/taylorsamarel/bad-investigator-live-diagnostic-samples-audit)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
