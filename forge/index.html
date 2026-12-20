@@ -129,6 +129,8 @@ th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transfo
     <div class="picks" id="games-grid"></div>
   </section>
 
+  <section id="replays"><span class="tag">Forge cinema</span><h2>Short films &amp; studio reels</h2><div class="picks"><article class="card"><a href="/forge/media-20261220/night_work_george_mid_ferry.png"><img loading="lazy" src="/forge/media-20261220/night_work_george_mid_ferry.png" alt="Still from Night Work" style="display:block;width:100%;border-radius:6px"></a><h3>Night Work</h3><div class="card-links"><a href="/forge/media-20261220/night_work_george_16x9.mp4">Landscape</a><a href="/forge/media-20261220/night_work_george_9x16.mp4">Portrait</a></div></article><article class="card"><a href="/forge/media-20261220/rain_at_night_opening.png"><img loading="lazy" src="/forge/media-20261220/rain_at_night_opening.png" alt="Still from Rain at Night" style="display:block;width:100%;border-radius:6px"></a><h3>Rain at Night</h3><div class="card-links"><a href="/forge/media-20261220/rain_at_night_16x9.mp4">Landscape</a><a href="/forge/media-20261220/rain_at_night_9x16.mp4">Portrait</a></div></article><article class="card"><h3>Blender materials</h3><div class="card-links"><a href="/forge/media-20261220/blender_pbr_showcase_16x9.mp4">Landscape</a><a href="/forge/media-20261220/blender_pbr_showcase_9x16.mp4">Portrait</a></div></article><article class="card"><h3>Solar Vortex C++</h3><div class="card-links"><a href="/forge/media-20261220/solar_vortex_cpp_16x9.mp4">Landscape</a><a href="/forge/media-20261220/solar_vortex_cpp_9x16.mp4">Portrait</a></div></article></div><p class="small">Texture study · <a href="/forge/media-20261220/diffuse.jpg">Blue Metal Plate</a> from <a href="https://polyhaven.com/a/blue_metal_plate">Poly Haven</a> (CC0)</p></section>
+
   <section id="benchmarks">
     <span class="tag">Empirical Native &amp; GPU Performance | NVIDIA GeForce RTX 3060 12 GB</span>
     <h2>Native Engines, WebGPU Compute &amp; Blender 4.3 PBR</h2>
@@ -284,6 +286,13 @@ th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transfo
       pilot.rel = "noopener noreferrer";
       pilot.textContent = "Watch AI Autopilot";
       links.append(play, pilot);
+      for (const [format, label] of [["16x9", "Landscape"], ["9x16", "Portrait"]]) {
+        const replay = document.createElement("a");
+        replay.href = "/forge/media-20261220/" + g.id + "_" + format + ".mp4";
+        replay.textContent = label;
+        replay.setAttribute("aria-label", g.title + " · " + label + " replay");
+        links.appendChild(replay);
+      }
       card.append(tag, h3, p, eng, links);
       frag.appendChild(card);
     }
