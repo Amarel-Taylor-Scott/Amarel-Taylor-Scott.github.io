@@ -42,9 +42,11 @@
 </head>
 <body>
   <header>
-    <a href="/playgrounds/">Playgrounds Hub</a>
+    <a href="/playgrounds/">&larr; Playgrounds Hub</a>
     <nav style="display:flex;gap:1rem;flex-wrap:wrap">
-      <a href="https://app.teleionlabs.com/grokbot" target="_blank" rel="noopener">1-Click Free Org Brain</a>
+      <a href="/forge/">3D Game Forge</a>
+      <a href="https://teleionlabs.com/" target="_blank" rel="noopener">Teleion Labs</a>
+      <a href="https://app.teleionlabs.com/start" target="_blank" rel="noopener">Start Org Brain</a>
       <a href="https://huggingface.co/spaces/TaylorScottAmarel/teleion-org-brain-sandbox" target="_blank" rel="noopener">Live HF Space</a>
       <a href="https://github.com/Amarel-Taylor-Scott/medallion-org-brain-kit" target="_blank" rel="noopener">MIT Repo</a>
     </nav>
@@ -83,7 +85,8 @@
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
           <button class="btn out" id="dlJsonBtn" type="button">Download JSON Seed</button>
           <button class="btn out" id="dlMdBtn" type="button">Download Markdown</button>
-          <a class="btn" href="https://app.teleionlabs.com/grokbot" target="_blank" rel="noopener">Create Free Org Brain</a>
+          <a class="btn out" href="https://teleionlabs.com/" target="_blank" rel="noopener">Teleion Labs</a>
+          <a class="btn" href="https://app.teleionlabs.com/start" target="_blank" rel="noopener">Start Org Brain</a>
         </div>
       </div>
       <pre id="mcpBox">{
@@ -96,7 +99,7 @@
 }</pre>
     </section>
   </main>
-  <footer>Pure client-side MIT module from Teleion Labs. Zero cookies and zero uploads.</footer>
+  <footer>Pure client-side MIT module from Teleion Labs. Zero cookies and zero uploads. · <a href="https://teleionlabs.com/" style="color:var(--green)">Teleion Labs</a> · <a href="https://app.teleionlabs.com/start" style="color:var(--green)">Start Org Brain</a></footer>
 
   <script type="module">
     import { STARTER_BLUEPRINTS, searchAndTraverse, exportBlueprintMarkdown } from "./graph-engine.mjs";

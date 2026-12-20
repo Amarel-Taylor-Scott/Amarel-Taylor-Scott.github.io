@@ -32,11 +32,13 @@
 </head>
 <body>
   <header>
-    <a href="/playgrounds/">Playgrounds</a>
+    <a href="/playgrounds/">&larr; All Playgrounds</a>
     <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
       <a href="/playgrounds/jcs-canonicalizer/">JCS Canonicalizer</a>
+      <a href="/forge/">3D Game Forge</a>
       <a href="https://benchmarks.teleionlabs.com/portfolio/">Portfolio</a>
       <a href="https://teleionlabs.com/">Teleion Labs</a>
+      <a href="https://app.teleionlabs.com/start">Start Org Brain</a>
     </nav>
   </header>
   <main>
@@ -45,9 +47,9 @@
     <label for="allowInput">Allowed <code>ref</code> codes (comma-separated)</label>
     <input id="allowInput" value="gh_play,hn_post,reddit_ai,yt_demo">
     <label for="url1">Landing URL 1 (First Visit)</label>
-    <input id="url1" value="https://teleionlabs.com/sandbox?ref=gh_play&utm_source=github&utm_medium=oss&utm_campaign=jcs_demo">
+    <input id="url1" value="https://teleionlabs.com/?ref=gh_play&utm_source=github&utm_medium=oss&utm_campaign=jcs_demo">
     <label for="url2">Landing URL 2 (Subsequent Click - should NOT overwrite Visit 1)</label>
-    <input id="url2" value="https://teleionlabs.com/pricing?ref=unlisted_code&utm_source=other&utm_campaign=retarget">
+    <input id="url2" value="https://app.teleionlabs.com/start?ref=unlisted_code&utm_source=other&utm_campaign=retarget">
     <div class="actions">
       <button id="simBtn" type="button">Run 2-Visit Simulation</button>
       <button id="resetBtn" type="button" class="alt">Reset &amp; Test Unknown First Visit</button>
@@ -59,7 +61,10 @@
         <strong>Drop zero-PII attribution straight into your checkout or lead forms.</strong><br>
         <span style="color:var(--muted);font-size:.92rem">Part of Teleion Labs MIT toolkits (<code>first-touch-attribution-kit</code>).</span>
       </div>
-      <a class="cta" href="https://teleionlabs.com/">Explore Teleion Labs</a>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <a class="cta" href="https://app.teleionlabs.com/start">Start Org Brain</a>
+        <a class="cta" style="background:transparent;color:var(--green);border:1px solid var(--green)" href="https://teleionlabs.com/">Teleion Labs</a>
+      </div>
     </div>
   </main>
   <footer>Zero cookies written, zero analytics beacons, zero data leaves your browser. MIT license.</footer>
