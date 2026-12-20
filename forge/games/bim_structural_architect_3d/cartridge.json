@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:bim_structural_architect_3d_grid.v1",
+  "gameId": "bim_structural_architect_3d",
+  "title": "STRATA-BIM 3D: Parametric Megastructure & Seismic Damper Lab",
+  "subtitle": "3D DIAGRID SUPERTALL BIM + GOLDEN TUNED-MASS-DAMPER PENDULUM + P/S-WAVE SEISMIC SHADER",
+  "engine": "ENGINE STRATA-BIM 3D | WEBGL2 DIAGRID FEA + TMD PENDULUM",
+  "genre": "engineering_simulation",
+  "accentColor": "#ffbe4f",
+  "activeCell": "rtx_60fps_bim_seismic",
+  "axes": {
+    "renderProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_bim_seismic", "dense_diagrid_bim", "compact_60fps"]
+    },
+    "storyCount": {
+      "kind": "integer_range",
+      "low": 12,
+      "high": 36
+    },
+    "seismicWaveParticles": {
+      "kind": "integer_range",
+      "low": 60,
+      "high": 480
+    },
+    "defaultGlazingVisible": {
+      "kind": "boolean"
+    }
+  },
+  "constraints": [
+    "tower.storyCount >= 12 and tower.storyCount <= 36",
+    "seismic.maxMagnitude > seismic.minMagnitude",
+    "tmd.massTons >= 200 and tmd.massTons <= 1500",
+    "fea.criticalDriftRatio > fea.nominalDriftRatio"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "storyCount": { "min": 12, "max": 36 },
+    "minMagnitude": { "min": 4.0, "max": 6.0 },
+    "maxMagnitude": { "min": 7.0, "max": 9.2 },
+    "massTons": { "min": 200.0, "max": 1500.0 }
+  },
+  "cells": {
+    "rtx_60fps_bim_seismic": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 43.0,
+        "nearClip": 0.3,
+        "farClip": 180.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "orbitRadius": 15.6,
+        "orbitHeight": 6.8,
+        "targetY": 4.55,
+        "autoAzimuthBaseRad": 0.62,
+        "autoAzimuthAmpRad": 0.58,
+        "autoAzimuthFreq": 0.34,
+        "autoElevAmpRad": 0.13,
+        "autoElevFreq": 0.27,
+        "crownFocusRadius": 9.6,
+        "crownFocusTargetY": 7.45
+      },
+      "tower": {
+        "storyCount": 24,
+        "storyHeight": 0.44,
+        "baseHalfWidth": 1.88,
+        "topHalfWidth": 1.06,
+        "coreHalfWidth": 0.54,
+        "tierStories": 6,
+        "tierSetback": 0.11,
+        "atriumStartStory": 18,
+        "atriumEndStory": 23,
+        "foundationHalfExtent": 7.6,
+        "foundationGridStep": 0.95,
+        "pileDepth": 1.35,
+        "steelTonsPerStory": 845.0,
+        "concreteM3PerStory": 1420.0,
+        "glazingM2PerStory": 690.0,
+        "outriggerBonusSteelTons": 2650.0
+      },
+      "tmd": {
+        "massTons": 730.0,
+        "sphereRadius": 0.62,
+        "cableLength": 1.85,
+        "anchorStory": 23,
+        "naturalFreqHz": 0.92,
+        "dampingRatio": 0.14,
+        "couplingGain": 1.55,
+        "suppressionGain": 0.54,
+        "maxSwingOffset": 0.94,
+        "defaultTuningRatio": 1.0
+      },
+      "seismic": {
+        "minMagnitude": 5.0,
+        "maxMagnitude": 8.5,
+        "defaultMagnitude": 6.8,
+        "pWaveFreqHz": 2.35,
+        "sWaveFreqHz": 0.92,
+        "groundAmpScale": 0.46,
+        "waveRingCount": 9,
+        "seismicWaveParticles": 220,
+        "modalStiffness": 33.4,
+        "modalDamping": 1.28,
+        "outriggerStiffnessMult": 2.15,
+        "outriggerDampingMult": 1.85
+      },
+      "fea": {
+        "nominalDriftRatio": 0.0025,
+        "yieldDriftRatio": 0.0072,
+        "criticalDriftRatio": 0.0115,
+        "nominalStressMpa": 185.0,
+        "yieldStressMpa": 490.0,
+        "maxDisplayMpa": 620.0,
+        "reinforceWeldRate": 2.2
+      },
+      "layers": {
+        "sGridDefault": true,
+        "mHvacDefault": true,
+        "aGlazDefault": true,
+        "xrayDefault": false
+      },
+      "scenarios": [
+        {
+          "id": "taipei_subduction_basin",
+          "label": "SITE 1/3: SUBDUCTION BASINPULSE (SOFT ALLUVIAL)",
+          "shortName": "BASIN S-WAVE",
+          "freqMult": 0.96,
+          "pToSRatio": 0.42
+        },
+        {
+          "id": "near_fault_fling_pulse",
+          "label": "SITE 2/3: NEAR-FAULT DIRECTIVITY FLING PULSE",
+          "shortName": "FAULT FLING",
+          "freqMult": 1.12,
+          "pToSRatio": 0.58
+        },
+        {
+          "id": "long_period_megathrust",
+          "label": "SITE 3/3: LONG-PERIOD MEGATHRUST HARMONIC",
+          "shortName": "MEGATHRUST",
+          "freqMult": 0.88,
+          "pToSRatio": 0.35
+        }
+      ],
+      "autopilot": {
+        "cycleSec": 7.4,
+        "phaseInspectEnd": 0.28,
+        "phaseQuakePeakEnd": 0.56,
+        "phaseReinforceEnd": 0.88,
+        "magStart": 5.8,
+        "magPeak": 8.25,
+        "magHold": 7.75,
+        "stageCertBonus": 4800,
+        "continuousScoreRate": 310
+      },
+      "audio": {
+        "masterGain": 0.22,
+        "minEventIntervalSec": 0.15,
+        "eventCapacity": 512,
+        "rumbleBaseHz": 46.0,
+        "rumbleMagHzScale": 7.5,
+        "patches": {
+          "boost": { "wave": "triangle", "freqStart": 210, "freqEnd": 520, "duration": 0.24, "gain": 0.42, "noise": 0.10 },
+          "gate": { "wave": "sine", "freqStart": 528, "freqEnd": 880, "duration": 0.28, "gain": 0.48, "noise": 0.03 },
+          "pickup": { "wave": "sine", "freqStart": 660, "freqEnd": 1320, "duration": 0.24, "gain": 0.45, "noise": 0.02 },
+          "hit": { "wave": "sawtooth", "freqStart": 165, "freqEnd": 62, "duration": 0.22, "gain": 0.46, "noise": 0.34 },
+          "shockwave": { "wave": "triangle", "freqStart": 140, "freqEnd": 44, "duration": 0.38, "gain": 0.60, "noise": 0.46 },
+          "wave_clear": { "wave": "sine", "freqStart": 440, "freqEnd": 880, "duration": 0.42, "gain": 0.54, "noise": 0.04 }
+        }
+      }
+    }
+  }
+}

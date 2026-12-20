@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:lighthouse_optics_harbor_3d_grid.v1",
+  "gameId": "lighthouse_optics_harbor_3d",
+  "title": "PHAROS OPTICS 3D: Volumetric Fresnel Lighthouse & Storm Harbor Sim",
+  "subtitle": "3D VOLUMETRIC FRESNEL OPTICS + GERSTNER STORM OCEAN + CONVOY RESCUE & SKY-LEVIATHANS",
+  "engine": "ENGINE PHAROS OPTICS 3D | WEBGL2 VOLUMETRIC FRESNEL + GERSTNER WAVES",
+  "genre": "maritime_optics_simulation",
+  "accentColor": "#38e8ff",
+  "activeCell": "rtx_60fps_pharos_storm",
+  "axes": {
+    "renderProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_pharos_storm", "dense_ocean_mesh", "compact_60fps"]
+    },
+    "oceanCols": {
+      "kind": "integer_range",
+      "low": 24,
+      "high": 72
+    },
+    "rainStreakCount": {
+      "kind": "integer_range",
+      "low": 80,
+      "high": 520
+    },
+    "volumetricConeShells": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 6
+    }
+  },
+  "constraints": [
+    "optics.wideHalfAngleDeg > optics.focusedHalfAngleDeg",
+    "ocean.oceanCols >= 24 and ocean.oceanRows >= 20",
+    "convoy.shipCount >= 2 and convoy.buoyCount >= 3",
+    "leviathans.count >= 1"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "oceanCols": { "min": 24, "max": 72 },
+    "oceanRows": { "min": 20, "max": 64 },
+    "rainStreakCount": { "min": 80, "max": 520 },
+    "wideHalfAngleDeg": { "min": 14.0, "max": 34.0 },
+    "focusedHalfAngleDeg": { "min": 4.5, "max": 13.5 }
+  },
+  "cells": {
+    "rtx_60fps_pharos_storm": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 46.0,
+        "nearClip": 0.35,
+        "farClip": 220.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "orbitRadius": 27.5,
+        "orbitHeight": 12.2,
+        "targetX": 2.4,
+        "targetY": 3.4,
+        "targetZ": 1.6,
+        "autoAzimuthBaseRad": -0.36,
+        "autoAzimuthAmpRad": 0.28,
+        "autoAzimuthFreq": 0.22,
+        "autoElevAmpRad": 0.08,
+        "autoElevFreq": 0.19
+      },
+      "lighthouse": {
+        "posX": -9.2,
+        "posZ": -3.2,
+        "headlandTopY": 2.4,
+        "towerHeight": 6.4,
+        "baseRadius": 1.38,
+        "topRadius": 0.86,
+        "lanternHeight": 1.45,
+        "berthX": -2.4,
+        "berthZ": -7.8,
+        "berthRadius": 2.4
+      },
+      "optics": {
+        "wideHalfAngleDeg": 21.5,
+        "focusedHalfAngleDeg": 8.5,
+        "defaultFocus": 0.35,
+        "beamLength": 36.0,
+        "volumetricConeShells": 3,
+        "coneSegments": 20,
+        "baseCandelaMcd": 1.85,
+        "focusedCandelaMcd": 4.90,
+        "lensSpinRadPerSec": 1.65,
+        "buoyChargeRate": 0.62,
+        "buoyDecayRate": 0.045,
+        "reefChartRate": 0.95,
+        "foghornCooldownSec": 3.2
+      },
+      "ocean": {
+        "oceanCols": 44,
+        "oceanRows": 34,
+        "minX": -18.0,
+        "maxX": 26.0,
+        "minZ": -16.0,
+        "maxZ": 22.0,
+        "swellHeightMeters": 3.4,
+        "rainStreakCount": 240,
+        "cloudStarCount": 140
+      },
+      "convoy": {
+        "shipCount": 3,
+        "buoyCount": 4,
+        "reefCount": 4,
+        "shipBaseSpeed": 2.35,
+        "stormCrossDrift": 0.52,
+        "berthBonusScore": 3600,
+        "buoyFullBonusScore": 1400,
+        "reefChartBonusScore": 950,
+        "continuousScoreRate": 260
+      },
+      "leviathans": {
+        "count": 2,
+        "segments": 11,
+        "altitudeBaseY": 11.4,
+        "orbitRadiusX": 14.5,
+        "orbitRadiusZ": 10.5,
+        "glideSpeed": 0.32,
+        "harmonyBonusScore": 2800
+      },
+      "audio": {
+        "masterGain": 0.22,
+        "minEventIntervalSec": 0.15,
+        "eventCapacity": 512,
+        "surfCutoffHz": 360.0,
+        "patches": {
+          "boost": { "wave": "sine", "freqStart": 440, "freqEnd": 660, "duration": 0.32, "gain": 0.42, "noise": 0.03 },
+          "gate": { "wave": "sine", "freqStart": 587.3, "freqEnd": 880.0, "duration": 0.38, "gain": 0.48, "noise": 0.02 },
+          "pickup": { "wave": "sine", "freqStart": 659.2, "freqEnd": 1318.5, "duration": 0.30, "gain": 0.46, "noise": 0.01 },
+          "shockwave": { "wave": "sawtooth", "freqStart": 116.5, "freqEnd": 87.3, "duration": 0.62, "gain": 0.55, "noise": 0.14 },
+          "wave_clear": { "wave": "triangle", "freqStart": 523.2, "freqEnd": 1046.5, "duration": 0.46, "gain": 0.54, "noise": 0.03 },
+          "hit": { "wave": "triangle", "freqStart": 190, "freqEnd": 82, "duration": 0.24, "gain": 0.44, "noise": 0.28 }
+        }
+      }
+    }
+  }
+}
