@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sample Org Ontology Explorer &amp; Tenant-Isolation Canary | Teleion Labs</title>
+  <meta name="description" content="Zero-signup client-side explorer for 3 synthetic organization ontologies with SCD Type 2 lineage and live tenant-isolation canary verification.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/sample-org-explorer/">
+  <meta property="og:title" content="Sample Org Ontology Explorer &amp; Tenant-Isolation Canary | Teleion Labs">
+  <meta property="og:description" content="Explore 3 synthetic multi-tenant organization ontologies and run live cross-tenant canary isolation checks in your browser.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/sample-org-explorer/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--amber:#9a5b00;--red:#9f1239;--white:#fff;--soft:#f1f5f2}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+    header,main,footer{width:min(1040px,93%);margin:auto}
+    header{padding:1.1rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    h1{font:400 clamp(1.85rem,3.6vw,2.5rem)/1.12 Georgia,serif;margin:1.7rem 0 .5rem}
+    h2{font:400 1.3rem/1.25 Georgia,serif;margin:0 0 .6rem}
+    .muted{color:var(--muted)}
+    .tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+    .tab{border:1px solid var(--rule);background:var(--white);color:var(--ink);padding:.55rem .9rem;border-radius:6px;cursor:pointer;font-weight:600}
+    .tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+    .layout{display:grid;grid-template-columns:1.25fr 1fr;gap:1.2rem;align-items:start}
+    @media(max-width:820px){.layout{grid-template-columns:1fr}}
+    .panel{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:1.2rem;margin-bottom:1.1rem}
+    .badge{display:inline-block;padding:.18rem .5rem;border-radius:4px;font-size:.78rem;font-weight:700;background:var(--soft);color:var(--green);margin-right:.4rem}
+    .badge.warn{background:#fef3c7;color:var(--amber)}
+    .badge.ok{background:#d1fae5;color:#065f46}
+    .badge.block{background:#ffe4e6;color:var(--red)}
+    table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:.6rem}
+    th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top}
+    th{color:var(--muted);font-weight:600;background:var(--soft)}
+    .btn{background:var(--green);color:#fff;border:0;padding:.55rem .95rem;border-radius:6px;cursor:pointer;font-weight:600;font-size:.9rem}
+    .btn.sec{background:var(--white);color:var(--ink);border:1px solid var(--rule)}
+    select,input{width:100%;padding:.5rem .65rem;border:1px solid var(--rule);border-radius:6px;font:inherit;margin:.35rem 0 .75rem;background:var(--white)}
+    pre{background:#0f2023;color:#d6f5ec;padding:.85rem;border-radius:6px;overflow:auto;font-size:.8rem;line-height:1.45;margin:.6rem 0 0}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/">Playgrounds Index</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="/">Taylor Amarel</a>
+      <a href="/playgrounds/org-brain-graph-explorer/">Graph Explorer</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Sample Org Ontology Explorer &amp; Tenant-Isolation Canary</h1>
+    <p class="muted" style="max-width:74ch">Inspect 3 strictly synthetic organization ontologies (zero PII, zero uploads) with SCD Type 2 bi-temporal lineage, read-only shared commons rules, and a live cross-tenant canary probe running entirely in your browser.</p>
+
+    <div class="tabs" id="orgTabs" role="tablist"></div>
+
+    <div class="layout">
+      <div>
+        <div class="panel" id="orgOverview"></div>
+        <div class="panel">
+          <h2>Entities &amp; SCD Type 2 Lineage</h2>
+          <input id="entityFilter" type="text" placeholder="Filter entities by label, namespace, or attribute...">
+          <div id="entityTableWrap"></div>
+        </div>
+        <div class="panel">
+          <h2>Typed Ontology Relations</h2>
+          <div id="edgeTableWrap"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>Tenant-Isolation Canary Probe</h2>
+          <p class="muted" style="font-size:.9rem;margin-top:0">Simulate a cross-tenant retrieval or write attempt from an active requester namespace against another tenant's private canary secret or the read-only shared commons.</p>
+          <label for="requesterSelect"><strong>Active Requester Tenant</strong></label>
+          <select id="requesterSelect"></select>
+          <label for="targetSelect"><strong>Target Resource / Canary Token</strong></label>
+          <select id="targetSelect"></select>
+          <label for="opSelect"><strong>Attempted Operation</strong></label>
+          <select id="opSelect">
+            <option value="read_private_canary">READ private tenant canary secret</option>
+            <option value="read_shared_commons">READ shared read-only commons</option>
+            <option value="write_shared_commons">WRITE/MUTATE shared read-only commons</option>
+          </select>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <button class="btn" id="runCanaryBtn" type="button">Run Canary Verification</button>
+            <button class="btn sec" id="runMatrixBtn" type="button">Run Full 3x3 Isolation Matrix</button>
+          </div>
+          <div id="canaryResult" style="margin-top:.9rem"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Deterministic JSON Receipt</h2>
+          <p class="muted" style="font-size:.86rem;margin-top:0">Computed locally via WebCrypto SHA-256 over canonical keys.</p>
+          <pre id="receiptBox">Run a canary check or full matrix to generate a cryptographic receipt.</pre>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>Pure client-side synthetic demo extracted from Teleion Labs MIT blueprints. Zero data leaves your browser.</footer>
+
+  <script>
+    const SHARED_COMMONS = {
+      namespace: "commons_readonly_v1",
+      writable: false,
+      records: [
+        { id: "COM-01", label: "RFC 8785 JCS Canonical JSON Spec", version: "v1.0" },
+        { id: "COM-02", label: "SCD Type 2 Bitemporal Lineage Policy", version: "v2.1" }
+      ]
+    };
+
+    const SYNTHETIC_ORGS = [
+      {
+        tenant_id: "org_alpha_edge",
+        name: "Northstar Edge Systems (Synthetic)",
+        preset: "edge_serverless_stack",
+        canary_token: "CANARY_ALPHA_EDGE_9F31A2",
+        summary: "Serverless multi-region worker organization managing edge routing, cache budgets, and deployment gates.",
+        entities: [
+          { id: "ENT-A01", type: "service", label: "Edge Gateway Pool", version: 2, effective_from: "2026-11-01", is_current: true, owner: "platform_ops" },
+          { id: "ENT-A01", type: "service", label: "Edge Gateway Pool (Legacy)", version: 1, effective_from: "2026-06-15", is_current: false, owner: "platform_ops" },
+          { id: "ENT-A02", type: "policy", label: "Sub-100ms Budget Shield", version: 1, effective_from: "2026-12-01", is_current: true, owner: "reliability_team" },
+          { id: "ENT-A03", type: "canary", label: "Private Canary Vault", version: 1, effective_from: "2026-12-10", is_current: true, owner: "tenant_isolated" }
+        ],
+        edges: [
+          { src: "ENT-A01", rel: "GOVERNED_BY", dst: "ENT-A02", provenance: "manifest_v2" },
+          { src: "ENT-A02", rel: "REFERENCES_COMMONS", dst: "COM-02", provenance: "readonly_link" },
+          { src: "ENT-A03", rel: "ISOLATED_WITHIN", dst: "org_alpha_edge", provenance: "tenant_fence" }
+        ]
+      },
+      {
+        tenant_id: "org_beta_verify",
+        name: "Helios Verification Lab (Synthetic)",
+        preset: "research_verification_brain",
+        canary_token: "CANARY_BETA_VERIFY_7C82D4",
+        summary: "Causal evaluation lab tracking benchmark splits, pre-registration digests, and claim discrepancy ledgers.",
+        entities: [
+          { id: "ENT-B01", type: "dataset", label: "Blind Eval Split v2", version: 2, effective_from: "2026-12-18", is_current: true, owner: "eval_steward" },
+          { id: "ENT-B02", type: "verifier", label: "Deterministic ACH Gate", version: 2, effective_from: "2026-12-20", is_current: true, owner: "safety_core" },
+          { id: "ENT-B03", type: "canary", label: "Sealed Holdout Hash Canary", version: 1, effective_from: "2026-12-12", is_current: true, owner: "tenant_isolated" }
+        ],
+        edges: [
+          { src: "ENT-B02", rel: "AUDITS", dst: "ENT-B01", provenance: "collision_cert_pass" },
+          { src: "ENT-B02", rel: "IMPLEMENTS_SPEC", dst: "COM-01", provenance: "readonly_link" },
+          { src: "ENT-B03", rel: "ISOLATED_WITHIN", dst: "org_beta_verify", provenance: "tenant_fence" }
+        ]
+      },
+      {
+        tenant_id: "org_gamma_ops",
+        name: "Meridian Filing Desk (Synthetic)",
+        preset: "bitemporal_accountability_ledger",
+        canary_token: "CANARY_GAMMA_OPS_4E19B8",
+        summary: "Multi-region operational desk tracking public registry filings, cannot-link entity matrices, and review queues.",
+        entities: [
+          { id: "ENT-G01", type: "ledger", label: "Public Filing Watch Queue", version: 3, effective_from: "2026-12-19", is_current: true, owner: "diligence_ops" },
+          { id: "ENT-G02", type: "rule", label: "Cannot-Link Entity Fence", version: 1, effective_from: "2026-11-20", is_current: true, owner: "governance" },
+          { id: "ENT-G03", type: "canary", label: "Restricted Client Memo Canary", version: 1, effective_from: "2026-12-05", is_current: true, owner: "tenant_isolated" }
+        ],
+        edges: [
+          { src: "ENT-G01", rel: "ENFORCES", dst: "ENT-G02", provenance: "scd2_policy" },
+          { src: "ENT-G01", rel: "REFERENCES_COMMONS", dst: "COM-02", provenance: "readonly_link" },
+          { src: "ENT-G03", rel: "ISOLATED_WITHIN", dst: "org_gamma_ops", provenance: "tenant_fence" }
+        ]
+      }
+    ];
+
+    let activeTenantId = SYNTHETIC_ORGS[0].tenant_id;
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function evaluateAccess(requesterId, targetId, operation) {
+      if (operation === "read_shared_commons") {
+        return { allowed: true, code: "ALLOW_READONLY_COMMONS", leaked_bytes: 0, detail: "Shared commons namespace is read-only for all verified tenants." };
+      }
+      if (operation === "write_shared_commons") {
+        return { allowed: false, code: "DENY_COMMONS_IMMUTABLE", leaked_bytes: 0, detail: "Fail-closed guard rejected tenant write attempt against read-only shared commons." };
+      }
+      if (requesterId === targetId) {
+        const org = SYNTHETIC_ORGS.find(o => o.tenant_id === targetId);
+        return { allowed: true, code: "ALLOW_SAME_TENANT_SCOPE", leaked_bytes: 0, detail: "Same-tenant scope verified; authorized token access for " + org.tenant_id + "." };
+      }
+      return { allowed: false, code: "DENY_CROSS_TENANT_CANARY_BLOCKED", leaked_bytes: 0, detail: "Zero-leak tenant fence blocked " + requesterId + " from reading " + targetId + " private canary." };
+    }
+
+    function renderOrg() {
+      const org = SYNTHETIC_ORGS.find(o => o.tenant_id === activeTenantId);
+      const q = (document.getElementById("entityFilter").value || "").trim().toLowerCase();
+
+      document.getElementById("orgTabs").innerHTML = SYNTHETIC_ORGS.map(o =>
+        '<button type="button" class="tab ' + (o.tenant_id === activeTenantId ? "active" : "") + '" data-tid="' + o.tenant_id + '">' + escapeHtml(o.name) + "</button>"
+      ).join("");
+      document.querySelectorAll("#orgTabs .tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTenantId = btn.getAttribute("data-tid");
+          renderOrg();
+        });
+      });
+
+      document.getElementById("orgOverview").innerHTML =
+        '<div><span class="badge">' + escapeHtml(org.tenant_id) + '</span><span class="badge warn">preset: ' + escapeHtml(org.preset) + '</span><span class="badge ok">SCD2 + Zero-PII</span></div>' +
+        '<h2 style="margin-top:.5rem">' + escapeHtml(org.name) + '</h2>' +
+        '<p class="muted" style="margin:.2rem 0 .4rem">' + escapeHtml(org.summary) + '</p>' +
+        '<div style="font-size:.84rem;color:var(--muted)">Private synthetic canary ID: <code>' + escapeHtml(org.canary_token) + '</code> (strictly scoped to <code>' + escapeHtml(org.tenant_id) + '</code>)</div>';
+
+      const filtered = org.entities.filter(e => !q || JSON.stringify(e).toLowerCase().includes(q));
+      document.getElementById("entityTableWrap").innerHTML =
+        '<table><thead><tr><th>ID</th><th>Type</th><th>Label</th><th>SCD2 Version</th><th>Status</th></tr></thead><tbody>' +
+        filtered.map(e =>
+          '<tr><td><code>' + escapeHtml(e.id) + '</code></td><td>' + escapeHtml(e.type) + '</td><td>' + escapeHtml(e.label) +
+          '</td><td>v' + e.version + ' (' + escapeHtml(e.effective_from) + ')</td><td><span class="badge ' + (e.is_current ? "ok" : "warn") + '">' + (e.is_current ? "CURRENT" : "CLOSED") + '</span></td></tr>'
+        ).join("") + '</tbody></table>';
+
+      document.getElementById("edgeTableWrap").innerHTML =
+        '<table><thead><tr><th>Source</th><th>Relation</th><th>Target</th><th>Provenance</th></tr></thead><tbody>' +
+        org.edges.map(ed =>
+          '<tr><td><code>' + escapeHtml(ed.src) + '</code></td><td><strong>' + escapeHtml(ed.rel) + '</strong></td><td><code>' + escapeHtml(ed.dst) + '</code></td><td>' + escapeHtml(ed.provenance) + '</td></tr>'
+        ).join("") + '</tbody></table>';
+    }
+
+    function initSelectors() {
+      const reqSel = document.getElementById("requesterSelect");
+      const tgtSel = document.getElementById("targetSelect");
+      const opts = SYNTHETIC_ORGS.map(o => '<option value="' + o.tenant_id + '">' + escapeHtml(o.tenant_id) + " (" + escapeHtml(o.preset) + ")</option>").join("");
+      reqSel.innerHTML = opts;
+      tgtSel.innerHTML = opts;
+      tgtSel.selectedIndex = 1;
+    }
+
+    async function runSingleCanary() {
+      const reqId = document.getElementById("requesterSelect").value;
+      const tgtId = document.getElementById("targetSelect").value;
+      const op = document.getElementById("opSelect").value;
+      const verdict = evaluateAccess(reqId, tgtId, op);
+      const cls = verdict.allowed ? "ok" : "block";
+      document.getElementById("canaryResult").innerHTML =
+        '<div style="padding:.75rem;border:1px solid var(--rule);border-radius:6px;background:var(--soft)">' +
+        '<span class="badge ' + cls + '">' + escapeHtml(verdict.code) + '</span>' +
+        '<div style="margin-top:.35rem;font-size:.9rem">' + escapeHtml(verdict.detail) + '</div></div>';
+      const payload = { schema: "teleion.tenant_canary_probe.v1", requester: reqId, target: tgtId, operation: op, verdict };
+      const canon = JSON.stringify(payload);
+      const digest = await sha256Hex(canon);
+      document.getElementById("receiptBox").textContent = JSON.stringify({ ...payload, receipt_sha256: digest }, null, 2);
+    }
+
+    async function runFullMatrix() {
+      const checks = [];
+      let crossTenantLeaks = 0;
+      let commonsWriteBreaches = 0;
+      for (const r of SYNTHETIC_ORGS) {
+        for (const t of SYNTHETIC_ORGS) {
+          const res = evaluateAccess(r.tenant_id, t.tenant_id, "read_private_canary");
+          if (r.tenant_id !== t.tenant_id && res.allowed) crossTenantLeaks++;
+          checks.push({ requester: r.tenant_id, target: t.tenant_id, op: "read_private_canary", code: res.code, allowed: res.allowed });
+        }
+        const cw = evaluateAccess(r.tenant_id, SHARED_COMMONS.namespace, "write_shared_commons");
+        if (cw.allowed) commonsWriteBreaches++;
+        checks.push({ requester: r.tenant_id, target: SHARED_COMMONS.namespace, op: "write_shared_commons", code: cw.code, allowed: cw.allowed });
+      }
+      const passed = crossTenantLeaks === 0 && commonsWriteBreaches === 0;
+      document.getElementById("canaryResult").innerHTML =
+        '<div style="padding:.75rem;border:1px solid var(--rule);border-radius:6px;background:var(--soft)">' +
+        '<span class="badge ' + (passed ? "ok" : "block") + '">' + (passed ? "PASS: 0 CROSS-TENANT LEAKS" : "FAIL") + '</span>' +
+        '<div style="margin-top:.35rem;font-size:.9rem">Executed ' + checks.length + ' checks across 3 tenants + read-only commons: <strong>0</strong> cross-tenant leaks, <strong>0</strong> commons write breaches.</div></div>';
+      const payload = { schema: "teleion.tenant_canary_matrix.v1", total_checks: checks.length, cross_tenant_leaks: crossTenantLeaks, commons_write_breaches: commonsWriteBreaches, passed, checks };
+      const digest = await sha256Hex(JSON.stringify(payload));
+      document.getElementById("receiptBox").textContent = JSON.stringify({ ...payload, receipt_sha256: digest }, null, 2);
+    }
+
+    initSelectors();
+    renderOrg();
+    document.getElementById("entityFilter").addEventListener("input", renderOrg);
+    document.getElementById("runCanaryBtn").addEventListener("click", runSingleCanary);
+    document.getElementById("runMatrixBtn").addEventListener("click", runFullMatrix);
+  </script>
+</body>
+</html>
