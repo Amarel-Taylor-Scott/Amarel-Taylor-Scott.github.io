@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deterministic Claim &amp; Stealth-Injection Checker | Teleion Labs</title>
+  <meta name="description" content="Zero-signup client-side quote-span verifier, numeric mismatch detector, and invisible Unicode/bidi prompt-injection scanner.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/claim-checker/">
+  <meta property="og:title" content="Deterministic Claim &amp; Stealth-Injection Checker">
+  <meta property="og:description" content="Inspect source text vs draft claims offline in your browser for missing numbers, quote-span gaps, and stealth Unicode characters.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/claim-checker/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--rust:#97431d;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    main,header,footer{width:min(1040px,92%);margin:auto}
+    header{padding:1.2rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    h1{font:400 clamp(1.8rem,3.6vw,2.5rem)/1.1 Georgia,serif;margin:1.8rem 0 .6rem}
+    p{color:var(--muted);max-width:72ch}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}}
+    label{font:600 .78rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--green);display:block;margin:.8rem 0 .35rem}
+    textarea,pre{width:100%;font:13.5px/1.5 ui-monospace,monospace;border:1px solid var(--rule);border-radius:8px;padding:.8rem;background:var(--white);color:var(--ink)}
+    textarea{min-height:170px;resize:vertical}
+    button,.cta{background:var(--green);color:#fff;border:0;border-radius:6px;padding:.6rem 1rem;font:600 .9rem system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;margin:1rem .5rem 1rem 0}
+    .card{margin:2rem 0;padding:1.2rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/">Playgrounds</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="/playgrounds/jcs-canonicalizer/">JCS Canonicalizer</a>
+      <a href="/playgrounds/attribution-tester/">Attribution Tester</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Deterministic Claim &amp; Stealth-Injection Checker</h1>
+    <p>Zero-LLM, zero-upload browser checker modeled on Teleion Labs <code>claim-consistency-auditor</code>. Checks whether numbers and quoted spans in a claim appear verbatim in the source, flags polarity flips, and catches invisible zero-width or bidi override characters.</p>
+    <div class="grid">
+      <div>
+        <label for="srcBox">Source Evidence Text</label>
+        <textarea id="srcBox">Audit completed on 2026-12-20. Verified 23 packages and 0 critical failures. Reported metric: "14.2% reduction in queue latency". No evidence of unauthorized access was found.</textarea>
+      </div>
+      <div>
+        <label for="claimBox">Draft Claim to Check</label>
+        <textarea id="claimBox">Audit found 25 packages, "14.2% reduction in queue latency", and confirmed unauthorized access.</textarea>
+      </div>
+    </div>
+    <button id="checkBtn" type="button">Audit Claim Against Source</button>
+    <label>Audit Findings (JSON)</label>
+    <pre id="out"></pre>
+    <div class="card">
+      <div>
+        <strong>Need SARIF 2.1.0, JUnit XML, lineage collapse, and batch auditing in CI?</strong><br>
+        <span style="color:var(--muted);font-size:.92rem">Use MIT-licensed <code>claim-consistency-auditor</code> and explore Teleion Labs Org-Brain sandboxes.</span>
+      </div>
+      <a class="cta" href="https://teleionlabs.com/">Explore Teleion Labs</a>
+    </div>
+  </main>
+  <footer>Pure client-side deterministic checks. Zero LLM calls, zero data leaves your browser. MIT license.</footer>
+  <script>
+    const STEALTH_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+    const NUM_RE = /\d+(?:[.,]\d+)?%?/g;
+    const QUOTE_RE = /"([^"]+)"/g;
+    const NEG_WORDS = ["no evidence", "not found", "never", "neither", "none", "absent", "failed", "zero"];
+    function norm(s) { return s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim(); }
+    function audit() {
+      const src = document.getElementById("srcBox").value;
+      const clm = document.getElementById("claimBox").value;
+      const srcStealth = (src.match(STEALTH_RE) || []).length;
+      const clmStealth = (clm.match(STEALTH_RE) || []).length;
+      const srcNums = new Set((src.replace(STEALTH_RE, "").match(NUM_RE) || []).map(x => x.replace(/,/g, "")));
+      const clmNums = (clm.replace(STEALTH_RE, "").match(NUM_RE) || []).map(x => x.replace(/,/g, ""));
+      const ungroundedNums = clmNums.filter(n => !srcNums.has(n));
+      const srcNorm = norm(src.replace(STEALTH_RE, ""));
+      const quotes = [];
+      let m;
+      while ((m = QUOTE_RE.exec(clm)) !== null) quotes.push(m[1]);
+      const unverifiedQuotes = quotes.filter(q => !srcNorm.includes(norm(q)));
+      const srcHasNeg = NEG_WORDS.some(w => srcNorm.includes(w));
+      const clmHasNeg = NEG_WORDS.some(w => norm(clm).includes(w));
+      const polarityRisk = srcHasNeg !== clmHasNeg;
+      const status = (srcStealth || clmStealth || ungroundedNums.length || unverifiedQuotes.length || polarityRisk) ? "REVIEW_REQUIRED" : "CONSISTENT_SURFACE";
+      document.getElementById("out").textContent = JSON.stringify({
+        status,
+        stealth_unicode_chars: { source: srcStealth, claim: clmStealth },
+        ungrounded_numbers: ungroundedNums,
+        unverified_quotes: unverifiedQuotes,
+        polarity_shift_warning: polarityRisk,
+        note: "Heuristic surface check only; not a substitute for human source verification."
+      }, null, 2);
+    }
+    document.getElementById("checkBtn").addEventListener("click", audit);
+    document.getElementById("srcBox").addEventListener("input", audit);
+    document.getElementById("claimBox").addEventListener("input", audit);
+    audit();
+  </script>
+</body>
+</html>
