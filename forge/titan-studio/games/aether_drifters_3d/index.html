@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AETHER DRIFTERS 3D: Sunset Canyon Glider</title>
+<style>
+  :root { --panel:rgba(18,12,24,0.84); --ink:#fff4e6; --gold:#ffb84d; --cyan:#38f5da; --vio:#d580ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#1c1124; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid rgba(255,184,77,0.42); border-radius:10px; padding:10px 14px; font-size:12px; backdrop-filter:blur(8px); }
+  .box b { color:var(--gold); }
+  .box .c { color:var(--cyan); }
+  .box .v { color:var(--vio); }
+  .bar { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.24); border-radius:8px; padding:8px 13px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn.pri { background:linear-gradient(135deg,var(--gold),#ff6b6b); color:#1a0b12; font-weight:700; border:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="box"><b>AETHER DRIFTERS 3D</b> | SUNSET CANYON GLIDER<br/>AIRSPEED <b class="c" id="spdEl">142</b> kn &nbsp;|&nbsp; ALTITUDE <b id="altEl">26</b> m &nbsp;|&nbsp; GLB GATES <b class="v" id="glbEl">0/12</b></div>
+  <div class="box">RINGS CLEARED <b class="c" id="ringEl">0/10</b> &nbsp;|&nbsp; BOOST <b id="boostEl">READY</b> &nbsp;|&nbsp; SCORE <b id="scoreEl">0</b></div>
+</div>
+<div class="bar">
+  <div class="row">
+    <button class="btn pri" id="boostBtn">SLIPSTREAM BOOST (Space)</button>
+    <button class="btn" id="autoBtn">Auto-Pilot: ON</button>
+    <button class="btn" id="camBtn">Cam: Wing Chase (C)</button>
+  </div>
+  <div class="row">
+    <div class="btn" style="pointer-events:none">A/D Bank Turn | W/S Pitch | Space Slipstream Boost</div>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+import { GLTFLoader } from "../../vendor/GLTFLoader.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x281632);
+scene.fog = new THREE.FogExp2(0x3a1e38, 0.0042);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 420);
+scene.add(new THREE.HemisphereLight(0xffcf99, 0x2c1b3a, 1.05));
+const sun = new THREE.DirectionalLight(0xffa95e, 2.8);
+sun.position.set(80, 46, -120);
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x38f5da, 1.1);
+rim.position.set(-60, 35, 90);
+scene.add(rim);
+
+// Glowing Sunset Sun Disc on the horizon
+const sunDisc = new THREE.Mesh(
+  new THREE.SphereGeometry(22, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xffb35c })
+);
+sunDisc.position.set(110, 52, -240);
+scene.add(sunDisc);
+
+const texLoader = new THREE.TextureLoader();
+function loadMat(pack, repX = 12, repY = 12, metal = 0.15, rough = 0.78) {
+  const mk = (f, srgb) => {
+    const t = texLoader.load(`../../textures/packs/${pack}/${f}`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repX, repY);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return new THREE.MeshStandardMaterial({
+    map: mk("albedo.png", true),
+    normalMap: mk("normal.png", false),
+    roughnessMap: mk("roughness.png", false),
+    metalness: metal,
+    roughness: rough,
+  });
+}
+
+// Closed Scenic Canyon Flight Loop
+const coursePts = [];
+for (let i = 0; i < 20; i++) {
+  const a = (i / 20) * Math.PI * 2;
+  const r = 135 + Math.sin(a * 3) * 24 + Math.cos(a * 2) * 14;
+  const y = 24 + Math.sin(a * 4) * 7.5;
+  coursePts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+}
+const courseCurve = new THREE.CatmullRomCurve3(coursePts, true);
+
+// Procedural Canyon Terrain + Shimmering Canyon River
+function canyonH(x, z) {
+  const r = Math.hypot(x, z);
+  const ringDist = Math.abs(r - 138 + Math.sin(Math.atan2(z, x) * 3) * 20);
+  const walls = Math.min(48, Math.pow(Math.max(0, ringDist - 18) * 0.16, 1.6) * 8);
+  const ridges = Math.sin(x * 0.035) * Math.cos(z * 0.035) * 6 + Math.sin((x + z) * 0.07) * 2.2;
+  return walls + ridges - 2.0;
+}
+
+const terrGeo = new THREE.PlaneGeometry(420, 420, 110, 110);
+terrGeo.rotateX(-Math.PI / 2);
+const pos = terrGeo.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+  pos.setY(i, canyonH(pos.getX(i), pos.getZ(i)));
+}
+terrGeo.computeVertexNormals();
+const terrain = new THREE.Mesh(terrGeo, loadMat("sandstone_carved", 18, 18, 0.08, 0.85));
+scene.add(terrain);
+
+const river = new THREE.Mesh(
+  new THREE.CircleGeometry(210, 48),
+  new THREE.MeshStandardMaterial({ color: 0x1d4d6b, metalness: 0.82, roughness: 0.14, transparent: true, opacity: 0.88 })
+);
+river.rotation.x = -Math.PI / 2;
+river.position.y = 2.0;
+scene.add(river);
+
+// Thermal Updraft Columns + 10 Real Blender Sky Ring Gates + 2 Amethyst Canyon Shrines!
+const gltfLoader = new GLTFLoader();
+const glbEl = document.getElementById("glbEl");
+let glbsLoaded = 0;
+const gates = [];
+
+for (let i = 0; i < 10; i++) {
+  const u = i / 10;
+  const pt = courseCurve.getPointAt(u);
+  const tan = courseCurve.getTangentAt(u).normalize();
+  const holder = new THREE.Group();
+  holder.position.copy(pt);
+  holder.lookAt(pt.clone().add(tan));
+  scene.add(holder);
+
+  const glowRing = new THREE.Mesh(
+    new THREE.TorusGeometry(6.6, 0.22, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0x38f5da })
+  );
+  holder.add(glowRing);
+  gates.push({ idx: i, u, pos: pt, holder, glowRing, cleared: false });
+
+  gltfLoader.load("../../models/sky_ring_gate.glb", (g) => {
+    const m = g.scene;
+    m.scale.setScalar(2.15);
+    m.position.y = -8.15;
+    holder.add(m);
+    glbsLoaded++;
+    glbEl.textContent = `${glbsLoaded}/12`;
+  });
+}
+
+for (const [sx, sz] of [[0, 0], [55, -45]]) {
+  gltfLoader.load("../../models/amethyst_spire_shrine.glb", (g) => {
+    const m = g.scene;
+    m.scale.setScalar(6.2);
+    m.position.set(sx, Math.max(4, canyonH(sx, sz)), sz);
+    scene.add(m);
+    glbsLoaded++;
+    glbEl.textContent = `${glbsLoaded}/12`;
+  });
+}
+
+// Swept-Wing Aether Glider Craft
+const glider = new THREE.Group();
+const fuselage = new THREE.Mesh(
+  new THREE.ConeGeometry(0.65, 4.4, 8),
+  new THREE.MeshStandardMaterial({ color: 0xfff0dc, metalness: 0.72, roughness: 0.22 })
+);
+fuselage.rotation.x = Math.PI / 2;
+const wings = new THREE.Mesh(
+  new THREE.BoxGeometry(7.2, 0.14, 1.5),
+  new THREE.MeshStandardMaterial({ color: 0xffb84d, emissive: 0x4d2200, metalness: 0.75, roughness: 0.24 })
+);
+wings.position.set(0, 0.05, -0.2);
+const tailFin = new THREE.Mesh(
+  new THREE.BoxGeometry(0.14, 1.35, 1.2),
+  new THREE.MeshStandardMaterial({ color: 0x38f5da, emissive: 0x0a594d, metalness: 0.8, roughness: 0.2 })
+);
+tailFin.position.set(0, 0.65, -1.65);
+const trailGlow = new THREE.PointLight(0x38f5da, 14, 20);
+trailGlow.position.set(0, 0, -2.2);
+glider.add(fuselage, wings, tailFin, trailGlow);
+scene.add(glider);
+
+let audioCtx = null;
+function playRingChime(freq) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.26);
+    g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.26);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.26);
+  } catch (_) {}
+}
+
+const state = {
+  u: 0.02, lateral: 0, altOffset: 0, bank: 0,
+  speed: 0.032, boostSec: 0, cleared: 0, score: 0,
+  autoPilot: true, camMode: 0, t: 0,
+};
+
+const spdEl = document.getElementById("spdEl");
+const altEl = document.getElementById("altEl");
+const ringEl = document.getElementById("ringEl");
+const boostEl = document.getElementById("boostEl");
+const scoreEl = document.getElementById("scoreEl");
+
+function triggerBoost() {
+  state.boostSec = 2.6;
+  playRingChime(520);
+}
+window.__AGENT_API__ = { triggerBoost, getState: () => ({ ...state, glbsLoaded }) };
+
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "Space") { e.preventDefault(); triggerBoost(); }
+  if (e.code === "KeyC") { state.camMode = (state.camMode + 1) % 2; document.getElementById("camBtn").textContent = state.camMode === 0 ? "Cam: Wing Chase (C)" : "Cam: Cinematic (C)"; }
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+document.getElementById("boostBtn").onclick = triggerBoost;
+document.getElementById("autoBtn").onclick = () => {
+  state.autoPilot = !state.autoPilot;
+  document.getElementById("autoBtn").textContent = state.autoPilot ? "Auto-Pilot: ON" : "Auto-Pilot: OFF";
+};
+document.getElementById("camBtn").onclick = () => {
+  state.camMode = (state.camMode + 1) % 2;
+  document.getElementById("camBtn").textContent = state.camMode === 0 ? "Cam: Wing Chase (C)" : "Cam: Cinematic (C)";
+};
+
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  state.t += dt;
+  state.boostSec = Math.max(0, state.boostSec - dt);
+
+  const curSpd = state.boostSec > 0 ? 0.054 : state.speed;
+  state.u = (((state.u + curSpd * dt) % 1) + 1) % 1;
+
+  if (state.autoPilot) {
+    const targetLat = Math.sin(state.t * 0.9) * 1.6;
+    const targetAlt = Math.cos(state.t * 1.1) * 1.2;
+    state.bank += ((targetLat - state.lateral) * 0.32 - state.bank) * dt * 4;
+    state.lateral += (targetLat - state.lateral) * dt * 2.5;
+    state.altOffset += (targetAlt - state.altOffset) * dt * 2.5;
+  } else {
+    const steer = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const pitch = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    state.lateral = Math.max(-14, Math.min(14, state.lateral + steer * 16 * dt));
+    state.altOffset = Math.max(-9, Math.min(14, state.altOffset + pitch * 12 * dt));
+    state.bank += (-steer * 0.65 - state.bank) * dt * 5;
+  }
+
+  const pt = courseCurve.getPointAt(state.u);
+  const tan = courseCurve.getTangentAt(state.u).normalize();
+  const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+  const posNow = pt.clone().addScaledVector(right, state.lateral);
+  posNow.y += state.altOffset;
+
+  glider.position.copy(posNow);
+  glider.lookAt(posNow.clone().add(tan));
+  glider.rotateZ(state.bank);
+
+  for (const g of gates) {
+    g.glowRing.rotation.z += dt * 1.5;
+    if (posNow.distanceTo(g.pos) < 8.5 && !g.cleared) {
+      g.cleared = true;
+      g.glowRing.material = new THREE.MeshBasicMaterial({ color: 0xffb84d });
+      state.cleared++;
+      state.score += 350;
+      state.boostSec = Math.max(state.boostSec, 1.4);
+      playRingChime(390 + state.cleared * 40);
+      if (state.cleared >= 10) {
+        gates.forEach(x => { x.cleared = false; x.glowRing.material = new THREE.MeshBasicMaterial({ color: 0x38f5da }); });
+        state.cleared = 0;
+        state.score += 1500;
+      }
+    }
+  }
+
+  const targetFov = state.boostSec > 0 ? 74 : 62;
+  camera.fov += (targetFov - camera.fov) * dt * 6;
+  camera.updateProjectionMatrix();
+
+  if (state.camMode === 0) {
+    const camPos = posNow.clone().addScaledVector(tan, -12.5).add(new THREE.Vector3(0, 4.2, 0));
+    camera.position.lerp(camPos, Math.min(1, dt * 6.5));
+    camera.lookAt(posNow.clone().addScaledVector(tan, 18));
+  } else {
+    const camPos = posNow.clone().addScaledVector(right, 16).add(new THREE.Vector3(0, 6, 0));
+    camera.position.lerp(camPos, Math.min(1, dt * 4));
+    camera.lookAt(posNow);
+  }
+
+  spdEl.textContent = String(Math.round(curSpd * 4400));
+  altEl.textContent = String(Math.round(posNow.y));
+  ringEl.textContent = `${state.cleared}/10`;
+  boostEl.textContent = state.boostSec > 0 ? `${state.boostSec.toFixed(1)}s` : "READY";
+  scoreEl.textContent = String(state.score);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

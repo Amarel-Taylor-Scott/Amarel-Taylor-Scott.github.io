@@ -2,8 +2,8 @@
   "schema_id": "procedural_pbr_pack_manifest.v1",
   "license": "CC0-1.0",
   "resolution_px": 512,
-  "material_count": 28,
-  "total_texture_maps": 112,
+  "material_count": 32,
+  "total_texture_maps": 128,
   "materials": [
     {
       "id": "cyber_circuit",
@@ -423,6 +423,66 @@
         "normal": "biolum_coral/normal.png",
         "roughness": "biolum_coral/roughness.png",
         "height": "biolum_coral/height.png"
+      }
+    },
+    {
+      "id": "amethyst_geode",
+      "label": "Crystalline Amethyst Geode",
+      "pattern": "amethyst",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 4.01,
+      "seam_l1_y": 3.94,
+      "maps": {
+        "albedo": "amethyst_geode/albedo.png",
+        "normal": "amethyst_geode/normal.png",
+        "roughness": "amethyst_geode/roughness.png",
+        "height": "amethyst_geode/height.png"
+      }
+    },
+    {
+      "id": "damascus_steel",
+      "label": "Folded Damascus Alloy",
+      "pattern": "damascus",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 6.37,
+      "seam_l1_y": 3.34,
+      "maps": {
+        "albedo": "damascus_steel/albedo.png",
+        "normal": "damascus_steel/normal.png",
+        "roughness": "damascus_steel/roughness.png",
+        "height": "damascus_steel/height.png"
+      }
+    },
+    {
+      "id": "mossy_cobble_dark",
+      "label": "Deep Forest Moss Cobble",
+      "pattern": "dark_moss",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.99,
+      "seam_l1_y": 0.88,
+      "maps": {
+        "albedo": "mossy_cobble_dark/albedo.png",
+        "normal": "mossy_cobble_dark/normal.png",
+        "roughness": "mossy_cobble_dark/roughness.png",
+        "height": "mossy_cobble_dark/height.png"
+      }
+    },
+    {
+      "id": "hologram_hex",
+      "label": "Holographic Energy Hex Mesh",
+      "pattern": "holo_hex",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "hologram_hex/albedo.png",
+        "normal": "hologram_hex/normal.png",
+        "roughness": "hologram_hex/roughness.png",
+        "height": "hologram_hex/height.png"
       }
     }
   ]

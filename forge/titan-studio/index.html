@@ -9,15 +9,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: radial-gradient(circle at 20% 0%, #141f3a 0%, #070b14 55%); color: var(--ink); font-family: system-ui, -apple-system, sans-serif; padding: 26px; min-height: 100vh; }
   .container { max-width: 1280px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-  .top-nav { width: 100%; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
-  .top-nav a { color: var(--cyan); text-decoration: none; font-weight: 600; }
-  .top-nav a:hover { text-decoration: underline; }
-  .starter-banner { background: linear-gradient(135deg, rgba(16,24,41,0.96), rgba(21,36,58,0.96)); border: 1px solid rgba(37,235,217,0.42); border-radius: 14px; padding: 18px 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 12px; }
-  .starter-banner p { color: var(--muted); font-size: 13px; line-height: 1.5; max-width: 880px; }
-  .starter-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .sha-badge { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.45; color: var(--cyan); background: rgba(7,11,20,0.82); border: 1px solid rgba(37,235,217,0.3); border-radius: 8px; padding: 7px 11px; max-width: 100%; overflow-wrap: anywhere; word-break: break-all; }
-  .play { display: inline-block; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; line-height: 1.35; padding: 11px 16px; border-radius: 9px; background: linear-gradient(135deg, var(--cyan), #4b8bff); color: #04101a; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
   h1 { font-size: clamp(26px, 3.6vw, 38px); color: var(--cyan); letter-spacing: -0.02em; }
   .lead { color: var(--muted); margin-top: 6px; font-size: 14px; max-width: 740px; line-height: 1.5; }
   .kpis { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -34,6 +26,7 @@
   .badge.violet { background: rgba(157,123,255,0.18); color: var(--violet); }
   .card h3 { font-size: 18px; margin-bottom: 6px; }
   .card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .play { display: inline-block; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 9px; background: linear-gradient(135deg, var(--cyan), #4b8bff); color: #04101a; }
   .play.sec { background: var(--panel2); color: var(--ink); border: 1px solid rgba(255,255,255,0.16); }
   .explorer { background: var(--panel); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px; margin-top: 12px; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -47,47 +40,23 @@
   .tier.novel_low { background: rgba(255,77,148,0.18); color: #ff7fb2; }
   .tier.rising_medium { background: rgba(246,190,71,0.18); color: #f6c453; }
   .tier.popular_flagship { background: rgba(37,235,217,0.16); color: #25ebd9; }
-  @media (max-width: 600px) { body { padding: 14px; } .starter-banner, .card, .explorer { padding: 14px; } }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <nav class="top-nav" aria-label="Primary">
-      <a href="/forge/">&larr; Game Forge Home</a>
-      <a href="models/GLB_STUDIO_VIEWER.html">10 GLB Studio Viewer</a>
-      <a href="textures/TEXTURE_PREVIEW_LAB.html">28 PBR Texture Lab</a>
-      <a href="https://teleionlabs.com/">Teleion Labs</a>
-      <a href="https://app.teleionlabs.com/start">Analog Org Brain MCP</a>
-      <a href="https://app.teleionlabs.com/grader">Policy Grader</a>
-      <a href="https://app.teleionlabs.com/pricing">Pricing</a>
-    </nav>
     <div>
       <h1>Teleion Game, Engine, Texture &amp; MCP Forge Hub</h1>
-      <p class="lead">Playable zero-dependency video games, deterministic ECS kernel, 28 seamless CC0 PBR texture packs (112 512x512 maps), 10 Blender-baked CC0 PBR .glb models, linted Blender/Godot MCP agent skills, and a live filterable index of 323 stratified GitHub repos across Low (Novel), Medium (Rising), and Popular (Flagship) tiers.</p>
+      <p class="lead">Playable zero-dependency video games, deterministic ECS kernel, 32 seamless CC0 PBR texture packs (128 512x512 maps), 12 Blender-baked CC0 PBR .glb models, Godot 4.3+ starter project pack, linted Blender/Godot MCP agent skills, and a live filterable index of 323 stratified GitHub repos across Low (Novel), Medium (Rising), and Popular (Flagship) tiers.</p>
     </div>
     <div class="kpis">
-      <div class="kpi"><b>10</b><span>Playable Games</span></div>
-      <div class="kpi"><b>112</b><span>CC0 PBR Maps</span></div>
-      <div class="kpi"><b>10</b><span>Blender GLBs</span></div>
+      <div class="kpi"><b>11</b><span>Playable Games</span></div>
+      <div class="kpi"><b>128</b><span>CC0 PBR Maps</span></div>
+      <div class="kpi"><b>12</b><span>Blender GLBs</span></div>
       <div class="kpi"><b>323</b><span>GitHub Repos</span></div>
       <div class="kpi"><b>3</b><span>Linted Skills</span></div>
     </div>
   </header>
-
-  <section class="starter-banner" aria-label="Godot 4.3+ MIT Starter Pack Download">
-    <div>
-      <span class="badge">GODOT 4.3+ RUNNABLE STARTER PROJECT (MIT)</span>
-      <h2 style="margin:2px 0 6px;">Teleion Godot 4.3+ Titan Starter Pack v1</h2>
-      <p>Self-contained Godot 4.3+ (<code>config_version=5</code>, Forward+ &amp; Compatibility) project bundling all 10 Blender 4.3 baked glTF 2.0 (<code>.glb</code>) landmarks, 28 calibrated <code>StandardMaterial3D</code> (<code>.tres</code>) PBR material presets, a runnable 3D arena showcase scene (<code>scenes/titan_arena_showcase.tscn</code>), configuration-driven GDScript 2.0 orbit inspector camera, MIT license, and per-file SHA-256 manifest.</p>
-    </div>
-    <div class="starter-actions">
-      <a class="play" href="teleion_godot4_titan_starter_pack_v1.zip" download="teleion_godot4_titan_starter_pack_v1.zip">Download Godot 4.3+ Starter Pack (.zip, MIT: 10 GLBs + 28 .tres PBR Materials + .tscn World)</a>
-      <a class="play sec" href="models/GLB_STUDIO_VIEWER.html">Inspect 10 GLBs in Browser</a>
-      <a class="play sec" href="textures/TEXTURE_PREVIEW_LAB.html">Preview 28 PBR Packs</a>
-    </div>
-    <div class="sha-badge" aria-label="SHA-256 checksum badge">MIT Archive: teleion_godot4_titan_starter_pack_v1.zip (7.03 MiB / 7,366,483 B) | SHA-256: 2b901a250bb380f59fb370a99469d0504ed7648d9684e1051e9b4321d31c25f7</div>
-  </section>
 
 
   <h2>Flagship Full 3D WebGL2 Games &amp; Living Destructible World Engine (Three.js PBR)</h2>
@@ -158,9 +127,17 @@
     </div>
     <div class="card">
       <div>
-        <span class="badge violet">10 BLENDER 4.3 PBR MODELS</span>
+        <span class="badge amber">3D CANYON GLIDER</span>
+        <h3>AETHER DRIFTERS 3D</h3>
+        <p>Game #11: Golden-hour procedural canyon glider flying through 10 Blender-baked Damascus Sky Ring Gates &amp; Amethyst Shrines with banking wing physics and slipstream boost.</p>
+      </div>
+      <a class="play" href="games/aether_drifters_3d/index.html">Fly AETHER DRIFTERS 3D &rarr;</a>
+    </div>
+    <div class="card">
+      <div>
+        <span class="badge violet">12 BLENDER 4.3 PBR MODELS</span>
         <h3>3D GLB Studio Viewer</h3>
-        <p>Inspect, spin, and download all 10 Blender-baked CC0 glTF 2.0 (.glb) game models (Hex Citadel, Cyber Crate, Ruin Arch, Magma Obelisk, Watchtower, Copper Lantern, Glacier Crystal, Hover Pad, Solar Relay, Emerald Totem).</p>
+        <p>Inspect, spin, and download all 12 Blender-baked CC0 glTF 2.0 (.glb) game models (Hex Citadel, Cyber Crate, Ruin Arch, Magma Obelisk, Watchtower, Copper Lantern, Glacier Crystal, Hover Pad, Solar Relay, Emerald Totem, Sky Ring Gate, Amethyst Shrine).</p>
       </div>
       <a class="play sec" href="models/GLB_STUDIO_VIEWER.html">Open GLB Studio Viewer &rarr;</a>
     </div>
@@ -202,11 +179,19 @@
     </div>
     <div class="card">
       <div>
-        <span class="badge violet">28 SEAMLESS CC0 PACKS</span>
+        <span class="badge violet">32 SEAMLESS CC0 PACKS</span>
         <h3>Procedural PBR Texture Lab</h3>
-        <p>Inspect all 28 toroidal-seamless 512x512 material sets including Glazed Cobalt Ceramic, Brushed Titanium, Carbon Fiber, Emerald Geode, Carved Sandstone, and Biolum Coral (112 CC0 maps) ready for Blender, Godot 4, Unity, and Three.js.</p>
+        <p>Inspect all 32 toroidal-seamless 512x512 material sets including Glazed Cobalt Ceramic, Brushed Titanium, Carbon Fiber, Emerald Geode, Damascus Steel, and Amethyst Geode (128 CC0 maps) ready for Blender, Godot 4, Unity, and Three.js.</p>
       </div>
       <a class="play sec" href="textures/TEXTURE_PREVIEW_LAB.html">Open PBR Texture Lab &rarr;</a>
+    </div>
+    <div class="card">
+      <div>
+        <span class="badge">GODOT 4.3+ ENGINE KIT</span>
+        <h3>Godot 4 Starter Pack (.ZIP)</h3>
+        <p>Ready-to-open Godot 4.3+ project bundling all 12 Blender PBR .glb models, 32 StandardMaterial3D .tres shaders (128 maps), showcase .tscn world &amp; GDScript (111/111 res:// refs verified).</p>
+      </div>
+      <a class="play" href="https://github.com/Amarel-Taylor-Scott/creative-ai-code-and-styles-directory">Download Godot 4 Pack (21 MB) &rarr;</a>
     </div>
   </div>
 

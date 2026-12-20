@@ -1,7 +1,7 @@
 {
   "schema_id": "blender_pbr_glb_pack.v1",
   "license": "CC0-1.0",
-  "count": 10,
+  "count": 12,
   "models": [
     {
       "id": "hex_citadel_prop",
@@ -115,6 +115,28 @@
       "file": "emerald_totem_pillar.glb",
       "bytes": 1488732,
       "polygons": 598
+    },
+    {
+      "id": "sky_ring_gate",
+      "label": "Damascus & Holo Sky Ring Gate",
+      "pbr_packs": [
+        "damascus_steel",
+        "hologram_hex"
+      ],
+      "file": "sky_ring_gate.glb",
+      "bytes": 1134308,
+      "polygons": 1164
+    },
+    {
+      "id": "amethyst_spire_shrine",
+      "label": "Amethyst Geode Canyon Shrine",
+      "pbr_packs": [
+        "amethyst_geode",
+        "mossy_cobble_dark"
+      ],
+      "file": "amethyst_spire_shrine.glb",
+      "bytes": 874860,
+      "polygons": 60
     }
   ]
 }
