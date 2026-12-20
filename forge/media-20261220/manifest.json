@@ -506,6 +506,30 @@
       "height": 1280,
       "bytes": 1902663,
       "url": "/forge/media-20261220/cfd_cad_engineering_3d_9x16.mp4"
+    },
+    {
+      "path": "cc0_external_textures/cc0_bark_wood_bark_bluegum/diffuse.jpg",
+      "url": "/forge/media-20261220/bark_bluegum.jpg",
+      "credit": "https://polyhaven.com/a/bark_bluegum",
+      "mode": "Poly Haven CC0 1K diffuse",
+      "bytes": 873153,
+      "sha256": "26f79ef77b10520a29f003930dd7c371ad1533097b64bc5d5b219266e2f6edad"
+    },
+    {
+      "path": "cc0_external_textures/cc0_ceramic_tile_brown_floor_tiles/diffuse.jpg",
+      "url": "/forge/media-20261220/brown_floor_tiles.jpg",
+      "credit": "https://polyhaven.com/a/brown_floor_tiles",
+      "mode": "Poly Haven CC0 1K diffuse",
+      "bytes": 842317,
+      "sha256": "64a5e4af8521883fb82a2e17971f785bfedcbb55bc14fa2d339bc806cbea61b6"
+    },
+    {
+      "path": "cc0_external_textures/cc0_terrain_rock_aerial_grass_rock/diffuse.jpg",
+      "url": "/forge/media-20261220/aerial_grass_rock.jpg",
+      "credit": "https://polyhaven.com/a/aerial_grass_rock",
+      "mode": "Poly Haven CC0 1K diffuse",
+      "bytes": 666655,
+      "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d"
     }
   ]
 }
