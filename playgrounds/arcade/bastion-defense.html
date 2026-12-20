@@ -6,173 +6,301 @@
 <title>Bastion Defense</title>
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; background:#0e1b1f; color:#edf5f2; font-family:system-ui,-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:12px; }
-  .hud { width:min(896px,100%); display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; font-size:13px; }
-  .pill { background:#162d33; border:1px solid #2b525a; border-radius:999px; padding:4px 10px; }
+  body { margin:0; background:#0d1a1f; color:#edf5f2; font-family:system-ui,-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:12px; }
+  .hud { width:min(896px,100%); display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap; font-size:12px; }
+  .group { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+  .pill { background:#172e35; border:1px solid #315962; border-radius:999px; padding:4px 10px; }
   button { background:#183a40; color:#eef5f2; border:1px solid #2e6068; border-radius:8px; padding:5px 10px; font-weight:600; cursor:pointer; font-size:12px; }
   button.active { background:#e8c468; color:#112f34; border-color:#e8c468; }
-  button.primary { background:#006951; border-color:#008567; }
-  canvas { width:min(896px,100%); height:auto; border:2px solid #28645a; border-radius:10px; background:#0a1417; display:block; }
-  .hint { margin-top:8px; font-size:12px; color:#9ec1ba; text-align:center; }
+  button.primary { background:#006951; border-color:#00906f; }
+  canvas { width:min(896px,100%); height:auto; border:2px solid #347065; border-radius:10px; background:#142829; display:block; box-shadow:0 18px 48px rgba(0,0,0,0.45); }
+  .panel { width:min(896px,100%); margin-top:8px; min-height:30px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#b8d6ce; gap:8px; flex-wrap:wrap; }
 </style>
 </head>
 <body>
   <div class="hud">
-    <div><strong style="color:#e8c468">Bastion Defense</strong> <span class="pill" id="goldPill">Gold: 180</span> <span class="pill" id="livesPill">Lives: 15</span> <span class="pill" id="wavePill">Wave: 0/8</span></div>
-    <div>
-      <button id="tPulse" class="active">Pulse (50)</button>
+    <div class="group">
+      <strong style="color:#e8c468;font-size:15px">Bastion Defense</strong>
+      <span class="pill" id="goldPill">Gold 180</span>
+      <span class="pill" id="livesPill">Core 15</span>
+      <span class="pill" id="wavePill">Wave 0/8</span>
+    </div>
+    <div class="group">
+      <button id="tPulse" class="active">Rail (50)</button>
       <button id="tFrost">Frost (65)</button>
-      <button id="tCannon">Cannon (90)</button>
-      <button id="waveBtn" class="primary">Next Wave</button>
+      <button id="tCannon">Artillery (90)</button>
+      <button id="speedBtn">1x</button>
+      <button id="autoBtn">Auto: Off</button>
+      <button id="waveBtn" class="primary">Send Wave</button>
       <button id="resetBtn">Reset</button>
     </div>
   </div>
   <canvas id="td" width="896" height="560"></canvas>
-  <div class="hint" id="msg">Select a tower and click any non-path grass tile to place. Defend against 8 waves with synthesized Web Audio SFX.</div>
+  <div class="panel">
+    <span id="msg">Click grass to build turrets. Click an existing turret to Upgrade or Sell!</span>
+    <span id="selBar" style="display:none"><button id="upgBtn" class="primary">Upgrade</button> <button id="sellBtn">Sell</button></span>
+  </div>
 <script>
 (() => {
-  const C = { cols: 16, rows: 10, tile: 56, gold0: 180, lives0: 15, maxWave: 8 };
+  const C = { cols:16, rows:10, tile:56, gold0:180, lives0:15, maxWave:8 };
   const TOWERS = {
-    pulse: { cost: 50, range: 135, rate: 0.45, dmg: 14, color: "#52d6c6", slow: 1 },
-    frost: { cost: 65, range: 120, rate: 0.72, dmg: 9, color: "#7cc8f0", slow: 0.5 },
-    cannon: { cost: 90, range: 165, rate: 1.05, dmg: 38, color: "#f2a65a", slow: 1 }
+    pulse: { cost:50, range:142, rate:0.42, dmg:16, color:"#52e0cf", slow:1, splash:0, label:"Rail" },
+    frost: { cost:65, range:128, rate:0.78, dmg:10, color:"#78d0f8", slow:0.48, splash:0, label:"Frost" },
+    cannon: { cost:90, range:175, rate:1.1, dmg:40, color:"#f4a854", slow:1, splash:58, label:"Artillery" }
   };
   const PATH = [[0,2],[3,2],[3,7],[7,7],[7,2],[12,2],[12,6],[15,6]];
   const pathSet = new Set();
-  for (let i = 0; i < PATH.length - 1; i++) {
-    let [x, y] = PATH[i]; const [tx, ty] = PATH[i+1];
-    pathSet.add(x + "," + y);
-    while (x !== tx || y !== ty) { x += Math.sign(tx-x); y += Math.sign(ty-y); pathSet.add(x + "," + y); }
+  for (let i=0;i<PATH.length-1;i++) {
+    let [x,y]=PATH[i]; const [tx,ty]=PATH[i+1]; pathSet.add(x+","+y);
+    while (x!==tx || y!==ty) { x+=Math.sign(tx-x); y+=Math.sign(ty-y); pathSet.add(x+","+y); }
   }
   const canvas = document.getElementById("td"), ctx = canvas.getContext("2d");
-  let S, sel = "pulse", lastTs = 0, audioCtx = null;
+  let S, sel="pulse", lastTs=0, audioCtx=null;
   function beep(f, d) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = f; g.gain.setValueAtTime(0.04, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
-      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.frequency.value=f; g.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d);
     } catch (_e) {}
   }
   function reset() {
-    S = { gold: C.gold0, lives: C.lives0, wave: 0, towers: [], enemies: [], shots: [], spawnQ: 0, spawnT: 0, over: false, win: false, hover: null };
+    const trees = [];
+    for (let y=0;y<C.rows;y++) for (let x=0;x<C.cols;x++) {
+      if (!pathSet.has(x+","+y) && ((x*7+y*13)%17===0)) trees.push([x,y]);
+    }
+    S = { gold:C.gold0, lives:C.lives0, wave:0, speed:1, auto:false, autoT:0, towers:[], enemies:[], projs:[], rings:[], sparks:[], pops:[], spawnQ:0, spawnT:0, hover:null, selected:null, over:false, win:false, t:0, trees };
     sync();
   }
   function sync() {
-    document.getElementById("goldPill").textContent = "Gold: " + S.gold;
-    document.getElementById("livesPill").textContent = "Lives: " + S.lives;
-    document.getElementById("wavePill").textContent = "Wave: " + S.wave + "/" + C.maxWave;
+    document.getElementById("goldPill").textContent = "Gold " + S.gold;
+    document.getElementById("livesPill").textContent = "Core " + S.lives;
+    document.getElementById("wavePill").textContent = "Wave " + S.wave + "/" + C.maxWave;
+    document.getElementById("speedBtn").textContent = S.speed + "x";
+    document.getElementById("autoBtn").textContent = "Auto: " + (S.auto?"On":"Off");
+    const sb = document.getElementById("selBar");
+    if (S.selected) {
+      const tw = S.selected, uc = Math.round(tw.totalSpent*0.75), sc = Math.round(tw.totalSpent*0.75);
+      sb.style.display = "inline";
+      const ub = document.getElementById("upgBtn");
+      ub.style.display = tw.lvl < 3 ? "inline-block" : "none";
+      ub.textContent = "Upgrade Lv" + (tw.lvl+1) + " (" + uc + "g)";
+      document.getElementById("sellBtn").textContent = "Sell (+" + sc + "g)";
+    } else sb.style.display = "none";
   }
-  function setSel(k, id) {
-    sel = k;
-    ["tPulse","tFrost","tCannon"].forEach(b => document.getElementById(b).className = b === id ? "active" : "");
-  }
-  document.getElementById("tPulse").onclick = () => setSel("pulse", "tPulse");
-  document.getElementById("tFrost").onclick = () => setSel("frost", "tFrost");
-  document.getElementById("tCannon").onclick = () => setSel("cannon", "tCannon");
-  document.getElementById("waveBtn").onclick = () => {
-    if (S.over || S.win || S.spawnQ > 0 || S.wave >= C.maxWave) return;
-    S.wave += 1; S.spawnQ = 5 + S.wave * 2; S.spawnT = 0;
-    document.getElementById("msg").textContent = "Wave " + S.wave + " incoming!";
+  function startWave() {
+    if (S.over || S.win || S.spawnQ>0 || S.wave>=C.maxWave) return;
+    S.wave += 1; S.spawnQ = 6 + S.wave*2; S.spawnT = 0;
+    document.getElementById("msg").textContent = "Wave " + S.wave + " breaching the portal!";
     sync();
-  };
+  }
+  const setSel = (k,id) => { sel=k; S.selected=null; ["tPulse","tFrost","tCannon"].forEach(b=>document.getElementById(b).className=b===id?"active":""); sync(); };
+  document.getElementById("tPulse").onclick = () => setSel("pulse","tPulse");
+  document.getElementById("tFrost").onclick = () => setSel("frost","tFrost");
+  document.getElementById("tCannon").onclick = () => setSel("cannon","tCannon");
+  document.getElementById("speedBtn").onclick = () => { S.speed = S.speed===1?2:1; sync(); };
+  document.getElementById("autoBtn").onclick = () => { S.auto = !S.auto; sync(); };
+  document.getElementById("waveBtn").onclick = startWave;
   document.getElementById("resetBtn").onclick = reset;
+  document.getElementById("upgBtn").onclick = () => {
+    if (!S.selected || S.selected.lvl>=3) return;
+    const cost = Math.round(S.selected.totalSpent*0.75);
+    if (S.gold < cost) { document.getElementById("msg").textContent = "Need " + cost + " gold."; return; }
+    S.gold -= cost; S.selected.totalSpent += cost; S.selected.lvl += 1;
+    S.selected.dmg = Math.round(S.selected.dmg*1.55); S.selected.range += 20; S.selected.rate *= 0.88;
+    S.pops.push({x:S.selected.x,y:S.selected.y-22,txt:"LV"+S.selected.lvl,col:"#e8c468",life:0.8});
+    beep(660, 0.14); sync();
+  };
+  document.getElementById("sellBtn").onclick = () => {
+    if (!S.selected) return;
+    S.gold += Math.round(S.selected.totalSpent*0.75);
+    S.towers = S.towers.filter(t => t !== S.selected); S.selected = null; sync();
+  };
   canvas.addEventListener("pointermove", e => {
-    const r = canvas.getBoundingClientRect();
-    S.hover = [Math.floor((e.clientX - r.left) * canvas.width / r.width / C.tile), Math.floor((e.clientY - r.top) * canvas.height / r.height / C.tile)];
+    const r=canvas.getBoundingClientRect();
+    S.hover=[Math.floor((e.clientX-r.left)*canvas.width/r.width/C.tile), Math.floor((e.clientY-r.top)*canvas.height/r.height/C.tile)];
   });
   canvas.addEventListener("click", e => {
     if (S.over || S.win) return;
-    const r = canvas.getBoundingClientRect();
-    const gx = Math.floor((e.clientX - r.left) * canvas.width / r.width / C.tile);
-    const gy = Math.floor((e.clientY - r.top) * canvas.height / r.height / C.tile);
+    const r=canvas.getBoundingClientRect();
+    const gx=Math.floor((e.clientX-r.left)*canvas.width/r.width/C.tile);
+    const gy=Math.floor((e.clientY-r.top)*canvas.height/r.height/C.tile);
+    const existing = S.towers.find(t => t.gx===gx && t.gy===gy);
+    if (existing) { S.selected = existing; document.getElementById("msg").textContent = existing.label + " Lv" + existing.lvl + " selected."; sync(); return; }
+    if (pathSet.has(gx+","+gy)) { S.selected=null; sync(); return; }
     const spec = TOWERS[sel];
-    if (pathSet.has(gx + "," + gy) || S.towers.some(t => t.gx === gx && t.gy === gy)) return;
     if (S.gold < spec.cost) { document.getElementById("msg").textContent = "Need " + spec.cost + " gold."; return; }
     S.gold -= spec.cost;
-    S.towers.push({ gx, gy, x: gx*C.tile + C.tile/2, y: gy*C.tile + C.tile/2, kind: sel, cd: 0, ...spec });
-    beep(520, 0.08); sync();
+    const tw = { gx, gy, x:gx*C.tile+C.tile/2, y:gy*C.tile+C.tile/2, kind:sel, lvl:1, totalSpent:spec.cost, angle:0, cd:0, flash:0, ...spec };
+    S.towers.push(tw); S.selected = tw; beep(520, 0.08); sync();
   });
-  function update(dt) {
+  function hurtEnemy(e, dmg, slowAmt) {
+    e.hp -= dmg; if (slowAmt < 1) e.slowT = 2.0;
+    if (e.hp <= 0 && !e.dead) {
+      e.dead = true; const rew = e.kind==="boss"?90:(e.kind==="tank"?28:18); S.gold += rew;
+      S.pops.push({x:e.x,y:e.y-14,txt:"+"+rew+"g",col:"#f6d984",life:0.75});
+      for (let i=0;i<8;i++) { const a=Math.random()*6.28; S.sparks.push({x:e.x,y:e.y,vx:Math.cos(a)*85,vy:Math.sin(a)*85,col:"#e8c468",life:0.35}); }
+      sync();
+    }
+  }
+  function update(rawDt) {
+    const dt = rawDt * S.speed; S.t += dt;
     if (S.over || S.win) return;
     if (S.spawnQ > 0) {
       S.spawnT -= dt;
       if (S.spawnT <= 0) {
-        S.spawnQ -= 1; S.spawnT = 0.72;
-        const boss = (S.wave === C.maxWave && S.spawnQ === 0);
-        const hp = boss ? 320 : (36 + S.wave * 22);
-        S.enemies.push({ x: PATH[0][0]*C.tile + C.tile/2, y: PATH[0][1]*C.tile + C.tile/2, wp: 1, hp, maxHp: hp, sp: boss ? 52 : (64 + S.wave * 4), slowT: 0, boss });
+        S.spawnQ -= 1; S.spawnT = 0.64;
+        const kind = (S.wave===C.maxWave && S.spawnQ===0) ? "boss" : (S.spawnQ%4===0 && S.wave>=2 ? "tank" : "scout");
+        const hp = kind==="boss" ? 520 : (kind==="tank" ? 80+S.wave*34 : 36+S.wave*20);
+        const sp = kind==="boss" ? 48 : (kind==="tank" ? 54 : 78+S.wave*4);
+        S.enemies.push({ x:PATH[0][0]*C.tile+C.tile/2, y:PATH[0][1]*C.tile+C.tile/2, wp:1, hp, maxHp:hp, sp, slowT:0, kind, dead:false });
       }
+    } else if (S.auto && S.enemies.length===0 && S.wave<C.maxWave) {
+      S.autoT += dt; if (S.autoT > 1.2) { S.autoT=0; startWave(); }
     }
-    for (let i = S.enemies.length - 1; i >= 0; i--) {
-      const e = S.enemies[i];
-      if (e.slowT > 0) e.slowT -= dt;
-      const spd = e.sp * (e.slowT > 0 ? 0.5 : 1);
-      const tgt = PATH[e.wp];
-      const tx = tgt[0]*C.tile + C.tile/2, ty = tgt[1]*C.tile + C.tile/2;
-      const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
-      if (d <= spd * dt) {
-        e.x = tx; e.y = ty; e.wp += 1;
+    for (let i=S.enemies.length-1;i>=0;i--) {
+      const e=S.enemies[i];
+      if (e.dead) { S.enemies.splice(i,1); continue; }
+      if (e.slowT>0) e.slowT-=dt;
+      const spd = e.sp*(e.slowT>0?0.5:1);
+      const [wx,wy]=PATH[e.wp]; const tx=wx*C.tile+C.tile/2, ty=wy*C.tile+C.tile/2;
+      const dx=tx-e.x, dy=ty-e.y, d=Math.hypot(dx,dy);
+      if (d <= spd*dt) {
+        e.x=tx; e.y=ty; e.wp+=1;
         if (e.wp >= PATH.length) {
-          S.enemies.splice(i, 1); S.lives -= (e.boss ? 5 : 1); beep(140, 0.16);
-          if (S.lives <= 0) { S.lives = 0; S.over = true; document.getElementById("msg").textContent = "Breached! Press Reset to retry."; }
+          S.enemies.splice(i,1); S.lives -= (e.kind==="boss"?5:1); beep(130, 0.18);
+          if (S.lives<=0) { S.lives=0; S.over=true; document.getElementById("msg").textContent="Core lost! Press Reset."; }
           sync();
         }
-      } else { e.x += (dx/d)*spd*dt; e.y += (dy/d)*spd*dt; }
+      } else { e.x+=(dx/d)*spd*dt; e.y+=(dy/d)*spd*dt; }
     }
-    for (const t of S.towers) {
-      t.cd -= dt;
-      if (t.cd > 0) continue;
-      const target = S.enemies.find(e => Math.hypot(e.x - t.x, e.y - t.y) <= t.range);
-      if (target) {
-        t.cd = t.rate;
-        S.shots.push({ x: t.x, y: t.y, tx: target.x, ty: target.y, color: t.color, life: 0.12 });
-        target.hp -= t.dmg;
-        if (t.slow < 1) target.slowT = 2.0;
-        beep(t.kind === "cannon" ? 210 : (t.kind === "frost" ? 680 : 480), 0.05);
-        if (target.hp <= 0) {
-          const idx = S.enemies.indexOf(target);
-          if (idx >= 0) { S.enemies.splice(idx, 1); S.gold += (target.boss ? 80 : 18); sync(); }
+    for (const tw of S.towers) {
+      tw.cd-=dt; if (tw.flash>0) tw.flash-=dt;
+      const tgt = S.enemies.find(e => !e.dead && Math.hypot(e.x-tw.x, e.y-tw.y)<=tw.range);
+      if (tgt) {
+        tw.angle = Math.atan2(tgt.y-tw.y, tgt.x-tw.x);
+        if (tw.cd <= 0) {
+          tw.cd = tw.rate; tw.flash = 0.09;
+          S.projs.push({ x:tw.x+Math.cos(tw.angle)*14, y:tw.y+Math.sin(tw.angle)*14, tgt, sp:tw.kind==="cannon"?320:520, dmg:tw.dmg, slow:tw.slow, splash:tw.splash, col:tw.color });
+          beep(tw.kind==="cannon"?180:(tw.kind==="frost"?740:520), 0.045);
         }
       }
     }
-    for (let i = S.shots.length - 1; i >= 0; i--) { S.shots[i].life -= dt; if (S.shots[i].life <= 0) S.shots.splice(i, 1); }
-    if (S.wave >= C.maxWave && S.spawnQ === 0 && S.enemies.length === 0 && !S.over) {
-      S.win = true; document.getElementById("msg").textContent = "Victory! All " + C.maxWave + " waves held.";
+    for (let i=S.projs.length-1;i>=0;i--) {
+      const p=S.projs[i];
+      if (!p.tgt || p.tgt.dead) { S.projs.splice(i,1); continue; }
+      const dx=p.tgt.x-p.x, dy=p.tgt.y-p.y, d=Math.hypot(dx,dy);
+      if (d <= p.sp*dt + 6) {
+        if (p.splash > 0) {
+          S.rings.push({x:p.tgt.x,y:p.tgt.y,r:6,maxR:p.splash,col:"#f4a854"});
+          for (const e of S.enemies) if (!e.dead && Math.hypot(e.x-p.tgt.x, e.y-p.tgt.y)<=p.splash) hurtEnemy(e, p.dmg, p.slow);
+        } else hurtEnemy(p.tgt, p.dmg, p.slow);
+        S.projs.splice(i,1);
+      } else { p.x+=(dx/d)*p.sp*dt; p.y+=(dy/d)*p.sp*dt; }
     }
+    for (let i=S.rings.length-1;i>=0;i--) { S.rings[i].r+=dt*180; if (S.rings[i].r>S.rings[i].maxR) S.rings.splice(i,1); }
+    for (let i=S.sparks.length-1;i>=0;i--) { const s=S.sparks[i]; s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=dt; if (s.life<=0) S.sparks.splice(i,1); }
+    for (let i=S.pops.length-1;i>=0;i--) { const o=S.pops[i]; o.y-=dt*28; o.life-=dt; if (o.life<=0) S.pops.splice(i,1); }
+    if (S.wave>=C.maxWave && S.spawnQ===0 && S.enemies.length===0 && !S.over) { S.win=true; document.getElementById("msg").textContent="Victory! Core held all " + C.maxWave + " waves."; }
   }
   function draw() {
-    ctx.fillStyle = "#102126"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let y = 0; y < C.rows; y++) for (let x = 0; x < C.cols; x++) {
-      const isPath = pathSet.has(x + "," + y);
-      ctx.fillStyle = isPath ? "#2b3e3f" : "#153035";
-      ctx.fillRect(x*C.tile, y*C.tile, C.tile-1, C.tile-1);
-    }
-    if (S.hover) {
-      const [hx, hy] = S.hover;
-      if (!pathSet.has(hx + "," + hy) && hx >= 0 && hy >= 0 && hx < C.cols && hy < C.rows) {
-        ctx.strokeStyle = TOWERS[sel].color; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(hx*C.tile+C.tile/2, hy*C.tile+C.tile/2, TOWERS[sel].range, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = "#162d2a"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    for (let y=0;y<C.rows;y++) for (let x=0;x<C.cols;x++) {
+      const isPath = pathSet.has(x+","+y), tx=x*C.tile, ty=y*C.tile;
+      if (isPath) {
+        ctx.fillStyle = "#41413a"; ctx.fillRect(tx,ty,C.tile,C.tile);
+        ctx.fillStyle = "#5b594f"; ctx.fillRect(tx+2,ty+2,C.tile-4,C.tile-4);
+        ctx.fillStyle = "#67655b"; ctx.fillRect(tx+5,ty+5,C.tile*0.42,C.tile*0.36); ctx.fillRect(tx+C.tile*0.5,ty+C.tile*0.52,C.tile*0.4,C.tile*0.34);
+        ctx.strokeStyle = "#2b2c27"; ctx.lineWidth = 1; ctx.strokeRect(tx+2,ty+2,C.tile-4,C.tile-4);
+      } else {
+        ctx.fillStyle = (x+y)%2===0 ? "#18332f" : "#1c3a35"; ctx.fillRect(tx,ty,C.tile,C.tile);
+        ctx.strokeStyle = "rgba(80,140,120,0.12)"; ctx.strokeRect(tx+0.5,ty+0.5,C.tile-1,C.tile-1);
       }
     }
-    for (const t of S.towers) {
-      ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(t.x, t.y, 16, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "#0a1417"; ctx.lineWidth = 3; ctx.stroke();
+    // Animated flow chevrons along path
+    ctx.strokeStyle = "rgba(232,196,104,0.34)"; ctx.lineWidth = 2.5;
+    for (let i=0;i<PATH.length-1;i++) {
+      const [x0,y0]=PATH[i], [x1,y1]=PATH[i+1];
+      const frac = ((S.t*0.45)%1);
+      const cx=(x0+(x1-x0)*frac)*C.tile+C.tile/2, cy=(y0+(y1-y0)*frac)*C.tile+C.tile/2;
+      const a=Math.atan2(y1-y0, x1-x0);
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(-6,-6); ctx.lineTo(4,0); ctx.lineTo(-6,6); ctx.stroke(); ctx.restore();
     }
-    for (const s of S.shots) {
-      ctx.strokeStyle = s.color; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.tx, s.ty); ctx.stroke();
+    // Decorative layered pines
+    for (const [tx,ty] of S.trees) {
+      if (S.towers.some(t=>t.gx===tx && t.gy===ty)) continue;
+      const cx=tx*C.tile+C.tile/2, cy=ty*C.tile+C.tile/2;
+      ctx.fillStyle="rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(cx+3,cy+12,13,6,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#5e432c"; ctx.fillRect(cx-3,cy+4,6,8);
+      ctx.fillStyle="#1f4f3d"; ctx.beginPath(); ctx.moveTo(cx,cy-18); ctx.lineTo(cx+14,cy+6); ctx.lineTo(cx-14,cy+6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#2e6f54"; ctx.beginPath(); ctx.moveTo(cx,cy-22); ctx.lineTo(cx+11,cy-2); ctx.lineTo(cx-11,cy-2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#4aa078"; ctx.beginPath(); ctx.moveTo(cx,cy-23); ctx.lineTo(cx+7,cy-9); ctx.lineTo(cx-7,cy-9); ctx.closePath(); ctx.fill();
     }
+    // Spawn Portal & Core Citadel
+    const spX=PATH[0][0]*C.tile+C.tile/2, spY=PATH[0][1]*C.tile+C.tile/2;
+    ctx.strokeStyle="#e86e54"; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(spX,spY,18+Math.sin(S.t*4)*2,0,Math.PI*2); ctx.stroke();
+    const cX=PATH[PATH.length-1][0]*C.tile+C.tile/2, cY=PATH[PATH.length-1][1]*C.tile+C.tile/2;
+    ctx.fillStyle="#006951"; ctx.strokeStyle="#7ef5e2"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(cX,cY-18); ctx.lineTo(cX+18,cY); ctx.lineTo(cX,cY+18); ctx.lineTo(cX-18,cY); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Range preview for selected or hovered tile
+    if (S.selected) {
+      ctx.fillStyle="rgba(232,196,104,0.08)"; ctx.strokeStyle="rgba(232,196,104,0.65)"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(S.selected.x,S.selected.y,S.selected.range,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    } else if (S.hover) {
+      const [hx,hy]=S.hover;
+      if (hx>=0 && hy>=0 && hx<C.cols && hy<C.rows && !pathSet.has(hx+","+hy)) {
+        ctx.strokeStyle=TOWERS[sel].color; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
+        ctx.beginPath(); ctx.arc(hx*C.tile+C.tile/2, hy*C.tile+C.tile/2, TOWERS[sel].range, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    // Towers with rotating barrels / crystals
+    for (const tw of S.towers) {
+      ctx.fillStyle="#243538"; ctx.strokeStyle="#516d70"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(tw.x,tw.y,20,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      if (tw.kind==="frost") {
+        ctx.save(); ctx.translate(tw.x,tw.y); ctx.rotate(S.t*1.8);
+        ctx.fillStyle="rgba(120,208,248,0.16)"; ctx.beginPath(); ctx.arc(0,0,tw.range,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle="#78d0f8"; ctx.beginPath(); ctx.moveTo(0,-14); ctx.lineTo(11,0); ctx.lineTo(0,14); ctx.lineTo(-11,0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.save(); ctx.translate(tw.x,tw.y); ctx.rotate(tw.angle);
+        ctx.fillStyle=tw.color;
+        if (tw.kind==="cannon") { ctx.fillRect(-10,-9,18,18); ctx.fillStyle="#222"; ctx.fillRect(4,-5,18,10); }
+        else { ctx.fillRect(-9,-9,18,18); ctx.fillStyle="#d6fff5"; ctx.fillRect(5,-5,15,3); ctx.fillRect(5,2,15,3); }
+        if (tw.flash>0) { ctx.fillStyle="#fff6c4"; ctx.beginPath(); ctx.arc(21,0,7,0,Math.PI*2); ctx.fill(); }
+        ctx.restore();
+      }
+      for (let i=0;i<tw.lvl;i++) { ctx.fillStyle="#e8c468"; ctx.beginPath(); ctx.arc(tw.x-7+i*7, tw.y+15, 2.5, 0, Math.PI*2); ctx.fill(); }
+    }
+    // Enemies with distinct silhouettes
     for (const e of S.enemies) {
-      ctx.fillStyle = e.boss ? "#f45d48" : (e.slowT > 0 ? "#82c8e8" : "#e8c468");
-      const r = e.boss ? 18 : 11;
-      ctx.beginPath(); ctx.arc(e.x, e.y, r, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = "#0a1417"; ctx.fillRect(e.x-14, e.y-r-8, 28, 4);
-      ctx.fillStyle = "#44d4a8"; ctx.fillRect(e.x-14, e.y-r-8, 28 * Math.max(0, e.hp/e.maxHp), 4);
+      ctx.save(); ctx.translate(e.x,e.y);
+      ctx.fillStyle = e.slowT>0 ? "#85d8fa" : (e.kind==="boss" ? "#f45d48" : (e.kind==="tank" ? "#e8a852" : "#e8d268"));
+      ctx.strokeStyle = "#0a1417"; ctx.lineWidth = 2;
+      if (e.kind==="scout") {
+        const [wx,wy]=PATH[e.wp]; ctx.rotate(Math.atan2(wy*C.tile+C.tile/2-e.y, wx*C.tile+C.tile/2-e.x));
+        ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(-10,-9); ctx.lineTo(-6,0); ctx.lineTo(-10,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        const r = e.kind==="boss" ? 19 : 13;
+        ctx.beginPath();
+        for (let i=0;i<6;i++) { const a=i*Math.PI/3; if(i===0) ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r); else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      const bw=e.kind==="boss"?38:26;
+      ctx.fillStyle="#081214"; ctx.fillRect(e.x-bw/2,e.y-22,bw,4);
+      ctx.fillStyle="#45e0a8"; ctx.fillRect(e.x-bw/2,e.y-22,bw*Math.max(0,e.hp/e.maxHp),4);
     }
+    for (const p of S.projs) { ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.splash>0?6:3.5,0,Math.PI*2); ctx.fill(); }
+    for (const r of S.rings) { ctx.strokeStyle="rgba(244,168,84,"+(1-r.r/r.maxR)+")"; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke(); }
+    for (const s of S.sparks) { ctx.fillStyle=s.col; ctx.globalAlpha=Math.max(0,s.life*2.4); ctx.fillRect(s.x-2,s.y-2,4,4); }
+    ctx.globalAlpha=1; ctx.textAlign="center"; ctx.font="bold 12px system-ui";
+    for (const o of S.pops) { ctx.globalAlpha=Math.max(0,o.life); ctx.fillStyle=o.col; ctx.fillText(o.txt,o.x,o.y); }
+    ctx.globalAlpha=1;
   }
-  function loop(ts) { const dt = Math.min(0.05, (ts - (lastTs || ts)) / 1000); lastTs = ts; update(dt); draw(); requestAnimationFrame(loop); }
+  function loop(ts) { const dt=Math.min(0.05,(ts-(lastTs||ts))/1000); lastTs=ts; update(dt); draw(); requestAnimationFrame(loop); }
   reset(); requestAnimationFrame(loop);
 })();
 </script>
