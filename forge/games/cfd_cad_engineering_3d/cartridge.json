@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:cfd_cad_engineering_3d_grid.v1",
+  "gameId": "cfd_cad_engineering_3d",
+  "title": "AERO-FORGE 3D: Wind Tunnel & Structural FEA Lab",
+  "subtitle": "3D PARAMETRIC CAD + REAL-TIME CFD STREAMLINES + VON MISES FEA SHADER",
+  "engine": "ENGINE AERO-FORGE 3D | WEBGL2 CFD STREAMLINES + FEA HEATMAP",
+  "genre": "engineering_simulation",
+  "accentColor": "#38e8ff",
+  "activeCell": "rtx_60fps_cfd_fea",
+  "axes": {
+    "renderProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_cfd_fea", "high_density_cfd", "compact_60fps"]
+    },
+    "streamlineCount": {
+      "kind": "integer_range",
+      "low": 36,
+      "high": 140
+    },
+    "streamlineSegments": {
+      "kind": "integer_range",
+      "low": 14,
+      "high": 42
+    },
+    "xrayOverlayDefault": {
+      "kind": "boolean"
+    }
+  },
+  "constraints": [
+    "cfd.streamlineCount >= 36 and cfd.streamlineCount <= 140",
+    "cfd.streamlineSegments >= 14 and cfd.streamlineSegments <= 42",
+    "fea.yieldThresholdMpa > fea.nominalStressMpa",
+    "cfd.maxMach > cfd.minMach"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "streamlineCount": { "min": 36, "max": 140 },
+    "streamlineSegments": { "min": 14, "max": 42 },
+    "vortexParticleCount": { "min": 80, "max": 800 },
+    "yieldThresholdMpa": { "min": 450.0, "max": 1400.0 },
+    "minMach": { "min": 0.15, "max": 1.0 },
+    "maxMach": { "min": 1.5, "max": 4.5 }
+  },
+  "cells": {
+    "rtx_60fps_cfd_fea": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 44.0,
+        "nearClip": 0.25,
+        "farClip": 120.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "orbitRadius": 9.3,
+        "orbitHeight": 2.65,
+        "targetY": 0.15,
+        "autoAzimuthBaseRad": 0.54,
+        "autoAzimuthAmpRad": 0.44,
+        "autoAzimuthFreq": 0.42,
+        "autoElevAmpRad": 0.11,
+        "autoElevFreq": 0.31,
+        "shakeDecay": 4.8
+      },
+      "chamber": {
+        "halfLengthX": 9.5,
+        "halfWidthZ": 4.8,
+        "floorY": -2.25,
+        "ceilingY": 3.85,
+        "gridSpacing": 0.8,
+        "archCount": 7,
+        "intakeRadius": 3.35
+      },
+      "cfd": {
+        "streamlineCount": 68,
+        "streamlineSegments": 24,
+        "ribbonHalfWidth": 0.032,
+        "vortexParticleCount": 280,
+        "sparkParticleCapacity": 220,
+        "minMach": 0.35,
+        "maxMach": 3.60,
+        "defaultMach": 1.45,
+        "minAoaDeg": -18.0,
+        "maxAoaDeg": 24.0,
+        "defaultAoaDeg": 7.5,
+        "flowSpeedScale": 6.4,
+        "deflectionStrength": 1.05,
+        "vortexSwirlStrength": 1.55
+      },
+      "fea": {
+        "minThermalK": 300.0,
+        "maxThermalK": 1850.0,
+        "defaultThermalK": 680.0,
+        "nominalStressMpa": 340.0,
+        "yieldThresholdMpa": 880.0,
+        "maxDisplayMpa": 1050.0,
+        "reinforceReductionFactor": 0.25,
+        "reinforceWeldRate": 2.35,
+        "flutterFreqHz": 9.5,
+        "flutterAmp": 0.038,
+        "fractureHoldSec": 1.15,
+        "xrayOverlayDefault": false
+      },
+      "autopilot": {
+        "stageCycleSec": 7.35,
+        "phaseSweepEndRatio": 0.30,
+        "phaseOverloadEndRatio": 0.52,
+        "phaseReinforceEndRatio": 0.86,
+        "sweepMachStart": 0.95,
+        "sweepMachEnd": 2.25,
+        "overloadMachPeak": 3.38,
+        "verifiedMachHold": 3.05,
+        "sweepThermalStartK": 460.0,
+        "overloadThermalPeakK": 1620.0,
+        "verifiedThermalHoldK": 960.0,
+        "stagePassBonusScore": 4200,
+        "continuousScoreRate": 280
+      },
+      "rigs": [
+        {
+          "id": "twin_spire_truss_bridge",
+          "label": "STAGE 1/3: TWIN-SPIRE TRUSS BRIDGE",
+          "shortName": "TRUSS BRIDGE",
+          "obstacleRadius": 1.95,
+          "obstacleHalfSpanZ": 2.35,
+          "aeroDragFactor": 1.08,
+          "vortexShedFreq": 5.2
+        },
+        {
+          "id": "swept_delta_turbine_wing",
+          "label": "STAGE 2/3: SWEPT-DELTA TURBINE WING",
+          "shortName": "DELTA TURBINE WING",
+          "obstacleRadius": 1.75,
+          "obstacleHalfSpanZ": 2.55,
+          "aeroDragFactor": 1.16,
+          "vortexShedFreq": 6.8
+        },
+        {
+          "id": "orbital_hex_reactor_frame",
+          "label": "STAGE 3/3: ORBITAL HEX REACTOR FRAME",
+          "shortName": "HEX REACTOR FRAME",
+          "obstacleRadius": 2.05,
+          "obstacleHalfSpanZ": 2.05,
+          "aeroDragFactor": 1.12,
+          "vortexShedFreq": 6.0
+        }
+      ],
+      "audio": {
+        "masterGain": 0.2,
+        "minEventIntervalSec": 0.14,
+        "eventCapacity": 512,
+        "turbineBaseHz": 110.0,
+        "turbineMachHzScale": 95.0,
+        "patches": {
+          "boost": { "wave": "sawtooth", "freqStart": 180, "freqEnd": 460, "duration": 0.22, "gain": 0.42, "noise": 0.18 },
+          "gate": { "wave": "triangle", "freqStart": 520, "freqEnd": 880, "duration": 0.24, "gain": 0.48, "noise": 0.05 },
+          "pickup": { "wave": "sine", "freqStart": 660, "freqEnd": 1180, "duration": 0.2, "gain": 0.46, "noise": 0.02 },
+          "fire": { "wave": "sawtooth", "freqStart": 320, "freqEnd": 160, "duration": 0.14, "gain": 0.35, "noise": 0.22 },
+          "hit": { "wave": "square", "freqStart": 240, "freqEnd": 95, "duration": 0.16, "gain": 0.45, "noise": 0.32 },
+          "explosion": { "wave": "sawtooth", "freqStart": 150, "freqEnd": 42, "duration": 0.38, "gain": 0.68, "noise": 0.65 },
+          "shockwave": { "wave": "triangle", "freqStart": 290, "freqEnd": 64, "duration": 0.34, "gain": 0.58, "noise": 0.44 },
+          "wave_clear": { "wave": "triangle", "freqStart": 440, "freqEnd": 990, "duration": 0.36, "gain": 0.55, "noise": 0.06 }
+        }
+      },
+      "hud": {
+        "marginX": 22,
+        "topBarHeight": 58,
+        "bottomBarHeight": 56,
+        "accentCyan": "#38e8ff",
+        "accentGold": "#ffbe4f",
+        "accentEmerald": "#2ef29c",
+        "accentCrimson": "#ff4838"
+      }
+    }
+  }
+}
