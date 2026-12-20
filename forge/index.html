@@ -42,7 +42,7 @@ section{padding:2.8rem 0;border-bottom:1px solid var(--rule)}
 .line{display:flex;gap:1rem;justify-content:space-between;border-bottom:1px solid var(--rule);padding:.62rem 0;font-size:.92rem;font-variant-numeric:tabular-nums}
 .line:last-of-type{border-bottom:0}
 .cta-row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
-.btn,button{border:1px solid #80958b;border-radius:7px;padding:.68rem 1rem;background:var(--white);color:var(--ink);font:600 .92rem/1.2 inherit;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.btn,button{border:1px solid #80958b;border-radius:7px;padding:.68rem 1rem;background:var(--white);color:var(--ink);font:600 .92rem/1.25 inherit;min-height:44px;max-width:100%;white-space:normal;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 .btn.primary,button[aria-pressed="true"]{color:#fff;background:var(--green);border-color:var(--green)}
 .btn.primary:hover{color:#fff;background:#154b45}
 .btn:hover,button:hover{border-color:var(--ink)}
@@ -55,7 +55,8 @@ section{padding:2.8rem 0;border-bottom:1px solid var(--rule)}
 .card{background:var(--white);border:1px solid var(--rule);border-radius:9px;padding:1.2rem;min-width:0;display:flex;flex-direction:column;gap:.45rem}
 .card p{font-size:.93rem;color:var(--muted);margin:0 0 .5rem}
 .card-links{margin-top:auto;padding-top:.55rem;border-top:1px solid var(--rule);font-size:.88rem;display:flex;gap:.85rem;flex-wrap:wrap}
-.badge{display:inline-block;padding:.18rem .5rem;border-radius:4px;font:600 .72rem/1.2 ui-monospace,monospace;background:var(--pass-bg);color:var(--pass-ink)}
+.badge{display:inline-block;padding:.18rem .5rem;border-radius:4px;font:600 .72rem/1.35 ui-monospace,monospace;background:var(--pass-bg);color:var(--pass-ink);max-width:100%;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.sha-pill{display:inline-block;margin-top:.85rem;padding:.42rem .68rem;border-radius:6px;border:1px solid var(--rule);background:var(--pass-bg);color:var(--pass-ink);font:600 .76rem/1.4 ui-monospace,monospace;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
 .badge.queue{background:var(--tan);color:var(--ink)}
 .table-wrap{overflow-x:auto;background:var(--white);border:1px solid var(--rule);border-radius:9px;margin-top:1rem}
 table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
@@ -88,6 +89,8 @@ th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transfo
     <a href="#oss-queue">7 MIT Repos</a>
     <a href="https://teleionlabs.com/">Teleion Labs</a>
     <a href="https://app.teleionlabs.com/start">Org Brain MCP</a>
+    <a href="https://app.teleionlabs.com/grader">Policy Grader</a>
+    <a href="https://app.teleionlabs.com/pricing">Pricing</a>
   </nav>
 </header>
 
@@ -98,12 +101,14 @@ th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transfo
       <h1>20 Live Browser Games, 3D BIM/CFD/Optics Labs, Native Engines &amp; 201-Entry Atlas</h1>
       <p>Zero-dependency WebGL2 and WebGPU worlds and aerospace, structural seismic BIM, and volumetric Fresnel optics simulators hosted live on Cloudflare Workers, backed by a zero-library C++17 SDF raymarcher, a Rust 1.55M shards/sec fracture core, RTX 3060 60 FPS WebGPU compute, Blender 4.3 PBR assets, and 7 MIT repositories.</p>
       <div class="cta-row">
+        <a class="btn primary" href="/forge/titan-studio/teleion_godot4_titan_starter_pack_v1.zip" download="teleion_godot4_titan_starter_pack_v1.zip">Download Godot 4.3+ Starter Pack (.zip, MIT: 10 GLBs + 28 .tres PBR Materials + .tscn World)</a>
         <a class="btn primary" href="https://teleion-game-forge.ta-amps.workers.dev/" target="_blank" rel="noopener noreferrer">Launch Live 20-Game Arcade</a>
         <a class="btn" href="games/bim_structural_architect_3d/index.html" target="_blank" rel="noopener noreferrer">Launch Strata-BIM 3D Lab</a>
         <a class="btn" href="games/lighthouse_optics_harbor_3d/index.html" target="_blank" rel="noopener noreferrer">Launch Pharos Optics 3D</a>
         <a class="btn" href="games/cfd_cad_engineering_3d/index.html" target="_blank" rel="noopener noreferrer">Launch Aero-Forge 3D CFD/FEA</a>
         <a class="btn" href="https://app.teleionlabs.com/start" target="_blank" rel="noopener noreferrer">Launch Teleion Org Brain (MCP)</a>
       </div>
+      <div class="sha-pill" aria-label="Godot 4.3+ Starter Pack SHA-256 verification badge">Godot 4.3+ MIT Starter Pack v1 (7.03 MiB / 7,366,483 B) | SHA-256: 2b901a250bb380f59fb370a99469d0504ed7648d9684e1051e9b4321d31c25f7</div>
     </div>
     <aside class="sheet">
       <span class="tag">Verified Hardware &amp; Live Receipts (2026-12-20)</span>
@@ -113,6 +118,7 @@ th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transfo
       <div class="line"><span>RTX 3060 WebGPU Compute</span><b>60 FPS (10K shards)</b></div>
       <div class="line"><span>Native C++17 SDF Raymarcher</span><b>Mach 2.50 / 132,212 pts</b></div>
       <div class="line"><span>Blender 4.3 PBR + Hero GLBs</span><b>72 maps / 4 GLBs</b></div>
+      <div class="line"><span>Godot 4.3+ MIT Starter Pack</span><b>10 GLBs / 28 .tres</b></div>
       <div class="line"><span>Stratified Ecosystem Atlas</span><b>201 entries / 6 skills</b></div>
       <div class="line"><span>Staggered MIT GitHub Queue</span><b>7 repos (1/day)</b></div>
     </aside>
@@ -229,6 +235,8 @@ th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transfo
   <a href="https://teleion-game-forge.ta-amps.workers.dev/">Live Game Forge Arcade</a>
   <a href="https://teleionlabs.com/">Teleion Labs</a>
   <a href="https://app.teleionlabs.com/start">Teleion Org Brain</a>
+  <a href="https://app.teleionlabs.com/grader">Policy Grader</a>
+  <a href="https://app.teleionlabs.com/pricing">Pricing</a>
 </footer>
 
 <script>
