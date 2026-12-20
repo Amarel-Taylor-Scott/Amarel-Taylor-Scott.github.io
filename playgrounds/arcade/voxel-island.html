@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Island Builder</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#122429; color:#f2f6f4; font-family:system-ui,-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; padding:16px; min-height:100vh; }
+  .bar { width:min(960px,100%); display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .mats { display:flex; gap:6px; flex-wrap:wrap; }
+  button { border:1px solid #2e5962; background:#18343b; color:#f2f6f4; border-radius:8px; padding:6px 11px; cursor:pointer; font-weight:600; font-size:13px; }
+  button.active { background:#e8c468; color:#112f34; border-color:#e8c468; }
+  canvas { width:min(960px,100%); height:auto; background:linear-gradient(180deg,#1a3a42,#0d1b1f); border:2px solid #2c625b; border-radius:12px; display:block; }
+  .hint { font-size:12px; color:#9ec1ba; margin-top:8px; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="mats" id="matBar"></div>
+    <div>
+      <button id="rotLBtn">Rotate Q</button>
+      <button id="rotRBtn">Rotate E</button>
+      <button id="undoBtn">Undo</button>
+      <button id="regenBtn">Regenerate</button>
+      <button id="exportBtn">Export JSON</button>
+    </div>
+  </div>
+  <canvas id="iso" width="960" height="600"></canvas>
+  <div class="hint">Left-click tile to stack selected block | Shift+click or Right-click to remove top block | Rotate: Q/E | Zero cookies or external assets.</div>
+<script>
+(() => {
+  const C = { sx: 10, sz: 10, maxY: 6, tw: 52, th: 26, ch: 28 };
+  const MATS = [
+    { id:"grass", top:"#5cb870", left:"#3e8550", right:"#2f6b3e" },
+    { id:"stone", top:"#a5b0b2", left:"#7d8789", right:"#5f686a" },
+    { id:"timber", top:"#b58350", left:"#8d6238", right:"#6e4b28" },
+    { id:"water", top:"#4fa8c7", left:"#367e99", right:"#286178" },
+    { id:"alloy", top:"#cdd8e2", left:"#99a9b8", right:"#788898" },
+    { id:"glow", top:"#f5d276", left:"#c9a54a", right:"#a38232" }
+  ];
+  let sel = "grass", rot = 0, voxels = new Map(), undoStack = [];
+  const canvas = document.getElementById("iso"), ctx = canvas.getContext("2d");
+  const matBar = document.getElementById("matBar");
+  for (const m of MATS) {
+    const b = document.createElement("button");
+    b.textContent = m.id; if (m.id === sel) b.className = "active";
+    b.onclick = () => { sel = m.id; [...matBar.children].forEach(c => c.className = c.textContent === sel ? "active" : ""); };
+    matBar.appendChild(b);
+  }
+  function vkey(x, y, z) { return x + "," + y + "," + z; }
+  function snapUndo() { undoStack.push(new Map(voxels)); if (undoStack.length > 25) undoStack.shift(); }
+  function generate() {
+    voxels = new Map(); undoStack = [];
+    const seed = Math.floor(Math.random() * 1000);
+    for (let x = 0; x < C.sx; x++) for (let z = 0; z < C.sz; z++) {
+      const d = Math.hypot(x - (C.sx-1)/2, z - (C.sz-1)/2);
+      const h = Math.max(0, Math.min(C.maxY - 2, Math.round(3.4 - d*0.6 + Math.sin((x+seed)*0.7)*0.7 + Math.cos((z+seed)*0.6)*0.7)));
+      if (h === 0) voxels.set(vkey(x,0,z), "water");
+      else {
+        for (let y = 0; y < h; y++) voxels.set(vkey(x,y,z), "stone");
+        voxels.set(vkey(x,h,z), h >= 3 ? "alloy" : "grass");
+      }
+    }
+    draw();
+  }
+  function rotCoord(x, z) {
+    if (rot === 0) return [x, z];
+    if (rot === 1) return [C.sz - 1 - z, x];
+    if (rot === 2) return [C.sx - 1 - x, C.sz - 1 - z];
+    return [z, C.sx - 1 - x];
+  }
+  function proj(x, y, z) {
+    const [rx, rz] = rotCoord(x, z);
+    const sx = canvas.width * 0.5 + (rx - rz) * (C.tw * 0.5);
+    const sy = 210 + (rx + rz) * (C.th * 0.5) - y * C.ch;
+    return [sx, sy];
+  }
+  function drawCube(x, y, z, matId) {
+    const m = MATS.find(t => t.id === matId) || MATS[0];
+    const [cx, cy] = proj(x, y, z);
+    const hw = C.tw * 0.5, hh = C.th * 0.5, ch = C.ch;
+    ctx.beginPath(); ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx - hw, cy); ctx.closePath();
+    ctx.fillStyle = m.top; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx, cy + hh + ch); ctx.lineTo(cx - hw, cy + ch); ctx.closePath();
+    ctx.fillStyle = m.left; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx, cy + hh + ch); ctx.lineTo(cx + hw, cy + ch); ctx.closePath();
+    ctx.fillStyle = m.right; ctx.fill(); ctx.stroke();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const items = [];
+    for (const [k, m] of voxels.entries()) {
+      const [x, y, z] = k.split(",").map(Number);
+      const [rx, rz] = rotCoord(x, z);
+      items.push({ x, y, z, m, depth: rx + rz + y * 0.01 });
+    }
+    items.sort((a, b) => a.depth - b.depth);
+    for (const it of items) drawCube(it.x, it.y, it.z, it.m);
+  }
+  function pickCol(mx, my) {
+    let best = null, bestDepth = -1e9;
+    for (let x = 0; x < C.sx; x++) for (let z = 0; z < C.sz; z++) {
+      let topY = -1;
+      for (let y = 0; y < C.maxY; y++) if (voxels.has(vkey(x,y,z))) topY = y;
+      if (topY < 0) continue;
+      const [cx, cy] = proj(x, topY, z);
+      if (Math.abs(mx - cx)/(C.tw*0.5) + Math.abs(my - cy)/(C.th*0.5) <= 1.05) {
+        const [rx, rz] = rotCoord(x, z);
+        if (rx + rz > bestDepth) { bestDepth = rx + rz; best = [x, topY, z]; }
+      }
+    }
+    return best;
+  }
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("pointerdown", e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * canvas.width / r.width;
+    const my = (e.clientY - r.top) * canvas.height / r.height;
+    const hit = pickCol(mx, my);
+    if (!hit) return;
+    const [x, y, z] = hit;
+    snapUndo();
+    if (e.button === 2 || e.shiftKey) { if (y > 0) voxels.delete(vkey(x, y, z)); }
+    else if (y + 1 < C.maxY) voxels.set(vkey(x, y + 1, z), sel);
+    draw();
+  });
+  document.getElementById("rotLBtn").onclick = () => { rot = (rot + 3) % 4; draw(); };
+  document.getElementById("rotRBtn").onclick = () => { rot = (rot + 1) % 4; draw(); };
+  document.getElementById("undoBtn").onclick = () => { if (undoStack.length) { voxels = undoStack.pop(); draw(); } };
+  document.getElementById("regenBtn").onclick = generate;
+  document.getElementById("exportBtn").onclick = () => {
+    const arr = [...voxels.entries()].map(([k, m]) => { const [x,y,z] = k.split(",").map(Number); return { x, y, z, material: m }; });
+    const blob = new Blob([JSON.stringify({ schema_id:"universal.voxel_scene.v1", voxels: arr }, null, 2)], { type:"application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "voxel_island_scene.json"; a.click(); URL.revokeObjectURL(a.href);
+  };
+  window.addEventListener("keydown", e => {
+    if (e.code === "KeyQ") { rot = (rot + 3) % 4; draw(); }
+    if (e.code === "KeyE") { rot = (rot + 1) % 4; draw(); }
+  });
+  generate();
+})();
+</script>
+</body>
+</html>

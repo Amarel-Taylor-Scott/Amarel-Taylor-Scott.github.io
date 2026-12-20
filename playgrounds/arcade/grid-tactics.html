@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Tactics</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#101d21; color:#eef5f2; font-family:system-ui,-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:12px; }
+  .hud { width:min(702px,100%); display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; font-size:14px; }
+  .pill { background:#183036; border:1px solid #2b5058; border-radius:999px; padding:4px 11px; }
+  canvas { width:min(702px,100%); height:auto; border:2px solid #2b6b5d; border-radius:10px; background:#0b1417; display:block; }
+  button { background:#006951; color:#fff; border:0; border-radius:8px; padding:6px 12px; font-weight:600; cursor:pointer; }
+  .msg { margin-top:8px; font-size:13px; color:#b7d4cd; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <div><strong style="color:#e8c468">Grid Tactics</strong> <span class="pill" id="floorPill">Floor: 1</span> <span class="pill" id="hpPill">HP: 5</span> <span class="pill" id="relicPill">Relics: 0/3</span> <span class="pill" id="turnPill">Turns: 0</span></div>
+    <div><button id="waitBtn">Wait</button> <button id="newBtn">New Run</button></div>
+  </div>
+  <canvas id="board" width="702" height="486"></canvas>
+  <div class="msg" id="statusMsg">Move with WASD/Arrows or click adjacent tile. Collect all gold relics, then reach the emerald portal.</div>
+<script>
+(() => {
+  const C = { cols: 13, rows: 9, tile: 54, wallProb: 0.24, enemies: 4, relics: 3, maxHp: 5 };
+  const canvas = document.getElementById("board"), ctx = canvas.getContext("2d");
+  let G, audioCtx = null;
+  function beep(f, d) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_e) {}
+  }
+  function key(x, y) { return x + "," + y; }
+  function bfsReach(walls, sx, sy) {
+    const q = [[sx, sy]], seen = new Set([key(sx, sy)]);
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = x+dx, ny = y+dy, k = key(nx, ny);
+        if (nx>=0 && ny>=0 && nx<C.cols && ny<C.rows && !walls.has(k) && !seen.has(k)) { seen.add(k); q.push([nx, ny]); }
+      }
+    }
+    return seen;
+  }
+  function genFloor(floorNum, hpKeep) {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const walls = new Set();
+      for (let y = 0; y < C.rows; y++) for (let x = 0; x < C.cols; x++) {
+        if (x === 0 || y === 0 || x === C.cols-1 || y === C.rows-1) walls.add(key(x,y));
+        else if (!(x===1 && y===1) && !(x===C.cols-2 && y===C.rows-2) && Math.random() < C.wallProb) walls.add(key(x,y));
+      }
+      const reach = bfsReach(walls, 1, 1);
+      if (reach.has(key(C.cols-2, C.rows-2)) && reach.size >= C.relics + C.enemies + 8) {
+        const open = [...reach].filter(k => k !== "1,1" && k !== key(C.cols-2, C.rows-2));
+        for (let i = open.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [open[i], open[j]] = [open[j], open[i]]; }
+        const relics = new Set(open.slice(0, C.relics));
+        const enemies = open.slice(C.relics, C.relics + C.enemies + Math.min(3, floorNum-1)).map(k => {
+          const [x, y] = k.split(",").map(Number); return { x, y, hp: 2 };
+        });
+        G = { floor: floorNum, walls, px: 1, py: 1, hp: hpKeep, ex: C.cols-2, ey: C.rows-2, relics, got: 0, enemies, turns: G ? G.turns : 0, seen: new Set(), over: false, msg: "Floor " + floorNum + " ready." };
+        reveal(); draw(); sync(); return;
+      }
+    }
+  }
+  function reveal() {
+    for (let y = 0; y < C.rows; y++) for (let x = 0; x < C.cols; x++) {
+      if (Math.hypot(x - G.px, y - G.py) <= 4.2) G.seen.add(key(x, y));
+    }
+  }
+  function sync() {
+    document.getElementById("floorPill").textContent = "Floor: " + G.floor;
+    document.getElementById("hpPill").textContent = "HP: " + G.hp;
+    document.getElementById("relicPill").textContent = "Relics: " + G.got + "/" + C.relics;
+    document.getElementById("turnPill").textContent = "Turns: " + G.turns;
+    document.getElementById("statusMsg").textContent = G.msg;
+  }
+  function enemyStep() {
+    for (const e of G.enemies) {
+      const dx = Math.sign(G.px - e.x), dy = Math.sign(G.py - e.y);
+      const cands = Math.abs(G.px - e.x) >= Math.abs(G.py - e.y) ? [[dx,0],[0,dy]] : [[0,dy],[dx,0]];
+      for (const [mx, my] of cands) {
+        const nx = e.x + mx, ny = e.y + my;
+        if (nx === G.px && ny === G.py) {
+          G.hp -= 1; G.msg = "Enemy hit you (-1 HP)!"; beep(150, 0.16);
+          if (G.hp <= 0) { G.over = true; G.msg = "Defeated on Floor " + G.floor + ". Press New Run."; }
+          break;
+        }
+        if (!G.walls.has(key(nx,ny)) && !G.enemies.some(o => o !== e && o.x === nx && o.y === ny)) { e.x = nx; e.y = ny; break; }
+      }
+    }
+  }
+  function step(dx, dy) {
+    if (G.over) return;
+    const nx = G.px + dx, ny = G.py + dy;
+    if (dx !== 0 || dy !== 0) {
+      if (nx < 0 || ny < 0 || nx >= C.cols || ny >= C.rows || G.walls.has(key(nx, ny))) { G.msg = "Blocked by wall."; sync(); return; }
+      const ei = G.enemies.findIndex(e => e.x === nx && e.y === ny);
+      if (ei >= 0) {
+        G.enemies[ei].hp -= 1; beep(420, 0.08);
+        if (G.enemies[ei].hp <= 0) { G.enemies.splice(ei, 1); G.msg = "Cleared threat!"; }
+        else G.msg = "Hit threat (1 HP left).";
+      } else {
+        G.px = nx; G.py = ny;
+        if (G.relics.has(key(nx, ny))) { G.relics.delete(key(nx, ny)); G.got += 1; beep(660, 0.12); G.msg = "Relic collected (" + G.got + "/" + C.relics + ")!"; }
+        else if (nx === G.ex && ny === G.ey) {
+          if (G.got >= C.relics) { beep(880, 0.2); genFloor(G.floor + 1, Math.min(C.maxHp, G.hp + 1)); return; }
+          else G.msg = "Portal locked! Gather all " + C.relics + " relics first.";
+        } else G.msg = "Moved.";
+      }
+    } else G.msg = "Waited one turn.";
+    G.turns += 1;
+    enemyStep(); reveal(); draw(); sync();
+  }
+  function draw() {
+    ctx.fillStyle = "#0b1417"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let y = 0; y < C.rows; y++) for (let x = 0; x < C.cols; x++) {
+      const k = key(x, y), tx = x*C.tile, ty = y*C.tile;
+      if (!G.seen.has(k)) { ctx.fillStyle = "#0d181c"; ctx.fillRect(tx, ty, C.tile-1, C.tile-1); continue; }
+      const vis = Math.hypot(x-G.px, y-G.py) <= 4.2;
+      ctx.fillStyle = G.walls.has(k) ? (vis ? "#29464d" : "#1c3136") : (vis ? "#162d32" : "#112226");
+      ctx.fillRect(tx, ty, C.tile-1, C.tile-1);
+      if (x === G.ex && y === G.ey) {
+        ctx.fillStyle = G.got >= C.relics ? "#3cd09d" : "#3a5a57";
+        ctx.fillRect(tx+8, ty+8, C.tile-16, C.tile-16);
+      }
+      if (G.relics.has(k)) {
+        ctx.fillStyle = "#e8c468";
+        ctx.beginPath(); ctx.arc(tx+C.tile/2, ty+C.tile/2, 10, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    for (const e of G.enemies) {
+      if (!G.seen.has(key(e.x, e.y))) continue;
+      ctx.fillStyle = "#ef7d57";
+      ctx.fillRect(e.x*C.tile+10, e.y*C.tile+10, C.tile-20, C.tile-20);
+      ctx.fillStyle = "#0b1417"; ctx.font = "bold 14px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(String(e.hp), e.x*C.tile+C.tile/2, e.y*C.tile+C.tile/2+5);
+    }
+    ctx.fillStyle = "#fbfaf6";
+    ctx.beginPath(); ctx.arc(G.px*C.tile+C.tile/2, G.py*C.tile+C.tile/2, 15, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#006951"; ctx.lineWidth = 4; ctx.stroke();
+  }
+  window.addEventListener("keydown", e => {
+    const map = { ArrowUp:[0,-1], KeyW:[0,-1], ArrowDown:[0,1], KeyS:[0,1], ArrowLeft:[-1,0], KeyA:[-1,0], ArrowRight:[1,0], KeyD:[1,0] };
+    if (map[e.code]) { e.preventDefault(); step(...map[e.code]); }
+    else if (e.code === "Space") { e.preventDefault(); step(0,0); }
+  });
+  canvas.addEventListener("click", e => {
+    const r = canvas.getBoundingClientRect();
+    const gx = Math.floor(((e.clientX - r.left) * canvas.width / r.width) / C.tile);
+    const gy = Math.floor(((e.clientY - r.top) * canvas.height / r.height) / C.tile);
+    const dx = Math.sign(gx - G.px), dy = Math.sign(gy - G.py);
+    if (Math.abs(gx-G.px) + Math.abs(gy-G.py) === 1) step(dx, dy);
+  });
+  document.getElementById("waitBtn").onclick = () => step(0, 0);
+  document.getElementById("newBtn").onclick = () => { G = null; genFloor(1, C.maxHp); };
+  genFloor(1, C.maxHp);
+})();
+</script>
+</body>
+</html>
