@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit Relay</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#060e12; color:#eef6f4; font-family:system-ui,-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:12px; }
+  .hud { width:min(960px,100%); display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; flex-wrap:wrap; }
+  .group { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .pill { background:#102229; border:1px solid #264e56; border-radius:999px; padding:4px 11px; font-variant-numeric:tabular-nums; }
+  .pill.a { border-color:#44d9c0; color:#8ef7e4; }
+  .pill.b { border-color:#e8c468; color:#fce08b; }
+  canvas { width:min(960px,100%); height:auto; aspect-ratio:960/600; background:#061116; border:2px solid #1e5b52; border-radius:12px; display:block; box-shadow:0 18px 48px rgba(0,0,0,0.45); }
+  button { background:#0d3c36; color:#eef6f4; border:1px solid #277366; border-radius:8px; padding:5px 11px; font-weight:600; cursor:pointer; font-size:12px; }
+  button:hover { background:#145950; }
+  button.active { background:#e8c468; color:#181205; border-color:#e8c468; }
+  button.flip { background:#164a52; border-color:#44d9c0; color:#d9fff8; }
+  .hint { margin-top:8px; font-size:12px; color:#8eb4ad; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <div class="group">
+      <strong style="color:#e8c468;font-family:Georgia,serif;font-size:15px;">Circuit Relay</strong>
+      <span class="pill" id="lvlPill">Stage 1/5</span>
+      <span class="pill" id="cellPill">Cells 0/2</span>
+      <span class="pill a" id="phasePill">Relay A</span>
+      <span class="pill" id="flipPill">Flips 0</span>
+    </div>
+    <div class="group" id="lvlBtns"></div>
+    <div class="group">
+      <button class="flip" id="flipBtn">Flip Relay (Shift/E)</button>
+      <button id="resetBtn">Reset (R)</button>
+      <button id="muteBtn">SFX: On</button>
+    </div>
+  </div>
+  <canvas id="game" width="960" height="600"></canvas>
+  <div class="hint" id="msg">Move: A/D or Arrows | Jump: W/Up/Space | Flip Relay Phase A/B: Shift/E | Collect all gold cells to power the gate.</div>
+<script>
+(() => {
+  const C = {
+    w:960, h:600, t:48,
+    grav:1380, spd:265, jmp:540, spr:760,
+    coy:110/1000, buf:120/1000
+  };
+  // Tile legend: # solid, A cyan relay, B amber relay, ^ spring, * gold cell, P start, G exit gate, X hazard
+  const LEVELS = [
+    {
+      name:"First Switch", par:2,
+      map:[
+        "....................",
+        "....................",
+        "....................",
+        "...............*....",
+        ".............#####..",
+        "........AAAA........",
+        "......*.............",
+        "....BBBB.......G....",
+        "..P............###..",
+        "#####..######..#####",
+        "#####..######..#####",
+        "#####XX######XX#####"
+      ]
+    },
+    {
+      name:"Spring Lift", par:3,
+      map:[
+        "....................",
+        "....................",
+        "..........*......G..",
+        ".........###....####",
+        "......BB............",
+        "...AA...............",
+        ".......*....BB......",
+        ".P...#####......^...",
+        "####......XXXX.#####",
+        "####..AA..####.#####",
+        "####......####.#####",
+        "####XXXXXX####X#####"
+      ]
+    },
+    {
+      name:"Dual Cadence", par:5,
+      map:[
+        "....................",
+        "....*..........*....",
+        "..#####......#####..",
+        "........BBBB........",
+        "...AA..........AA...",
+        "......*......*......",
+        "P...####....####...G",
+        "###......BB......###",
+        "###..AA..XX..AA..###",
+        "###..^...##...^..###",
+        "###..##..##..##..###",
+        "###XX##XX##XX##XX###"
+      ]
+    },
+    {
+      name:"Vaulted Core", par:6,
+      map:[
+        "....................",
+        ".........*..........",
+        ".......#####........",
+        "....AA.......BB...G.",
+        "..*..............###",
+        ".###...BBBB...AA....",
+        ".......*............",
+        ".P...#####..^...*...",
+        "####.......###..####",
+        "####..AA...###..####",
+        "####..XX...###..####",
+        "####XX##XXX###XX####"
+      ]
+    },
+    {
+      name:"Sovereign Relay", par:7,
+      map:[
+        ".......*....*.......",
+        ".....####..####...G.",
+        "..AA............####",
+        "........BBBB........",
+        "...*..^......^..*...",
+        ".####.##.AA.##.####.",
+        ".........XX.........",
+        ".P..BB...##...BB....",
+        "###.....####.....###",
+        "###.AA..####..AA.###",
+        "###.^...####...^.###",
+        "###X##XX####XX##X###"
+      ]
+    }
+  ];
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  const lvlBtns = document.getElementById("lvlBtns");
+  const keys = new Set();
+  let actx = null, muted = false, lastTs = 0, animT = 0;
+  let S = null;
+  function beep(freq, dur, wave="triangle") {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = wave; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch (_e) {}
+  }
+  function buildLvlBtns() {
+    lvlBtns.innerHTML = "";
+    LEVELS.forEach((_, idx) => {
+      const b = document.createElement("button");
+      b.textContent = String(idx + 1);
+      if (S && idx === S.lvl) b.className = "active";
+      b.onclick = () => loadLevel(idx);
+      lvlBtns.appendChild(b);
+    });
+  }
+  function loadLevel(idx) {
+    const L = LEVELS[idx % LEVELS.length];
+    const solids = [], cells = [], springs = [], hazards = [];
+    let sx = 80, sy = 360, gx = 800, gy = 300;
+    const rows = L.map.length, cols = L.map[0].length;
+    const ox = Math.round((C.w - cols * C.t) / 2);
+    const oy = Math.round((C.h - rows * C.t) / 2);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const ch = L.map[r][c], x = ox + c * C.t, y = oy + r * C.t;
+      if (ch === "#" || ch === "A" || ch === "B") solids.push({ x, y, w:C.t, h:C.t, kind:ch });
+      else if (ch === "*") cells.push({ x:x+C.t/2, y:y+C.t/2, got:false });
+      else if (ch === "^") springs.push({ x:x+4, y:y+C.t-14, w:C.t-8, h:14, bounce:0 });
+      else if (ch === "X") hazards.push({ x:x+4, y:y+C.t-18, w:C.t-8, h:18 });
+      else if (ch === "P") { sx = x + 10; sy = y + 4; }
+      else if (ch === "G") { gx = x + C.t/2; gy = y + C.t/2; }
+    }
+    S = {
+      lvl: idx % LEVELS.length, name: L.name, par: L.par,
+      solids, cells, springs, hazards, gx, gy,
+      px: sx, py: sy, pw: 26, ph: 34, vx: 0, vy: 0, face: 1,
+      grounded: false, coyT: 0, bufT: 0, phase: "A", flips: 0,
+      got: 0, clear: false, sqX: 1, sqY: 1, particles: [], ripples: [], trail: []
+    };
+    buildLvlBtns();
+    sync();
+    document.getElementById("msg").textContent = "Stage " + (S.lvl+1) + ": " + S.name + " (Par " + S.par + " flips) | Flip Relay Phase A/B with Shift or E.";
+  }
+  function sync() {
+    document.getElementById("lvlPill").textContent = "Stage " + (S.lvl+1) + "/" + LEVELS.length;
+    document.getElementById("cellPill").textContent = "Cells " + S.got + "/" + S.cells.length;
+    const pp = document.getElementById("phasePill");
+    pp.textContent = "Relay " + S.phase;
+    pp.className = "pill " + (S.phase === "A" ? "a" : "b");
+    document.getElementById("flipPill").textContent = "Flips " + S.flips;
+  }
+  function burst(x, y, col, n) {
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI*2*i)/n + Math.random()*0.4, sp = 55 + Math.random()*130;
+      S.particles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 40, life:0.35+Math.random()*0.25, col, r:2+Math.random()*2.5 });
+    }
+  }
+  function isSolid(b) { return b.kind === "#" || b.kind === S.phase; }
+  function overlaps(ax, ay, aw, ah, b) { return ax < b.x + b.w && ax + aw > b.x && ay < b.y + b.h && ay + ah > b.y; }
+  function flipRelay() {
+    if (S.clear) return;
+    S.phase = S.phase === "A" ? "B" : "A";
+    S.flips += 1;
+    // Soft anti-crush nudge upward if player overlaps newly active relay
+    for (const b of S.solids) {
+      if (isSolid(b) && overlaps(S.px, S.py, S.pw, S.ph, b)) S.py = b.y - S.ph - 1;
+    }
+    S.ripples.push({ x:S.px+S.pw/2, y:S.py+S.ph/2, r:8, maxR:175, col:S.phase==="A"?"#44d9c0":"#e8c468" });
+    beep(S.phase === "A" ? 560 : 410, 0.09, "sine");
+    sync();
+  }
+  function update(dt) {
+    animT += dt;
+    for (let i = S.ripples.length-1; i >= 0; i--) {
+      S.ripples[i].r += dt * 480;
+      if (S.ripples[i].r > S.ripples[i].maxR) S.ripples.splice(i, 1);
+    }
+    for (let i = S.particles.length-1; i >= 0; i--) {
+      const p = S.particles[i]; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 320*dt; p.life -= dt;
+      if (p.life <= 0) S.particles.splice(i, 1);
+    }
+    for (const sp of S.springs) if (sp.bounce > 0) sp.bounce = Math.max(0, sp.bounce - dt*4);
+    for (let i = S.trail.length-1; i >= 0; i--) { S.trail[i].a -= dt*3.8; if (S.trail[i].a <= 0) S.trail.splice(i, 1); }
+    S.sqX += (1 - S.sqX) * Math.min(1, dt*14);
+    S.sqY += (1 - S.sqY) * Math.min(1, dt*14);
+    if (S.clear) return;
+
+    const left = keys.has("ArrowLeft") || keys.has("KeyA");
+    const right = keys.has("ArrowRight") || keys.has("KeyD");
+    const want = (right ? 1 : 0) - (left ? 1 : 0);
+    if (want !== 0) { S.vx = want * C.spd; S.face = want; }
+    else S.vx *= Math.pow(0.001, dt);
+
+    S.coyT = S.grounded ? C.coy : Math.max(0, S.coyT - dt);
+    S.bufT = Math.max(0, S.bufT - dt);
+    if (S.bufT > 0 && S.coyT > 0) {
+      S.vy = -C.jmp; S.grounded = false; S.coyT = 0; S.bufT = 0;
+      S.sqX = 0.78; S.sqY = 1.24;
+      burst(S.px+S.pw/2, S.py+S.ph, "#9af2df", 6);
+      beep(340, 0.08, "triangle");
+    }
+    S.vy = Math.min(820, S.vy + C.grav * dt);
+
+    // Horizontal collide
+    S.px += S.vx * dt;
+    for (const b of S.solids) if (isSolid(b) && overlaps(S.px, S.py, S.pw, S.ph, b)) {
+      if (S.vx > 0) S.px = b.x - S.pw;
+      else if (S.vx < 0) S.px = b.x + b.w;
+      S.vx = 0;
+    }
+    S.px = Math.max(8, Math.min(C.w - S.pw - 8, S.px));
+
+    // Vertical collide
+    const wasGround = S.grounded;
+    S.grounded = false;
+    S.py += S.vy * dt;
+    for (const b of S.solids) if (isSolid(b) && overlaps(S.px, S.py, S.pw, S.ph, b)) {
+      if (S.vy > 0) {
+        S.py = b.y - S.ph;
+        if (!wasGround && S.vy > 220) { S.sqX = 1.22; S.sqY = 0.8; burst(S.px+S.pw/2, S.py+S.ph, "#6dc8ba", 5); }
+        S.vy = 0; S.grounded = true;
+      } else if (S.vy < 0) { S.py = b.y + b.h; S.vy = 0; }
+    }
+    if (Math.abs(S.vx) > 40 || Math.abs(S.vy) > 90) S.trail.push({ x:S.px+S.pw/2, y:S.py+S.ph/2, a:0.35 });
+
+    // Springs
+    for (const sp of S.springs) if (S.vy >= 0 && overlaps(S.px, S.py, S.pw, S.ph, sp)) {
+      S.vy = -C.spr; S.grounded = false; sp.bounce = 1;
+      S.sqX = 0.72; S.sqY = 1.32;
+      burst(sp.x+sp.w/2, sp.y, "#e8c468", 10);
+      beep(660, 0.14, "sine");
+    }
+    // Cells
+    for (const cl of S.cells) if (!cl.got && Math.hypot(cl.x-(S.px+S.pw/2), cl.y-(S.py+S.ph/2)) < 26) {
+      cl.got = true; S.got += 1;
+      burst(cl.x, cl.y, "#f7d472", 14);
+      beep(520 + S.got * 110, 0.12, "sine");
+      sync();
+    }
+    // Hazards or pit reset
+    if (S.py > C.h + 40 || S.hazards.some(h => overlaps(S.px+3, S.py+3, S.pw-6, S.ph-6, h))) {
+      beep(140, 0.2, "sawtooth");
+      loadLevel(S.lvl);
+      return;
+    }
+    // Exit Gate
+    if (S.got >= S.cells.length && Math.hypot(S.gx-(S.px+S.pw/2), S.gy-(S.py+S.ph/2)) < 32) {
+      S.clear = true;
+      burst(S.gx, S.gy, "#4cf2b8", 24);
+      beep(784, 0.18, "triangle");
+      const medal = S.flips <= S.par ? "GOLD PAR" : "CLEARED";
+      document.getElementById("msg").textContent = medal + " Stage " + (S.lvl+1) + " in " + S.flips + " flips! Advancing...";
+      setTimeout(() => loadLevel((S.lvl + 1) % LEVELS.length), 1300);
+    }
+  }
+  function draw() {
+    const bg = ctx.createLinearGradient(0, 0, 0, C.h);
+    bg.addColorStop(0, "#0b2229"); bg.addColorStop(0.55, "#07161c"); bg.addColorStop(1, "#040b0e");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, C.w, C.h);
+    // Subtle blueprint circuit grid
+    ctx.strokeStyle = "rgba(68,217,192,0.07)"; ctx.lineWidth = 1;
+    for (let x = 0; x <= C.w; x += 48) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,C.h); ctx.stroke(); }
+    for (let y = 0; y <= C.h; y += 48) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(C.w,y); ctx.stroke(); }
+    // Phase ripple rings
+    for (const r of S.ripples) {
+      ctx.strokeStyle = r.col; ctx.globalAlpha = Math.max(0, 1 - r.r/r.maxR); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Blocks
+    for (const b of S.solids) {
+      if (b.kind === "#") {
+        ctx.fillStyle = "#1d373d"; ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = "#294d54"; ctx.fillRect(b.x+2, b.y+2, b.w-4, b.h-6);
+        ctx.fillStyle = "#3c6f75"; ctx.fillRect(b.x+2, b.y+2, b.w-4, 5);
+        ctx.strokeStyle = "#102126"; ctx.lineWidth = 1.5; ctx.strokeRect(b.x+0.5, b.y+0.5, b.w-1, b.h-1);
+      } else {
+        const on = b.kind === S.phase;
+        const main = b.kind === "A" ? "#3ee3c6" : "#e8c468";
+        const dark = b.kind === "A" ? "#135249" : "#5c4514";
+        if (on) {
+          ctx.fillStyle = dark; ctx.fillRect(b.x+1, b.y+1, b.w-2, b.h-2);
+          ctx.fillStyle = main; ctx.fillRect(b.x+4, b.y+4, b.w-8, 7);
+          ctx.strokeStyle = main; ctx.lineWidth = 2; ctx.strokeRect(b.x+2, b.y+2, b.w-4, b.h-4);
+          ctx.fillStyle = main; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center";
+          ctx.fillText(b.kind, b.x+b.w/2, b.y+b.h/2+6);
+        } else {
+          ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = main; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5;
+          ctx.strokeRect(b.x+3, b.y+3, b.w-6, b.h-6);
+          ctx.restore();
+        }
+      }
+    }
+    // Springs
+    for (const sp of S.springs) {
+      const lift = sp.bounce * 8;
+      ctx.fillStyle = "#3c4b4e"; ctx.fillRect(sp.x, sp.y+6, sp.w, sp.h-6);
+      ctx.fillStyle = "#f2c85b"; ctx.fillRect(sp.x-2, sp.y-lift, sp.w+4, 7);
+      ctx.strokeStyle = "#fff1be"; ctx.lineWidth = 1.5; ctx.strokeRect(sp.x-2, sp.y-lift, sp.w+4, 7);
+    }
+    // Hazards (glowing plasma spikes)
+    for (const h of S.hazards) {
+      ctx.fillStyle = "#eb5e49"; ctx.beginPath();
+      ctx.moveTo(h.x, h.y+h.h); ctx.lineTo(h.x+h.w*0.25, h.y); ctx.lineTo(h.x+h.w*0.5, h.y+h.h*0.7);
+      ctx.lineTo(h.x+h.w*0.75, h.y); ctx.lineTo(h.x+h.w, h.y+h.h); ctx.closePath(); ctx.fill();
+    }
+    // Energy Cells
+    for (const cl of S.cells) if (!cl.got) {
+      const cy = cl.y + Math.sin(animT*4.5 + cl.x*0.05)*4;
+      ctx.fillStyle = "rgba(242,200,91,0.22)"; ctx.beginPath(); ctx.arc(cl.x, cy, 17, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#f7d472"; ctx.strokeStyle = "#fff5ce"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cl.x, cy-11); ctx.lineTo(cl.x+9, cy); ctx.lineTo(cl.x, cy+11); ctx.lineTo(cl.x-9, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // Exit Portal Gate
+    const open = S.got >= S.cells.length;
+    ctx.save(); ctx.translate(S.gx, S.gy);
+    ctx.fillStyle = open ? "rgba(62,242,176,0.24)" : "rgba(86,112,109,0.16)";
+    ctx.beginPath(); ctx.arc(0, 0, 26 + (open ? Math.sin(animT*6)*3 : 0), 0, Math.PI*2); ctx.fill();
+    ctx.rotate(open ? animT*2.2 : 0);
+    ctx.strokeStyle = open ? "#3ef2b0" : "#56706d"; ctx.lineWidth = 4;
+    ctx.strokeRect(-14, -14, 28, 28);
+    ctx.restore();
+    // Motion trail
+    for (const tr of S.trail) {
+      ctx.fillStyle = S.phase==="A" ? "rgba(62,227,198,"+tr.a+")" : "rgba(232,196,104,"+tr.a+")";
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, 7, 0, Math.PI*2); ctx.fill();
+    }
+    // Player bot silhouette with visor
+    ctx.save();
+    ctx.translate(S.px + S.pw/2, S.py + S.ph);
+    ctx.scale(S.sqX, S.sqY);
+    const bodyCol = S.phase === "A" ? "#3ee3c6" : "#e8c468";
+    ctx.fillStyle = "#0e292e"; ctx.strokeStyle = bodyCol; ctx.lineWidth = 2.2;
+    ctx.fillRect(-S.pw/2, -S.ph, S.pw, S.ph); ctx.strokeRect(-S.pw/2, -S.ph, S.pw, S.ph);
+    ctx.fillStyle = bodyCol; ctx.fillRect(S.face > 0 ? 1 : -10, -S.ph + 8, 9, 6);
+    ctx.fillStyle = "#fff"; ctx.fillRect(S.face > 0 ? 5 : -9, -S.ph + 9, 3, 4);
+    ctx.restore();
+    // Particles
+    for (const p of S.particles) {
+      ctx.globalAlpha = Math.max(0, p.life*2); ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(ts) { const dt = Math.min(0.05, (ts - (lastTs || ts))/1000); lastTs = ts; update(dt); draw(); requestAnimationFrame(loop); }
+  window.addEventListener("keydown", e => {
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    const fresh = !keys.has(e.code);
+    keys.add(e.code);
+    if (fresh && (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW")) S.bufT = C.buf;
+    if (fresh && (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyE" || e.code === "KeyF")) flipRelay();
+    if (fresh && e.code === "KeyR") loadLevel(S.lvl);
+  });
+  window.addEventListener("keyup", e => keys.delete(e.code));
+  document.getElementById("flipBtn").onclick = flipRelay;
+  document.getElementById("resetBtn").onclick = () => loadLevel(S.lvl);
+  document.getElementById("muteBtn").onclick = () => { muted = !muted; document.getElementById("muteBtn").textContent = "SFX: " + (muted?"Off":"On"); };
+  loadLevel(0); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
