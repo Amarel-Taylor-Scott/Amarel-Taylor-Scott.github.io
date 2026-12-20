@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stick-Figure &amp; Comic Storyboard Maker | Teleion Labs</title>
+  <meta name="description" content="Zero-signup, zero-cookie, offline-capable Stick-Figure and Comic Storyboard Maker: 5 character poses, speech and thought bubbles, captions, optional prop labels, palettes, animated preview loop, and standalone 1080x1920 SVG export.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/storyboard-maker/">
+  <meta property="og:title" content="Stick-Figure &amp; Comic Storyboard Maker | Teleion Labs">
+  <meta property="og:description" content="Build multi-panel vertical 1080x1920 vector stick-figure storyboards offline with 5 poses, animated playback, and clean SVG XML download.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/storyboard-maker/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --rule:#ced8d1;
+      --green:#006951;
+      --green-soft:#e7f3ec;
+      --amber:#8a4d00;
+      --amber-soft:#fef3c7;
+      --red:#9f1239;
+      --red-soft:#ffe4e6;
+      --white:#fff;
+      --soft:#f1f5f2;
+      --radius-sm:4px;
+      --radius-md:6px;
+      --radius-lg:8px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font:15px/1.55 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    }
+    header,main,footer{width:min(1180px,94%);margin:auto}
+    header{
+      padding:1.1rem 0;
+      border-bottom:1px solid var(--rule);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:1rem;
+    }
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    header a:hover{text-decoration:underline}
+    a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+      outline:2px solid var(--green);
+      outline-offset:2px;
+    }
+    h1{
+      font:400 clamp(1.85rem,3.6vw,2.55rem)/1.12 Charter,Georgia,serif;
+      margin:1.5rem 0 .45rem;
+      letter-spacing:-0.015em;
+      text-wrap:balance;
+    }
+    h2{
+      font:400 1.28rem/1.25 Charter,Georgia,serif;
+      margin:0 0 .35rem;
+    }
+    .muted{color:var(--muted)}
+    .mono{
+      font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+      font-variant-numeric:tabular-nums;
+    }
+    .hero-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin:.75rem 0 1rem;
+      align-items:center;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.18rem .55rem;
+      border-radius:var(--radius-sm);
+      font-size:.76rem;
+      font-weight:700;
+      letter-spacing:.02em;
+      background:var(--soft);
+      color:var(--ink);
+      border:1px solid var(--rule);
+      white-space:nowrap;
+    }
+    .badge.ok{background:var(--green-soft);color:var(--green);border-color:#b7dcc7}
+    .badge.warn{background:var(--amber-soft);color:var(--amber);border-color:#f3d27d}
+    .notice{
+      background:var(--soft);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.75rem 1rem;
+      margin:1rem 0 1.3rem;
+      font-size:.9rem;
+    }
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.55rem;
+      align-items:center;
+      margin:0 0 1.2rem;
+    }
+    .btn{
+      appearance:none;
+      background:var(--green);
+      color:#fff;
+      border:1px solid var(--green);
+      padding:.5rem .9rem;
+      border-radius:var(--radius-md);
+      cursor:pointer;
+      font:600 .87rem/1.2 system-ui,-apple-system,sans-serif;
+      transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+    }
+    .btn:hover{background:#00523f;border-color:#00523f}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn.sec{
+      background:var(--white);
+      color:var(--ink);
+      border:1px solid var(--rule);
+    }
+    .btn.sec:hover{background:var(--soft);border-color:#9fb2a7}
+    .btn.danger{
+      background:var(--white);
+      color:var(--red);
+      border:1px solid #f3b8c5;
+    }
+    .btn.danger:hover{background:var(--red-soft);border-color:#e58aa0}
+    .btn.sm{padding:.36rem .68rem;font-size:.82rem}
+    .section{
+      background:var(--white);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-lg);
+      padding:1.2rem;
+      margin-bottom:1.25rem;
+      min-width:0;
+    }
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      flex-wrap:wrap;
+      gap:.65rem;
+      margin-bottom:.95rem;
+      padding-bottom:.65rem;
+      border-bottom:1px solid var(--rule);
+    }
+    .workspace{
+      display:grid;
+      grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);
+      gap:1.3rem;
+      align-items:start;
+    }
+    @media(max-width:900px){
+      .workspace{grid-template-columns:minmax(0,1fr)}
+    }
+    .field{margin-bottom:.85rem;min-width:0}
+    .field-row{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:.75rem;
+      min-width:0;
+    }
+    label,.field-label{
+      display:block;
+      font-size:.82rem;
+      font-weight:600;
+      color:var(--muted);
+      margin-bottom:.3rem;
+    }
+    input[type=text],select,textarea{
+      width:100%;
+      padding:.52rem .66rem;
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      background:var(--white);
+      color:var(--ink);
+      font:400 .92rem/1.45 system-ui,-apple-system,sans-serif;
+    }
+    textarea{resize:vertical;min-height:84px}
+    .pose-grid{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:.5rem;
+    }
+    @media(max-width:560px){
+      .pose-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    .pose-btn{
+      appearance:none;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:.25rem;
+      padding:.45rem .35rem;
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      background:var(--paper);
+      color:var(--ink);
+      cursor:pointer;
+      font:600 .78rem/1.2 ui-monospace,"SFMono-Regular",Menlo,monospace;
+      transition:border-color 140ms ease,background-color 140ms ease,color 140ms ease;
+    }
+    .pose-btn:hover{border-color:#7fa89b;background:var(--soft)}
+    .pose-btn.active{
+      background:var(--green-soft);
+      border-color:var(--green);
+      color:var(--green);
+      box-shadow:inset 0 0 0 1px var(--green);
+    }
+    .pose-btn svg{width:46px;height:52px;display:block}
+    .palette-swatches{
+      display:flex;
+      gap:.35rem;
+      margin-top:.4rem;
+      align-items:center;
+      font-size:.77rem;
+      color:var(--muted);
+      flex-wrap:wrap;
+    }
+    .swatch{
+      width:15px;
+      height:15px;
+      border-radius:3px;
+      border:1px solid rgba(0,0,0,.2);
+      display:inline-block;
+    }
+    .panel-mgmt{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-top:.4rem;
+      padding-top:.8rem;
+      border-top:1px solid var(--rule);
+    }
+    .preview-shell{
+      background:var(--soft);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.9rem;
+      min-width:0;
+    }
+    .svg-frame{
+      width:100%;
+      max-width:340px;
+      margin:0 auto;
+      aspect-ratio:9 / 16;
+      border:1px solid var(--rule);
+      border-radius:var(--radius-sm);
+      overflow:hidden;
+      background:#fff;
+    }
+    .svg-frame svg{
+      display:block;
+      width:100%;
+      height:100%;
+    }
+    .nav-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:.45rem;
+      margin-top:.85rem;
+    }
+    .playback-row{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-top:.75rem;
+      padding-top:.7rem;
+      border-top:1px solid var(--rule);
+    }
+    .playback-row select{
+      width:auto;
+      padding:.34rem .55rem;
+      font-size:.82rem;
+    }
+    .check-inline{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      font-size:.82rem;
+      font-weight:600;
+      color:var(--ink);
+      margin:0;
+      cursor:pointer;
+    }
+    .check-inline input{width:auto;margin:0}
+    .play-progress{
+      height:5px;
+      background:#dde6e0;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:.6rem;
+    }
+    .play-progress > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background:var(--green);
+    }
+    .export-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      justify-content:center;
+      margin-top:.8rem;
+    }
+    .status-line{
+      font-size:.8rem;
+      color:var(--muted);
+      margin-top:.5rem;
+      text-align:center;
+      min-height:1.25em;
+    }
+    .filmstrip{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(122px,1fr));
+      gap:.7rem;
+    }
+    .thumb-card{
+      appearance:none;
+      display:flex;
+      flex-direction:column;
+      gap:.32rem;
+      padding:.45rem;
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      background:var(--paper);
+      color:var(--ink);
+      cursor:pointer;
+      text-align:left;
+      transition:border-color 140ms ease,background-color 140ms ease;
+    }
+    .thumb-card:hover{border-color:#7fa89b;background:var(--soft)}
+    .thumb-card.active{
+      border-color:var(--green);
+      background:var(--green-soft);
+      box-shadow:inset 0 0 0 1px var(--green);
+    }
+    .thumb-svg{
+      width:100%;
+      aspect-ratio:9 / 16;
+      border:1px solid var(--rule);
+      border-radius:3px;
+      overflow:hidden;
+      background:#fff;
+    }
+    .thumb-svg svg{
+      display:block;
+      width:100%;
+      height:100%;
+    }
+    .thumb-meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:.74rem;
+      font-weight:700;
+      color:var(--muted);
+      gap:.25rem;
+    }
+    .thumb-card.active .thumb-meta{color:var(--green)}
+    .thumb-cap{
+      font-size:.74rem;
+      color:var(--ink);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    code{
+      background:var(--soft);
+      padding:.08rem .28rem;
+      border-radius:3px;
+      font-size:.85em;
+      font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;
+    }
+    footer{
+      padding:1.4rem 0 2.4rem;
+      border-top:1px solid var(--rule);
+      font-size:.85rem;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:.75rem;
+    }
+    footer a{color:var(--green);text-decoration:none}
+    @media(prefers-reduced-motion:reduce){
+      *{transition:none!important}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/">&larr; All Playgrounds</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="/playgrounds/content-studio/">Content Studio</a>
+      <a href="https://benchmarks.teleionlabs.com/portfolio/">Portfolio</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Stick-Figure &amp; Comic Storyboard Maker</h1>
+    <p class="muted" style="max-width:74ch;margin:0">Compose vertical <code>1080x1920</code> comic storyboard panels with 5 expressive poses, speech and thought bubbles, narration captions, optional prop labels, and animated loop playback. Export any panel as standalone valid SVG XML.</p>
+
+    <div class="hero-meta">
+      <span class="badge ok">Zero Signup</span>
+      <span class="badge ok">Zero Cookies</span>
+      <span class="badge ok">Offline-Capable</span>
+      <span class="badge">Valid XML 1080x1920 SVG</span>
+      <span class="badge" id="panelTotalBadge">5 panels</span>
+    </div>
+
+    <div class="notice">
+      <strong>Local-only notice:</strong> All panel editing, SVG rendering, animation playback, and downloads execute strictly inside your browser tab. Zero external CDNs, zero web fonts, zero analytics, and zero uploads.
+    </div>
+
+    <div class="toolbar" aria-label="Storyboard presets">
+      <button type="button" class="btn sec sm" id="loadShowcaseBtn">Load 5-Pose Demo</button>
+      <button type="button" class="btn sec sm" id="resetBlankBtn">Start Single Blank Panel</button>
+    </div>
+
+    <section class="section" aria-labelledby="editorHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="editorHeading">1. Active Panel Editor &amp; Live 1080x1920 Canvas</h2>
+          <p class="muted" style="margin:0;font-size:.87rem">Every change regenerates crisp vector SVG markup in real time. Focus the preview frame to step panels with Left/Right arrow keys.</p>
+        </div>
+        <span class="badge ok mono" id="activePanelBadge">Panel 1 / 5</span>
+      </div>
+
+      <div class="workspace">
+        <div>
+          <div class="field-row">
+            <div class="field">
+              <label for="seriesInput">Storyboard Title / Strip Header</label>
+              <input id="seriesInput" type="text" maxlength="48" placeholder="STORYBOARD DRAFT">
+            </div>
+            <div class="field">
+              <label for="paletteSel">Background Palette</label>
+              <select id="paletteSel"></select>
+              <div class="palette-swatches" id="paletteSwatches" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="poseGroupLabel">Character Pose (5 options)</span>
+            <div class="pose-grid" id="poseGrid" role="radiogroup" aria-labelledby="poseGroupLabel"></div>
+          </div>
+
+          <div class="field">
+            <label for="bubbleInput">Speech / Thought Bubble Text</label>
+            <textarea id="bubbleInput" maxlength="220" placeholder="Leave empty to hide the bubble, or enter dialogue for this panel."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="captionInput">Panel Caption (narration box)</label>
+            <input id="captionInput" type="text" maxlength="160" placeholder="Beat description or stage note at the bottom of the panel">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="propInput">Optional Prop Label (sign / card / board)</label>
+              <input id="propInput" type="text" maxlength="42" placeholder="Leave blank for no prop (e.g. Spec v1.0)">
+            </div>
+            <div class="field">
+              <label for="propPosSel">Prop Placement</label>
+              <select id="propPosSel">
+                <option value="right">Right side beside figure</option>
+                <option value="left">Left side beside figure</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel-mgmt" aria-label="Panel controls">
+            <button type="button" class="btn sm" id="addPanelBtn">+ Add Panel</button>
+            <button type="button" class="btn sec sm" id="dupPanelBtn">Duplicate Panel</button>
+            <button type="button" class="btn sec sm" id="moveLeftBtn">&larr; Move Earlier</button>
+            <button type="button" class="btn sec sm" id="moveRightBtn">Move Later &rarr;</button>
+            <button type="button" class="btn danger sm" id="removePanelBtn">Remove Panel</button>
+          </div>
+        </div>
+
+        <div class="preview-shell" aria-label="Live storyboard preview">
+          <div class="svg-frame" id="svgFrame" tabindex="0" aria-label="Active 1080 by 1920 comic storyboard SVG preview. Use Left and Right arrow keys to navigate panels."></div>
+
+          <div class="nav-bar">
+            <button type="button" class="btn sec sm" id="prevPanelBtn">&larr; Prev</button>
+            <span class="mono" id="navLabel" style="font-size:.82rem;font-weight:700">01 / 05</span>
+            <button type="button" class="btn sec sm" id="nextPanelBtn">Next &rarr;</button>
+          </div>
+
+          <div class="playback-row" aria-label="Animated preview controls">
+            <button type="button" class="btn sm" id="playPauseBtn">Play Loop</button>
+            <label for="intervalSel" style="margin:0;font-size:.8rem">Pace:</label>
+            <select id="intervalSel" aria-label="Step duration">
+              <option value="1000">1.0s / panel</option>
+              <option value="1800" selected>1.8s / panel</option>
+              <option value="2800">2.8s / panel</option>
+              <option value="4000">4.0s / panel</option>
+            </select>
+            <label class="check-inline">
+              <input type="checkbox" id="loopChk" checked>
+              Loop
+            </label>
+          </div>
+          <div class="play-progress" aria-hidden="true"><span id="playProgressBar"></span></div>
+
+          <div class="export-row">
+            <button type="button" class="btn sm" id="downloadSvgBtn">Download SVG (1080x1920)</button>
+            <button type="button" class="btn sec sm" id="copySvgBtn">Copy SVG XML</button>
+          </div>
+          <div class="status-line" id="statusLine" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="stripHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="stripHeading">2. Storyboard Sequence Strip</h2>
+          <p class="muted" style="margin:0;font-size:.87rem">Click any panel thumbnail to edit it or watch the active highlight step automatically during playback.</p>
+        </div>
+        <span class="badge mono" id="stripSummary">5 panels &middot; 9:16 portrait</span>
+      </div>
+      <div class="filmstrip" id="filmstrip" aria-label="Storyboard panel thumbnails"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built for offline, zero-cookie comic storyboarding. Zero external assets, zero analytics, valid SVG XML export.</span>
+    <span><a href="/playgrounds/">Playgrounds Hub</a> &middot; <a href="/">Taylor Amarel</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORYBOARD_GRID = {
+        schema_id: "universal.storyboard_maker_grid.v1",
+        generation: 1,
+        canvas: {
+          width: 1080,
+          height: 1920,
+          frame_inset: 44,
+          inner_inset: 64,
+          header_y: 122,
+          header_rule_y: 152,
+          floor_y: 1412,
+          caption_box_y: 1510,
+          caption_box_h: 296,
+          corner_tick: 22,
+          stroke_frame: 4,
+          stroke_figure: 14,
+          stroke_detail: 7,
+          stroke_bubble: 6,
+          stroke_thin: 3
+        },
+        text: {
+          bubble_font_sizes: [44, 38, 33, 28],
+          bubble_line_height_ratio: 1.28,
+          bubble_max_lines: 6,
+          bubble_pad_x: 48,
+          bubble_pad_y: 44,
+          caption_font_sizes: [38, 33, 28],
+          caption_line_height_ratio: 1.32,
+          caption_max_lines: 4,
+          prop_font_sizes: [30, 25, 22],
+          prop_line_height_ratio: 1.25,
+          prop_max_lines: 3,
+          sans_avg_char_ratio: 0.53,
+          serif_avg_char_ratio: 0.54,
+          mono_avg_char_ratio: 0.60,
+          upper_width_multiplier: 1.18,
+          narrow_width_multiplier: 0.55,
+          wide_width_multiplier: 1.32,
+          space_width_multiplier: 0.54,
+          bold_width_multiplier: 1.07
+        },
+        playback: {
+          default_interval_ms: 1800,
+          min_interval_ms: 400,
+          tick_ms: 60,
+          copy_feedback_ms: 1300
+        },
+        poses: {
+          idle: {
+            label: "idle",
+            head: [540, 885],
+            neck: [540, 955],
+            hip: [540, 1175],
+            leftElbow: [478, 1068],
+            leftHand: [462, 1185],
+            rightElbow: [602, 1068],
+            rightHand: [618, 1185],
+            leftKnee: [498, 1295],
+            leftFoot: [476, 1402],
+            rightKnee: [582, 1295],
+            rightFoot: [604, 1402],
+            leftEye: [520, 878],
+            rightEye: [560, 878],
+            mouth: "M 522 912 Q 540 924 558 912",
+            brows: "M 508 860 L 530 858 M 550 858 L 572 860",
+            accent: "none"
+          },
+          explain: {
+            label: "explain",
+            head: [540, 878],
+            neck: [540, 948],
+            hip: [534, 1172],
+            leftElbow: [446, 1018],
+            leftHand: [368, 948],
+            rightElbow: [634, 1018],
+            rightHand: [718, 954],
+            leftKnee: [492, 1292],
+            leftFoot: [468, 1402],
+            rightKnee: [584, 1292],
+            rightFoot: [612, 1402],
+            leftEye: [520, 870],
+            rightEye: [560, 870],
+            mouth: "M 522 906 Q 540 926 558 906 Z",
+            brows: "M 506 850 Q 520 842 532 850 M 548 850 Q 560 842 574 850",
+            accent: "explain_arcs"
+          },
+          point: {
+            label: "point",
+            head: [526, 878],
+            neck: [526, 948],
+            hip: [516, 1174],
+            leftElbow: [442, 1044],
+            leftHand: [452, 1142],
+            rightElbow: [636, 976],
+            rightHand: [764, 924],
+            leftKnee: [472, 1294],
+            leftFoot: [446, 1402],
+            rightKnee: [572, 1288],
+            rightFoot: [626, 1402],
+            leftEye: [514, 870],
+            rightEye: [554, 870],
+            mouth: "M 516 908 Q 536 922 554 904",
+            brows: "M 502 852 L 524 850 M 546 844 L 568 852",
+            accent: "point_burst"
+          },
+          celebrate: {
+            label: "celebrate",
+            head: [540, 822],
+            neck: [540, 892],
+            hip: [540, 1118],
+            leftElbow: [448, 864],
+            leftHand: [392, 728],
+            rightElbow: [632, 864],
+            rightHand: [688, 728],
+            leftKnee: [476, 1246],
+            leftFoot: [438, 1344],
+            rightKnee: [604, 1246],
+            rightFoot: [642, 1344],
+            leftEye: [520, 814],
+            rightEye: [560, 814],
+            mouth: "M 516 846 Q 540 874 564 846 Z",
+            brows: "M 506 794 Q 520 784 532 794 M 548 794 Q 560 784 574 794",
+            accent: "celebrate_sparks"
+          },
+          think: {
+            label: "think",
+            head: [528, 888],
+            neck: [534, 958],
+            hip: [538, 1178],
+            leftElbow: [466, 1072],
+            leftHand: [506, 1094],
+            rightElbow: [626, 1042],
+            rightHand: [564, 944],
+            leftKnee: [498, 1296],
+            leftFoot: [478, 1402],
+            rightKnee: [580, 1296],
+            rightFoot: [598, 1402],
+            leftEye: [514, 874],
+            rightEye: [552, 874],
+            mouth: "M 516 920 Q 530 912 544 920",
+            brows: "M 500 854 L 524 858 M 542 846 L 566 840",
+            accent: "think_marks"
+          }
+        },
+        pose_order: ["idle", "explain", "point", "celebrate", "think"],
+        palettes: [
+          {
+            id: "editorial_forest",
+            label: "Editorial Forest",
+            bg: "#fbfaf6",
+            panelBg: "#f2f6f3",
+            ink: "#112f34",
+            muted: "#475f61",
+            accent: "#006951",
+            rule: "#ced8d1",
+            bubbleBg: "#ffffff",
+            captionBg: "#112f34",
+            captionInk: "#fbfaf6",
+            propBg: "#e7f3ec",
+            propInk: "#112f34",
+            shadow: "#d7e2db"
+          },
+          {
+            id: "ink_parchment",
+            label: "Ink & Parchment",
+            bg: "#f7f6f3",
+            panelBg: "#efede6",
+            ink: "#18181b",
+            muted: "#57534e",
+            accent: "#1b365d",
+            rule: "#d6d3c9",
+            bubbleBg: "#ffffff",
+            captionBg: "#1b365d",
+            captionInk: "#f7f6f3",
+            propBg: "#e6ecf5",
+            propInk: "#1b365d",
+            shadow: "#ddd8cc"
+          },
+          {
+            id: "warm_sketchpad",
+            label: "Warm Sketchpad",
+            bg: "#faf4e6",
+            panelBg: "#f3ead4",
+            ink: "#261e17",
+            muted: "#655444",
+            accent: "#9a4b00",
+            rule: "#dbc9ad",
+            bubbleBg: "#fffdf8",
+            captionBg: "#261e17",
+            captionInk: "#faf4e6",
+            propBg: "#fdebd0",
+            propInk: "#5e2d00",
+            shadow: "#e2d4ba"
+          },
+          {
+            id: "midnight_ink",
+            label: "Midnight Ink",
+            bg: "#0f1c20",
+            panelBg: "#16282d",
+            ink: "#eef4f2",
+            muted: "#a2b8b5",
+            accent: "#4fd1a5",
+            rule: "#2c464c",
+            bubbleBg: "#f5faf8",
+            captionBg: "#006951",
+            captionInk: "#fbfaf6",
+            propBg: "#203940",
+            propInk: "#eef4f2",
+            shadow: "#091214"
+          },
+          {
+            id: "crisp_monograph",
+            label: "Crisp Monograph",
+            bg: "#ffffff",
+            panelBg: "#f4f4f5",
+            ink: "#141414",
+            muted: "#52525b",
+            accent: "#141414",
+            rule: "#d4d4d8",
+            bubbleBg: "#ffffff",
+            captionBg: "#141414",
+            captionInk: "#ffffff",
+            propBg: "#e4e4e7",
+            propInk: "#141414",
+            shadow: "#e0e0e4"
+          }
+        ],
+        demo_series: "VECTOR CHECKLIST",
+        demo_palette: "editorial_forest",
+        demo_panels: [
+          {
+            pose: "idle",
+            bubble: "Ready to turn a quick concept into a 5-panel storyboard?",
+            caption: "Panel 1: Establish the speaker, framing, and quiet setup beat.",
+            propLabel: "Draft 01",
+            propPos: "right"
+          },
+          {
+            pose: "think",
+            bubble: "Wait - why did the preview differ from the exported file?",
+            caption: "Panel 2: Thought bubble mode triggers automatically on the think pose.",
+            propLabel: "Diff?",
+            propPos: "left"
+          },
+          {
+            pose: "explain",
+            bubble: "Use one shared vector spec so screen preview and file export stay identical.",
+            caption: "Panel 3: Explain the mechanism clearly in plain, concrete terms.",
+            propLabel: "1080x1920",
+            propPos: "right"
+          },
+          {
+            pose: "point",
+            bubble: "Notice how this prop card calls out the exact artifact to inspect!",
+            caption: "Panel 4: Point directly toward a key label, spec ID, or diagram cue.",
+            propLabel: "XML Check",
+            propPos: "right"
+          },
+          {
+            pose: "celebrate",
+            bubble: "Zero cookies, zero uploads, and clean standalone SVG export ready to ship!",
+            caption: "Panel 5: Close with the concrete payoff and hit Play Loop to review timing.",
+            propLabel: "PASS",
+            propPos: "left"
+          }
+        ]
+      };
+
+      const el = {
+        seriesInput: document.getElementById("seriesInput"),
+        paletteSel: document.getElementById("paletteSel"),
+        paletteSwatches: document.getElementById("paletteSwatches"),
+        poseGrid: document.getElementById("poseGrid"),
+        bubbleInput: document.getElementById("bubbleInput"),
+        captionInput: document.getElementById("captionInput"),
+        propInput: document.getElementById("propInput"),
+        propPosSel: document.getElementById("propPosSel"),
+        addPanelBtn: document.getElementById("addPanelBtn"),
+        dupPanelBtn: document.getElementById("dupPanelBtn"),
+        moveLeftBtn: document.getElementById("moveLeftBtn"),
+        moveRightBtn: document.getElementById("moveRightBtn"),
+        removePanelBtn: document.getElementById("removePanelBtn"),
+        svgFrame: document.getElementById("svgFrame"),
+        prevPanelBtn: document.getElementById("prevPanelBtn"),
+        nextPanelBtn: document.getElementById("nextPanelBtn"),
+        navLabel: document.getElementById("navLabel"),
+        activePanelBadge: document.getElementById("activePanelBadge"),
+        panelTotalBadge: document.getElementById("panelTotalBadge"),
+        stripSummary: document.getElementById("stripSummary"),
+        playPauseBtn: document.getElementById("playPauseBtn"),
+        intervalSel: document.getElementById("intervalSel"),
+        loopChk: document.getElementById("loopChk"),
+        playProgressBar: document.getElementById("playProgressBar"),
+        downloadSvgBtn: document.getElementById("downloadSvgBtn"),
+        copySvgBtn: document.getElementById("copySvgBtn"),
+        statusLine: document.getElementById("statusLine"),
+        filmstrip: document.getElementById("filmstrip"),
+        loadShowcaseBtn: document.getElementById("loadShowcaseBtn"),
+        resetBlankBtn: document.getElementById("resetBlankBtn")
+      };
+
+      const state = {
+        series: STORYBOARD_GRID.demo_series,
+        paletteId: STORYBOARD_GRID.demo_palette,
+        panels: [],
+        activeIndex: 0,
+        svgs: [],
+        playing: false,
+        timerId: null,
+        stepStartedAt: 0
+      };
+
+      function clonePanels(list) {
+        return list.map(function (p) {
+          return {
+            pose: STORYBOARD_GRID.poses[p.pose] ? p.pose : "idle",
+            bubble: String(p.bubble || ""),
+            caption: String(p.caption || ""),
+            propLabel: String(p.propLabel || ""),
+            propPos: p.propPos === "left" ? "left" : "right"
+          };
+        });
+      }
+
+      function clamp(val, lo, hi) {
+        return Math.max(lo, Math.min(hi, val));
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + String(n) : String(n);
+      }
+
+      function escapeXml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getPalette(id) {
+        return STORYBOARD_GRID.palettes.find(function (p) { return p.id === id; }) || STORYBOARD_GRID.palettes[0];
+      }
+
+      function estimateTextWidth(text, fontSize, family, isBold) {
+        const t = STORYBOARD_GRID.text;
+        const baseRatio = family === "serif"
+          ? t.serif_avg_char_ratio
+          : family === "mono"
+            ? t.mono_avg_char_ratio
+            : t.sans_avg_char_ratio;
+        const boldMult = isBold ? t.bold_width_multiplier : 1;
+        let width = 0;
+        for (const ch of String(text || "")) {
+          let mult = 1;
+          if (family !== "mono") {
+            if (ch === " ") mult = t.space_width_multiplier;
+            else if ("ilIjt.,;:'!|()[]".indexOf(ch) >= 0) mult = t.narrow_width_multiplier;
+            else if ("mwMW@%&".indexOf(ch) >= 0) mult = t.wide_width_multiplier;
+            else if (ch >= "A" && ch <= "Z") mult = t.upper_width_multiplier;
+          }
+          width += fontSize * baseRatio * boldMult * mult;
+        }
+        return width;
+      }
+
+      function wrapLines(text, maxWidth, fontSize, family, isBold, maxLines) {
+        const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+        if (!cleaned) return [];
+        const words = cleaned.split(" ");
+        const lines = [];
+        let current = "";
+        for (const word of words) {
+          const candidate = current ? current + " " + word : word;
+          if (estimateTextWidth(candidate, fontSize, family, isBold) <= maxWidth) {
+            current = candidate;
+            continue;
+          }
+          if (current) {
+            lines.push(current);
+            current = "";
+          }
+          if (estimateTextWidth(word, fontSize, family, isBold) <= maxWidth) {
+            current = word;
+          } else {
+            let chunk = "";
+            for (const ch of Array.from(word)) {
+              if (chunk && estimateTextWidth(chunk + ch, fontSize, family, isBold) > maxWidth) {
+                lines.push(chunk);
+                chunk = ch;
+              } else {
+                chunk += ch;
+              }
+            }
+            current = chunk;
+          }
+        }
+        if (current) lines.push(current);
+        if (maxLines > 0 && lines.length > maxLines) {
+          const kept = lines.slice(0, maxLines);
+          const chars = Array.from(kept[maxLines - 1]);
+          while (chars.length > 1 && estimateTextWidth(chars.join("") + "...", fontSize, family, isBold) > maxWidth) {
+            chars.pop();
+          }
+          kept[maxLines - 1] = chars.join("").replace(/[.,;:\s]+$/, "") + "...";
+          return kept;
+        }
+        return lines;
+      }
+
+      function fitFontSize(text, maxWidth, sizes, family, isBold, maxLines) {
+        for (const size of sizes) {
+          const lines = wrapLines(text, maxWidth, size, family, isBold, 0);
+          if (lines.length <= maxLines) {
+            return { fontSize: size, lines: lines };
+          }
+        }
+        const smallest = sizes[sizes.length - 1];
+        return {
+          fontSize: smallest,
+          lines: wrapLines(text, maxWidth, smallest, family, isBold, maxLines)
+        };
+      }
+
+      function svgLinesCentered(lines, cx, startY, fontSize, ratio, attrs) {
+        const step = Math.round(fontSize * ratio);
+        return lines.map(function (line, i) {
+          return `<text x="${cx}" y="${startY + i * step}" text-anchor="middle" ${attrs}>${escapeXml(line)}</text>`;
+        }).join("");
+      }
+
+      function renderStickFigure(poseKey, strokeColor, accentColor, scale) {
+        const pose = STORYBOARD_GRID.poses[poseKey] || STORYBOARD_GRID.poses.idle;
+        const c = STORYBOARD_GRID.canvas;
+        const sw = c.stroke_figure * (scale || 1);
+        const sdw = c.stroke_detail * (scale || 1);
+        const headR = 56;
+        const isDarkInk = strokeColor !== "#eef4f2";
+        const headFill = isDarkInk ? "#ffffff" : "#16282d";
+        const lineAttrs = `fill="none" stroke="${strokeColor}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
+        const parts = [];
+
+        if (pose.accent === "explain_arcs") {
+          parts.push(`<path d="M 332 918 Q 318 948 336 978" fill="none" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<path d="M 754 922 Q 768 952 750 982" fill="none" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+        } else if (pose.accent === "point_burst") {
+          parts.push(`<line x1="784" y1="910" x2="824" y2="884" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<line x1="794" y1="928" x2="842" y2="928" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<line x1="782" y1="946" x2="822" y2="972" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+        } else if (pose.accent === "celebrate_sparks") {
+          parts.push(`<path d="M 352 686 L 352 722 M 334 704 L 370 704" fill="none" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<path d="M 728 686 L 728 722 M 710 704 L 746 704" fill="none" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<line x1="454" y1="654" x2="438" y2="620" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<line x1="540" y1="636" x2="540" y2="598" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+          parts.push(`<line x1="626" y1="654" x2="642" y2="620" stroke="${accentColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+        } else if (pose.accent === "think_marks") {
+          parts.push(`<text x="646" y="838" fill="${accentColor}" font-family="Charter,Georgia,serif" font-size="68" font-weight="700">?</text>`);
+          parts.push(`<circle cx="606" cy="856" r="7" fill="${accentColor}"/>`);
+          parts.push(`<circle cx="624" cy="842" r="10" fill="${accentColor}"/>`);
+        }
+
+        // Legs
+        parts.push(`<polyline points="${pose.hip[0]},${pose.hip[1]} ${pose.leftKnee[0]},${pose.leftKnee[1]} ${pose.leftFoot[0]},${pose.leftFoot[1]}" ${lineAttrs}/>`);
+        parts.push(`<polyline points="${pose.hip[0]},${pose.hip[1]} ${pose.rightKnee[0]},${pose.rightKnee[1]} ${pose.rightFoot[0]},${pose.rightFoot[1]}" ${lineAttrs}/>`);
+        // Torso
+        parts.push(`<line x1="${pose.neck[0]}" y1="${pose.neck[1]}" x2="${pose.hip[0]}" y2="${pose.hip[1]}" ${lineAttrs}/>`);
+        // Arms
+        parts.push(`<polyline points="${pose.neck[0]},${pose.neck[1] + 24} ${pose.leftElbow[0]},${pose.leftElbow[1]} ${pose.leftHand[0]},${pose.leftHand[1]}" ${lineAttrs}/>`);
+        parts.push(`<polyline points="${pose.neck[0]},${pose.neck[1] + 24} ${pose.rightElbow[0]},${pose.rightElbow[1]} ${pose.rightHand[0]},${pose.rightHand[1]}" ${lineAttrs}/>`);
+        // Hands
+        parts.push(`<circle cx="${pose.leftHand[0]}" cy="${pose.leftHand[1]}" r="12" fill="${strokeColor}"/>`);
+        parts.push(`<circle cx="${pose.rightHand[0]}" cy="${pose.rightHand[1]}" r="12" fill="${strokeColor}"/>`);
+        // Head and facial expression
+        parts.push(`<circle cx="${pose.head[0]}" cy="${pose.head[1]}" r="${headR}" fill="${headFill}" stroke="${strokeColor}" stroke-width="${sw}"/>`);
+        parts.push(`<circle cx="${pose.leftEye[0]}" cy="${pose.leftEye[1]}" r="7" fill="${strokeColor}"/>`);
+        parts.push(`<circle cx="${pose.rightEye[0]}" cy="${pose.rightEye[1]}" r="7" fill="${strokeColor}"/>`);
+        parts.push(`<path d="${pose.brows}" fill="none" stroke="${strokeColor}" stroke-width="${sdw}" stroke-linecap="round"/>`);
+        const mouthFill = pose.mouth.indexOf("Z") >= 0 ? accentColor : "none";
+        parts.push(`<path d="${pose.mouth}" fill="${mouthFill}" stroke="${strokeColor}" stroke-width="${sdw}" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+        return parts.join("");
+      }
+
+      function renderPoseThumbSvg(poseKey) {
+        const pose = STORYBOARD_GRID.poses[poseKey] || STORYBOARD_GRID.poses.idle;
+        const figure = renderStickFigure(poseKey, "currentColor", "#006951", 1.15);
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="300 585 520 860" aria-hidden="true">${figure}<line x1="360" y1="1414" x2="720" y2="1414" stroke="currentColor" stroke-width="8" stroke-linecap="round" opacity="0.28"/></svg>`;
+      }
+
+      function renderBubbleSvg(text, poseKey, palette) {
+        const cleaned = String(text || "").trim();
+        if (!cleaned) return "";
+        const c = STORYBOARD_GRID.canvas;
+        const t = STORYBOARD_GRID.text;
+        const maxBoxW = 840;
+        const textMaxW = maxBoxW - t.bubble_pad_x * 2;
+        const fit = fitFontSize(cleaned, textMaxW, t.bubble_font_sizes, "sans", false, t.bubble_max_lines);
+        const step = Math.round(fit.fontSize * t.bubble_line_height_ratio);
+        const contentW = fit.lines.reduce(function (acc, line) {
+          return Math.max(acc, estimateTextWidth(line, fit.fontSize, "sans", false));
+        }, 180);
+        const boxW = clamp(Math.round(contentW + t.bubble_pad_x * 2), 340, maxBoxW);
+        const boxH = Math.max(150, fit.lines.length * step + t.bubble_pad_y * 2);
+        const boxX = Math.round((c.width - boxW) / 2);
+        const boxY = Math.max(210, 460 - Math.round(boxH / 2));
+        const boxBottom = boxY + boxH;
+        const cx = Math.round(c.width / 2);
+        const startY = boxY + t.bubble_pad_y + Math.round(fit.fontSize * 0.85);
+        const pose = STORYBOARD_GRID.poses[poseKey] || STORYBOARD_GRID.poses.idle;
+        const tailX = clamp(pose.head[0], boxX + 90, boxX + boxW - 90);
+        const targetY = Math.max(boxBottom + 78, pose.head[1] - 96);
+        const textInk = palette.id === "midnight_ink" ? "#112f34" : palette.ink;
+        const outlineColor = palette.id === "midnight_ink" ? palette.accent : palette.ink;
+        const parts = [];
+
+        if (poseKey === "think") {
+          parts.push(`<rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="74" ry="74" fill="${palette.bubbleBg}" stroke="${outlineColor}" stroke-width="${c.stroke_bubble}" stroke-dasharray="22 10"/>`);
+          parts.push(`<circle cx="${tailX}" cy="${boxBottom + 36}" r="22" fill="${palette.bubbleBg}" stroke="${outlineColor}" stroke-width="${c.stroke_bubble}"/>`);
+          parts.push(`<circle cx="${tailX - 18}" cy="${boxBottom + 86}" r="14" fill="${palette.bubbleBg}" stroke="${outlineColor}" stroke-width="${c.stroke_bubble}"/>`);
+        } else {
+          const tailPath = `M ${tailX - 30} ${boxBottom - 4} L ${tailX - 8} ${Math.min(targetY, boxBottom + 115)} L ${tailX + 34} ${boxBottom - 4} Z`;
+          parts.push(`<rect x="${boxX + 10}" y="${boxY + 10}" width="${boxW}" height="${boxH}" rx="38" fill="${palette.shadow}" opacity="0.7"/>`);
+          parts.push(`<rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="38" fill="${palette.bubbleBg}" stroke="${outlineColor}" stroke-width="${c.stroke_bubble}"/>`);
+          parts.push(`<path d="${tailPath}" fill="${palette.bubbleBg}" stroke="${outlineColor}" stroke-width="${c.stroke_bubble}" stroke-linejoin="round"/>`);
+          parts.push(`<rect x="${tailX - 24}" y="${boxBottom - 14}" width="54" height="18" fill="${palette.bubbleBg}"/>`);
+        }
+
+        parts.push(svgLinesCentered(
+          fit.lines,
+          cx,
+          startY,
+          fit.fontSize,
+          t.bubble_line_height_ratio,
+          `fill="${textInk}" font-family='system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif' font-size="${fit.fontSize}" font-weight="600"`
+        ));
+        return parts.join("");
+      }
+
+      function renderPropSvg(label, propPos, palette) {
+        const cleaned = String(label || "").trim();
+        if (!cleaned) return "";
+        const c = STORYBOARD_GRID.canvas;
+        const t = STORYBOARD_GRID.text;
+        const boxW = 248;
+        const boxH = 166;
+        const boxX = propPos === "left" ? 96 : c.width - 96 - boxW;
+        const boxY = 1044;
+        const standX = boxX + Math.round(boxW / 2);
+        const fit = fitFontSize(cleaned, boxW - 36, t.prop_font_sizes, "mono", true, t.prop_max_lines);
+        const step = Math.round(fit.fontSize * t.prop_line_height_ratio);
+        const blockH = fit.lines.length * step;
+        const startY = boxY + Math.round((boxH - blockH) / 2 + fit.fontSize * 0.8);
+        return [
+          `<line x1="${standX}" y1="${boxY + boxH}" x2="${standX}" y2="${c.floor_y - 6}" stroke="${palette.muted}" stroke-width="10" stroke-linecap="round"/>`,
+          `<line x1="${standX - 54}" y1="${c.floor_y - 6}" x2="${standX + 54}" y2="${c.floor_y - 6}" stroke="${palette.muted}" stroke-width="10" stroke-linecap="round"/>`,
+          `<rect x="${boxX + 8}" y="${boxY + 8}" width="${boxW}" height="${boxH}" rx="14" fill="${palette.shadow}" opacity="0.65"/>`,
+          `<rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="14" fill="${palette.propBg}" stroke="${palette.accent}" stroke-width="6"/>`,
+          `<rect x="${boxX + 20}" y="${boxY + 14}" width="54" height="7" rx="3" fill="${palette.accent}"/>`,
+          svgLinesCentered(
+            fit.lines,
+            standX,
+            startY,
+            fit.fontSize,
+            t.prop_line_height_ratio,
+            `fill="${palette.propInk}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${fit.fontSize}" font-weight="700"`
+          )
+        ].join("");
+      }
+
+      function renderPanelSvg(panel, index, total, series, palette) {
+        const c = STORYBOARD_GRID.canvas;
+        const t = STORYBOARD_GRID.text;
+        const safeSeries = (String(series || "").trim() || "STORYBOARD DRAFT").toUpperCase();
+        const counter = `PANEL ${pad2(index + 1)} / ${pad2(total)}`;
+        const poseLabel = `POSE: ${panel.pose.toUpperCase()}`;
+        const x1 = c.frame_inset;
+        const y1 = c.frame_inset;
+        const x2 = c.width - c.frame_inset;
+        const y2 = c.height - c.frame_inset;
+        const tk = c.corner_tick;
+
+        const captionText = String(panel.caption || "").trim();
+        const capW = c.width - c.inner_inset * 2 - 72;
+        const capFit = captionText
+          ? fitFontSize(captionText, capW, t.caption_font_sizes, "serif", false, t.caption_max_lines)
+          : { fontSize: 32, lines: ["(No caption set)"] };
+        const capStep = Math.round(capFit.fontSize * t.caption_line_height_ratio);
+        const capBlockH = capFit.lines.length * capStep;
+        const capStartY = c.caption_box_y + Math.round((c.caption_box_h - capBlockH) / 2 + capFit.fontSize * 0.78);
+        const barW = Math.round(((index + 1) / Math.max(1, total)) * (c.width - c.inner_inset * 2));
+
+        const parts = [
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.width} ${c.height}" width="${c.width}" height="${c.height}" role="img" aria-label="Storyboard panel ${index + 1} of ${total}: ${escapeXml(panel.pose)}">`,
+          `<rect x="0" y="0" width="${c.width}" height="${c.height}" fill="${palette.bg}"/>`,
+          `<rect x="${c.inner_inset}" y="182" width="${c.width - c.inner_inset * 2}" height="1282" rx="18" fill="${palette.panelBg}" stroke="${palette.rule}" stroke-width="${c.stroke_thin}"/>`,
+          // subtle comic halftone horizon rules
+          `<line x1="${c.inner_inset + 24}" y1="${c.floor_y}" x2="${c.width - c.inner_inset - 24}" y2="${c.floor_y}" stroke="${palette.rule}" stroke-width="5" stroke-linecap="round"/>`,
+          `<ellipse cx="540" cy="${c.floor_y + 2}" rx="158" ry="20" fill="${palette.shadow}" opacity="0.85"/>`,
+          // outer editorial comic frame and corner ticks
+          `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="${palette.ink}" stroke-width="${c.stroke_frame}"/>`,
+          `<path d="M ${x1} ${y1 + tk} L ${x1} ${y1} L ${x1 + tk} ${y1}" fill="none" stroke="${palette.accent}" stroke-width="8"/>`,
+          `<path d="M ${x2 - tk} ${y1} L ${x2} ${y1} L ${x2} ${y1 + tk}" fill="none" stroke="${palette.accent}" stroke-width="8"/>`,
+          `<path d="M ${x1} ${y2 - tk} L ${x1} ${y2} L ${x1 + tk} ${y2}" fill="none" stroke="${palette.accent}" stroke-width="8"/>`,
+          `<path d="M ${x2 - tk} ${y2} L ${x2} ${y2} L ${x2} ${y2 - tk}" fill="none" stroke="${palette.accent}" stroke-width="8"/>`,
+          // Header strip
+          `<text x="${c.inner_inset}" y="${c.header_y}" fill="${palette.accent}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="26" font-weight="700" letter-spacing="2">${escapeXml(safeSeries)}</text>`,
+          `<text x="${c.width - c.inner_inset}" y="${c.header_y}" text-anchor="end" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="26" font-weight="700" letter-spacing="1.4">${escapeXml(counter)}</text>`,
+          `<line x1="${c.inner_inset}" y1="${c.header_rule_y}" x2="${c.width - c.inner_inset}" y2="${c.header_rule_y}" stroke="${palette.rule}" stroke-width="${c.stroke_thin}"/>`,
+          // Optional prop + figure + speech/thought bubble
+          renderPropSvg(panel.propLabel, panel.propPos, palette),
+          renderStickFigure(panel.pose, palette.ink, palette.accent, 1),
+          renderBubbleSvg(panel.bubble, panel.pose, palette),
+          // Small pose stamp inside top-left of panel stage
+          `<rect x="${c.inner_inset + 24}" y="204" width="218" height="44" rx="8" fill="${palette.bg}" stroke="${palette.rule}" stroke-width="2"/>`,
+          `<text x="${c.inner_inset + 133}" y="234" text-anchor="middle" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="20" font-weight="700" letter-spacing="1.1">${escapeXml(poseLabel)}</text>`,
+          // Caption box
+          `<rect x="${c.inner_inset}" y="${c.caption_box_y}" width="${c.width - c.inner_inset * 2}" height="${c.caption_box_h}" rx="16" fill="${palette.captionBg}"/>`,
+          svgLinesCentered(
+            capFit.lines,
+            Math.round(c.width / 2),
+            capStartY,
+            capFit.fontSize,
+            t.caption_line_height_ratio,
+            `fill="${palette.captionInk}" font-family='Charter,Georgia,"Times New Roman",serif' font-size="${capFit.fontSize}" font-weight="400"${captionText ? "" : ' opacity="0.62"'}`
+          ),
+          // Sequence progress bar + footer
+          `<rect x="${c.inner_inset}" y="1828" width="${c.width - c.inner_inset * 2}" height="8" rx="4" fill="${palette.rule}"/>`,
+          `<rect x="${c.inner_inset}" y="1828" width="${barW}" height="8" rx="4" fill="${palette.accent}"/>`,
+          `<text x="${c.inner_inset}" y="1862" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="19" font-weight="600">1080X1920 VECTOR STORYBOARD &#183; LOCAL DRAFT</text>`,
+          `<text x="${c.width - c.inner_inset}" y="1862" text-anchor="end" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="19" font-weight="600">ZERO-COOKIE SVG</text>`,
+          `</svg>`
+        ];
+        return parts.join("");
+      }
+
+      function mountSvgInto(container, markup) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(markup, "image/svg+xml");
+        if (doc.getElementsByTagName("parsererror").length === 0 && doc.documentElement) {
+          container.innerHTML = "";
+          container.appendChild(document.importNode(doc.documentElement, true));
+        } else {
+          container.textContent = "SVG XML error.";
+        }
+      }
+
+      function renderPaletteSwatches() {
+        const p = getPalette(state.paletteId);
+        el.paletteSwatches.innerHTML = [
+          `<span class="swatch" style="background:${p.bg}" title="Background ${p.bg}"></span>`,
+          `<span class="swatch" style="background:${p.panelBg}" title="Panel Stage ${p.panelBg}"></span>`,
+          `<span class="swatch" style="background:${p.ink}" title="Ink ${p.ink}"></span>`,
+          `<span class="swatch" style="background:${p.accent}" title="Accent ${p.accent}"></span>`,
+          `<span class="swatch" style="background:${p.captionBg}" title="Caption ${p.captionBg}"></span>`,
+          `<span class="mono">${escapeHtml(p.bg)} / ${escapeHtml(p.accent)}</span>`
+        ].join("");
+      }
+
+      function renderPoseButtons(activePose) {
+        const buttons = el.poseGrid.querySelectorAll(".pose-btn");
+        buttons.forEach(function (btn) {
+          const isAct = btn.getAttribute("data-pose") === activePose;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-checked", isAct ? "true" : "false");
+        });
+      }
+
+      function syncInputsFromActivePanel() {
+        const panel = state.panels[state.activeIndex];
+        if (!panel) return;
+        el.seriesInput.value = state.series;
+        el.paletteSel.value = state.paletteId;
+        el.bubbleInput.value = panel.bubble;
+        el.captionInput.value = panel.caption;
+        el.propInput.value = panel.propLabel;
+        el.propPosSel.value = panel.propPos;
+        renderPoseButtons(panel.pose);
+      }
+
+      function renderAll(updateInputs) {
+        const palette = getPalette(state.paletteId);
+        const total = state.panels.length;
+        state.activeIndex = clamp(state.activeIndex, 0, Math.max(0, total - 1));
+        state.svgs = state.panels.map(function (panel, idx) {
+          return renderPanelSvg(panel, idx, total, state.series, palette);
+        });
+
+        if (updateInputs) {
+          syncInputsFromActivePanel();
+        } else {
+          renderPoseButtons(state.panels[state.activeIndex].pose);
+        }
+
+        mountSvgInto(el.svgFrame, state.svgs[state.activeIndex]);
+        el.activePanelBadge.textContent = `Panel ${state.activeIndex + 1} / ${total}`;
+        el.panelTotalBadge.textContent = `${total} panel${total === 1 ? "" : "s"}`;
+        el.stripSummary.textContent = `${total} panel${total === 1 ? "" : "s"} | 9:16 portrait`;
+        el.navLabel.textContent = `${pad2(state.activeIndex + 1)} / ${pad2(total)}`;
+        el.prevPanelBtn.disabled = state.activeIndex <= 0;
+        el.nextPanelBtn.disabled = state.activeIndex >= total - 1;
+        el.moveLeftBtn.disabled = state.activeIndex <= 0;
+        el.moveRightBtn.disabled = state.activeIndex >= total - 1;
+        el.removePanelBtn.disabled = total <= 1;
+
+        renderPaletteSwatches();
+        renderFilmstrip();
+      }
+
+      function renderFilmstrip() {
+        el.filmstrip.innerHTML = "";
+        state.panels.forEach(function (panel, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "thumb-card" + (idx === state.activeIndex ? " active" : "");
+          btn.setAttribute("data-panel-idx", String(idx));
+          btn.setAttribute("aria-label", `Select panel ${idx + 1}, pose ${panel.pose}`);
+
+          const svgBox = document.createElement("div");
+          svgBox.className = "thumb-svg";
+          mountSvgInto(svgBox, state.svgs[idx]);
+
+          const meta = document.createElement("div");
+          meta.className = "thumb-meta";
+          meta.innerHTML = `<span class="mono">#${pad2(idx + 1)}</span><span>${escapeHtml(panel.pose)}</span>`;
+
+          const cap = document.createElement("div");
+          cap.className = "thumb-cap";
+          cap.textContent = panel.caption || panel.bubble || "(blank panel)";
+
+          btn.appendChild(svgBox);
+          btn.appendChild(meta);
+          btn.appendChild(cap);
+          el.filmstrip.appendChild(btn);
+        });
+      }
+
+      function stopPlayback(note) {
+        if (state.timerId !== null) {
+          window.clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        state.playing = false;
+        el.playPauseBtn.textContent = "Play Loop";
+        el.playProgressBar.style.width = "0%";
+        if (note) el.statusLine.textContent = note;
+      }
+
+      function startPlayback() {
+        if (state.panels.length <= 1) {
+          el.statusLine.textContent = "Add at least 2 panels to play an animated sequence.";
+          return;
+        }
+        stopPlayback("");
+        state.playing = true;
+        state.stepStartedAt = Date.now();
+        el.playPauseBtn.textContent = "Pause";
+        el.statusLine.textContent = `Playing panel ${state.activeIndex + 1} / ${state.panels.length}...`;
+
+        state.timerId = window.setInterval(function () {
+          const duration = Math.max(
+            STORYBOARD_GRID.playback.min_interval_ms,
+            parseInt(el.intervalSel.value, 10) || STORYBOARD_GRID.playback.default_interval_ms
+          );
+          const elapsed = Date.now() - state.stepStartedAt;
+          const pct = clamp((elapsed / duration) * 100, 0, 100);
+          el.playProgressBar.style.width = `${pct.toFixed(1)}%`;
+
+          if (elapsed >= duration) {
+            state.stepStartedAt = Date.now();
+            if (state.activeIndex < state.panels.length - 1) {
+              state.activeIndex += 1;
+              renderAll(true);
+              el.statusLine.textContent = `Playing panel ${state.activeIndex + 1} / ${state.panels.length}...`;
+            } else if (el.loopChk.checked) {
+              state.activeIndex = 0;
+              renderAll(true);
+              el.statusLine.textContent = `Looped to panel 1 / ${state.panels.length}...`;
+            } else {
+              stopPlayback("Playback finished at final panel.");
+            }
+          }
+        }, STORYBOARD_GRID.playback.tick_ms);
+      }
+
+      function copyText(text, triggerBtn, doneLabel) {
+        const prev = triggerBtn.textContent;
+        const finish = function () {
+          triggerBtn.textContent = doneLabel;
+          window.setTimeout(function () { triggerBtn.textContent = prev; }, STORYBOARD_GRID.playback.copy_feedback_ms);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finish).catch(function () { fallbackCopy(text, finish); });
+        } else {
+          fallbackCopy(text, finish);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_err) {}
+        document.body.removeChild(ta);
+        if (cb) cb();
+      }
+
+      function loadShowcase() {
+        stopPlayback("");
+        state.series = STORYBOARD_GRID.demo_series;
+        state.paletteId = STORYBOARD_GRID.demo_palette;
+        state.panels = clonePanels(STORYBOARD_GRID.demo_panels);
+        state.activeIndex = 0;
+        el.statusLine.textContent = "Loaded 5-pose demo storyboard.";
+        renderAll(true);
+      }
+
+      function startBlank() {
+        stopPlayback("");
+        state.series = "NEW STORYBOARD";
+        state.panels = [{
+          pose: "idle",
+          bubble: "First line of dialogue...",
+          caption: "Scene 1: Describe the setting or action beat.",
+          propLabel: "",
+          propPos: "right"
+        }];
+        state.activeIndex = 0;
+        el.statusLine.textContent = "Started a fresh single-panel storyboard.";
+        renderAll(true);
+      }
+
+      // Initialize palette options
+      STORYBOARD_GRID.palettes.forEach(function (p) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        el.paletteSel.appendChild(opt);
+      });
+
+      // Initialize 5 pose selector buttons
+      STORYBOARD_GRID.pose_order.forEach(function (poseKey) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pose-btn";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", "false");
+        btn.setAttribute("data-pose", poseKey);
+        btn.innerHTML = `${renderPoseThumbSvg(poseKey)}<span>${escapeHtml(poseKey)}</span>`;
+        el.poseGrid.appendChild(btn);
+      });
+
+      // Event bindings
+      el.seriesInput.addEventListener("input", function () {
+        state.series = el.seriesInput.value;
+        renderAll(false);
+      });
+      el.paletteSel.addEventListener("change", function () {
+        state.paletteId = el.paletteSel.value;
+        renderAll(false);
+      });
+      el.bubbleInput.addEventListener("input", function () {
+        state.panels[state.activeIndex].bubble = el.bubbleInput.value;
+        renderAll(false);
+      });
+      el.captionInput.addEventListener("input", function () {
+        state.panels[state.activeIndex].caption = el.captionInput.value;
+        renderAll(false);
+      });
+      el.propInput.addEventListener("input", function () {
+        state.panels[state.activeIndex].propLabel = el.propInput.value;
+        renderAll(false);
+      });
+      el.propPosSel.addEventListener("change", function () {
+        state.panels[state.activeIndex].propPos = el.propPosSel.value === "left" ? "left" : "right";
+        renderAll(false);
+      });
+
+      el.poseGrid.addEventListener("click", function (evt) {
+        const btn = evt.target.closest(".pose-btn");
+        if (!btn) return;
+        const poseKey = btn.getAttribute("data-pose");
+        if (STORYBOARD_GRID.poses[poseKey]) {
+          state.panels[state.activeIndex].pose = poseKey;
+          renderAll(false);
+          el.statusLine.textContent = `Panel ${state.activeIndex + 1} pose set to '${poseKey}'.`;
+        }
+      });
+
+      el.addPanelBtn.addEventListener("click", function () {
+        stopPlayback("");
+        const nextPoseIdx = (STORYBOARD_GRID.pose_order.indexOf(state.panels[state.activeIndex].pose) + 1) % STORYBOARD_GRID.pose_order.length;
+        const newPanel = {
+          pose: STORYBOARD_GRID.pose_order[nextPoseIdx],
+          bubble: "Next beat dialogue...",
+          caption: `Panel ${state.panels.length + 1}: Add your narration note here.`,
+          propLabel: "",
+          propPos: "right"
+        };
+        state.panels.splice(state.activeIndex + 1, 0, newPanel);
+        state.activeIndex += 1;
+        el.statusLine.textContent = `Added panel ${state.activeIndex + 1} of ${state.panels.length}.`;
+        renderAll(true);
+      });
+
+      el.dupPanelBtn.addEventListener("click", function () {
+        stopPlayback("");
+        const src = state.panels[state.activeIndex];
+        const copy = {
+          pose: src.pose,
+          bubble: src.bubble,
+          caption: src.caption,
+          propLabel: src.propLabel,
+          propPos: src.propPos
+        };
+        state.panels.splice(state.activeIndex + 1, 0, copy);
+        state.activeIndex += 1;
+        el.statusLine.textContent = `Duplicated panel into slot ${state.activeIndex + 1}.`;
+        renderAll(true);
+      });
+
+      el.moveLeftBtn.addEventListener("click", function () {
+        if (state.activeIndex <= 0) return;
+        stopPlayback("");
+        const tmp = state.panels[state.activeIndex - 1];
+        state.panels[state.activeIndex - 1] = state.panels[state.activeIndex];
+        state.panels[state.activeIndex] = tmp;
+        state.activeIndex -= 1;
+        el.statusLine.textContent = `Moved panel to position ${state.activeIndex + 1}.`;
+        renderAll(true);
+      });
+
+      el.moveRightBtn.addEventListener("click", function () {
+        if (state.activeIndex >= state.panels.length - 1) return;
+        stopPlayback("");
+        const tmp = state.panels[state.activeIndex + 1];
+        state.panels[state.activeIndex + 1] = state.panels[state.activeIndex];
+        state.panels[state.activeIndex] = tmp;
+        state.activeIndex += 1;
+        el.statusLine.textContent = `Moved panel to position ${state.activeIndex + 1}.`;
+        renderAll(true);
+      });
+
+      el.removePanelBtn.addEventListener("click", function () {
+        if (state.panels.length <= 1) return;
+        stopPlayback("");
+        state.panels.splice(state.activeIndex, 1);
+        state.activeIndex = clamp(state.activeIndex, 0, state.panels.length - 1);
+        el.statusLine.textContent = `Removed panel. ${state.panels.length} panel${state.panels.length === 1 ? "" : "s"} remaining.`;
+        renderAll(true);
+      });
+
+      el.prevPanelBtn.addEventListener("click", function () {
+        if (state.activeIndex <= 0) return;
+        stopPlayback("");
+        state.activeIndex -= 1;
+        renderAll(true);
+      });
+
+      el.nextPanelBtn.addEventListener("click", function () {
+        if (state.activeIndex >= state.panels.length - 1) return;
+        stopPlayback("");
+        state.activeIndex += 1;
+        renderAll(true);
+      });
+
+      el.filmstrip.addEventListener("click", function (evt) {
+        const card = evt.target.closest("[data-panel-idx]");
+        if (!card) return;
+        stopPlayback("");
+        state.activeIndex = clamp(parseInt(card.getAttribute("data-panel-idx"), 10) || 0, 0, state.panels.length - 1);
+        renderAll(true);
+      });
+
+      el.svgFrame.addEventListener("keydown", function (evt) {
+        if (evt.key === "ArrowLeft" && state.activeIndex > 0) {
+          evt.preventDefault();
+          stopPlayback("");
+          state.activeIndex -= 1;
+          renderAll(true);
+        } else if (evt.key === "ArrowRight" && state.activeIndex < state.panels.length - 1) {
+          evt.preventDefault();
+          stopPlayback("");
+          state.activeIndex += 1;
+          renderAll(true);
+        } else if (evt.key === " ") {
+          evt.preventDefault();
+          if (state.playing) stopPlayback("Playback paused.");
+          else startPlayback();
+        }
+      });
+
+      el.playPauseBtn.addEventListener("click", function () {
+        if (state.playing) stopPlayback("Playback paused.");
+        else startPlayback();
+      });
+
+      el.intervalSel.addEventListener("change", function () {
+        if (state.playing) state.stepStartedAt = Date.now();
+      });
+
+      el.downloadSvgBtn.addEventListener("click", function () {
+        const svg = state.svgs[state.activeIndex];
+        if (!svg) return;
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const name = `storyboard-panel-${pad2(state.activeIndex + 1)}-of-${pad2(state.panels.length)}.svg`;
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        el.statusLine.textContent = `Downloaded ${name} (${svg.length.toLocaleString()} bytes).`;
+      });
+
+      el.copySvgBtn.addEventListener("click", function () {
+        const svg = state.svgs[state.activeIndex];
+        if (!svg) return;
+        copyText(svg, el.copySvgBtn, "SVG Copied");
+        el.statusLine.textContent = `Copied valid 1080x1920 SVG XML for panel ${state.activeIndex + 1}.`;
+      });
+
+      el.loadShowcaseBtn.addEventListener("click", loadShowcase);
+      el.resetBlankBtn.addEventListener("click", startBlank);
+
+      loadShowcase();
+    })();
+  </script>
+</body>
+</html>
