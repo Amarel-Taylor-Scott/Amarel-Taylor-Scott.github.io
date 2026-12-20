@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RFC 8785 JCS Canonicalizer &amp; SHA-256 Playground | Teleion Labs</title>
+  <meta name="description" content="Zero-signup client-side RFC 8785 JSON Canonicalization Scheme (JCS) canonicalizer, duplicate-key validator, and WebCrypto SHA-256 digest tool.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/jcs-canonicalizer/">
+  <meta property="og:title" content="RFC 8785 JCS Canonicalizer &amp; SHA-256 Playground">
+  <meta property="og:description" content="Canonicalize JSON client-side with RFC 8785 UTF-16 key ordering, ECMAScript IEEE-754 number rules, and WebCrypto SHA-256 digests.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/jcs-canonicalizer/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--rust:#97431d;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    main,header,footer{width:min(1040px,92%);margin:auto}
+    header{padding:1.2rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    h1{font:400 clamp(1.8rem,3.6vw,2.6rem)/1.1 Georgia,serif;margin:1.8rem 0 .6rem;letter-spacing:-.02em}
+    p{color:var(--muted);max-width:72ch;margin:0 0 1.2rem}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}}
+    label{font:600 .78rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--green);display:block;margin-bottom:.4rem}
+    textarea,pre{width:100%;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--rule);border-radius:8px;padding:.9rem;background:var(--white);color:var(--ink);margin:0}
+    textarea{min-height:220px;resize:vertical}
+    pre{min-height:130px;white-space:pre-wrap;word-break:break-all;overflow:auto}
+    .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
+    button,.cta{background:var(--green);color:#fff;border:0;border-radius:6px;padding:.6rem 1rem;font:600 .9rem system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+    button.alt{background:transparent;color:var(--green);border:1px solid var(--green)}
+    .status{font:600 .88rem ui-monospace,monospace;padding:.55rem .8rem;border-radius:6px;background:#eef5f2;color:var(--ink);border:1px solid var(--rule);margin-bottom:1rem;word-break:break-all}
+    .status.err{background:#fdf0ec;color:var(--rust);border-color:#e5b8a8}
+    .card{margin:2rem 0;padding:1.2rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">Taylor Amarel | Teleion Labs</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="https://benchmarks.teleionlabs.com/portfolio/">Portfolio</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+  <main>
+    <h1>RFC 8785 JCS Canonicalizer &amp; SHA-256 Digest</h1>
+    <p>Runs 100% locally in your browser with zero uploads and zero signup. Enforces strict RFC 8259 parsing, rejects duplicate object keys and lone surrogates, sorts object keys by UTF-16 code units, and formats IEEE-754 numbers per RFC 8785 (for example <code>-0</code> to <code>0</code>, <code>1e21</code> exponential form).</p>
+    <div id="status" class="status">Ready. Edit JSON A or JSON B to canonicalize and compare SHA-256 digests.</div>
+    <div class="grid">
+      <div>
+        <label for="inA">Input JSON A</label>
+        <textarea id="inA" spellcheck="false">{
+  "z": "Straße مرحبا! 日本語、",
+  "b": -0.0,
+  "a": 1000000000000000000000,
+  "nested": {"\ud83d\ude00": 1, "\ue000": 2}
+}</textarea>
+      </div>
+      <div>
+        <label for="inB">Compare JSON B (optional)</label>
+        <textarea id="inB" spellcheck="false">{
+  "a": 1e+21,
+  "nested": {"\ue000": 2, "\ud83d\ude00": 1},
+  "z": "Straße مرحبا! 日本語、",
+  "b": 0
+}</textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="runBtn" type="button">Canonicalize &amp; Hash</button>
+      <button id="swapBtn" type="button" class="alt">Copy Canonical A</button>
+    </div>
+    <div class="grid">
+      <div>
+        <label>Canonical A + SHA-256</label>
+        <pre id="outA"></pre>
+      </div>
+      <div>
+        <label>Canonical B + SHA-256</label>
+        <pre id="outB"></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div>
+        <strong>Need deterministic memory, audit binders, and agent guardrails for production?</strong><br>
+        <span style="color:var(--muted);font-size:.92rem">Explore Teleion Labs Org-Brain sandboxes, benchmarks, and pure-stdlib MIT evidence toolkits.</span>
+      </div>
+      <a class="cta" href="https://teleionlabs.com/">Explore Teleion Labs</a>
+    </div>
+  </main>
+  <footer>Powered by zero-dependency ESM <code>jcs.mjs</code> (MIT, part of Teleion Labs <code>evidence-core</code>). No data leaves your browser.</footer>
+  <script type="module">
+    import { canonicalizeJsonText } from "./jcs.mjs";
+    const inA = document.getElementById("inA");
+    const inB = document.getElementById("inB");
+    const outA = document.getElementById("outA");
+    const outB = document.getElementById("outB");
+    const status = document.getElementById("status");
+    const enc = new TextEncoder();
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", enc.encode(str));
+      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let lastCanonA = "";
+    async function run() {
+      try {
+        const cA = canonicalizeJsonText(inA.value);
+        lastCanonA = cA;
+        const hA = await sha256Hex(cA);
+        outA.textContent = cA + "\n\nsha256:" + hA;
+        if (inB.value.trim()) {
+          const cB = canonicalizeJsonText(inB.value);
+          const hB = await sha256Hex(cB);
+          outB.textContent = cB + "\n\nsha256:" + hB;
+          if (hA === hB) {
+            status.className = "status";
+            status.textContent = "MATCH: Both JSON inputs produce identical RFC 8785 bytes and sha256:" + hA;
+          } else {
+            status.className = "status err";
+            status.textContent = "MISMATCH: Canonical bytes differ between Input A and Input B.";
+          }
+        } else {
+          outB.textContent = "";
+          status.className = "status";
+          status.textContent = "OK: sha256:" + hA;
+        }
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = "ERROR: " + (err && err.message ? err.message : String(err));
+      }
+    }
+    document.getElementById("runBtn").addEventListener("click", run);
+    document.getElementById("swapBtn").addEventListener("click", async () => {
+      if (lastCanonA && navigator.clipboard) {
+        await navigator.clipboard.writeText(lastCanonA);
+        status.textContent = "Copied Canonical A to clipboard.";
+      }
+    });
+    inA.addEventListener("input", run);
+    inB.addEventListener("input", run);
+    run();
+  </script>
+</body>
+</html>
