@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Zero-Signup Developer Playgrounds | Teleion Labs</title>
+  <meta name="description" content="Client-side, zero-upload MIT developer tools from Teleion Labs: RFC 8785 JCS canonicalizer and zero-PII first-touch attribution tester.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/">
+  <meta property="og:title" content="Zero-Signup Developer Playgrounds | Teleion Labs">
+  <meta property="og:description" content="Browser-native, zero-upload verification and attribution utilities.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    main,header,footer{width:min(960px,92%);margin:auto}
+    header{padding:1.2rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    h1{font:400 clamp(2rem,4vw,2.8rem)/1.1 Georgia,serif;margin:2rem 0 .6rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;margin:1.8rem 0}
+    .card{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:1.3rem}
+    .card h2{font:400 1.35rem/1.25 Georgia,serif;margin:0 0 .5rem}
+    .card p{color:var(--muted);margin:0 0 1rem;font-size:.95rem}
+    .btn{display:inline-block;background:var(--green);color:#fff;padding:.55rem .95rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:.9rem}
+    footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">Taylor Amarel | Teleion Labs</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="https://benchmarks.teleionlabs.com/portfolio/">Portfolio</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Interactive Playgrounds</h1>
+    <p style="color:var(--muted);max-width:68ch">Zero uploads, zero signup, zero cookies. Pure client-side modules extracted directly from Teleion Labs MIT open-source repositories.</p>
+    <div class="grid">
+      <div class="card">
+        <h2>RFC 8785 JCS Canonicalizer</h2>
+        <p>Strict duplicate-key JSON validation, UTF-16 code-unit key sorting, IEEE-754 number formatting, and WebCrypto SHA-256 diff checking.</p>
+        <a class="btn" href="/playgrounds/jcs-canonicalizer/">Open Canonicalizer</a>
+      </div>
+      <div class="card">
+        <h2>First-Touch Attribution Tester</h2>
+        <p>Verify immutable first-touch preservation, allowlist enforcement, explicit <code>direct_or_unknown</code> fallback, and hidden form input payloads.</p>
+        <a class="btn" href="/playgrounds/attribution-tester/">Open Attribution Tester</a>
+      </div>
+    </div>
+  </main>
+  <footer>Built from MIT-licensed Teleion Labs packages. No data leaves your browser.</footer>
+</body>
+</html>

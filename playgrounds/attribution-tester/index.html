@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Zero-PII First-Touch Attribution Tester | Teleion Labs</title>
+  <meta name="description" content="Client-side tester for immutable zero-PII first-touch attribution capture, unknown-bucket routing, allowlist validation, and hidden form input binding.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/attribution-tester/">
+  <meta property="og:title" content="Zero-PII First-Touch Attribution Tester">
+  <meta property="og:description" content="Simulate landing clicks, validate allowlisted ref codes, and verify immutable first-touch retention directly in your browser.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/attribution-tester/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    main,header,footer{width:min(1000px,92%);margin:auto}
+    header{padding:1.2rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    h1{font:400 clamp(1.8rem,3.6vw,2.5rem)/1.1 Georgia,serif;margin:1.8rem 0 .6rem}
+    p{color:var(--muted);max-width:72ch}
+    label{font:600 .78rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--green);display:block;margin:.9rem 0 .35rem}
+    input,pre{width:100%;font:13.5px/1.5 ui-monospace,monospace;border:1px solid var(--rule);border-radius:8px;padding:.75rem;background:var(--white);color:var(--ink)}
+    .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
+    button,.cta{background:var(--green);color:#fff;border:0;border-radius:6px;padding:.6rem 1rem;font:600 .9rem system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+    button.alt{background:transparent;color:var(--green);border:1px solid var(--green)}
+    .card{margin:2rem 0;padding:1.2rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/">Playgrounds</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="/playgrounds/jcs-canonicalizer/">JCS Canonicalizer</a>
+      <a href="https://benchmarks.teleionlabs.com/portfolio/">Portfolio</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Zero-PII First-Touch Attribution Tester</h1>
+    <p>Runs 100% locally in memory. Simulate Visit 1 and Visit 2 to confirm immutable first-touch preservation, allowlist checking, explicit <code>direct_or_unknown</code> fallback, and hidden form payload generation.</p>
+    <label for="allowInput">Allowed <code>ref</code> codes (comma-separated)</label>
+    <input id="allowInput" value="gh_play,hn_post,reddit_ai,yt_demo">
+    <label for="url1">Landing URL 1 (First Visit)</label>
+    <input id="url1" value="https://teleionlabs.com/sandbox?ref=gh_play&utm_source=github&utm_medium=oss&utm_campaign=jcs_demo">
+    <label for="url2">Landing URL 2 (Subsequent Click - should NOT overwrite Visit 1)</label>
+    <input id="url2" value="https://teleionlabs.com/pricing?ref=unlisted_code&utm_source=other&utm_campaign=retarget">
+    <div class="actions">
+      <button id="simBtn" type="button">Run 2-Visit Simulation</button>
+      <button id="resetBtn" type="button" class="alt">Reset &amp; Test Unknown First Visit</button>
+    </div>
+    <label>Persisted Record &amp; Hidden Form Payload</label>
+    <pre id="out"></pre>
+    <div class="card">
+      <div>
+        <strong>Drop zero-PII attribution straight into your checkout or lead forms.</strong><br>
+        <span style="color:var(--muted);font-size:.92rem">Part of Teleion Labs MIT toolkits (<code>first-touch-attribution-kit</code>).</span>
+      </div>
+      <a class="cta" href="https://teleionlabs.com/">Explore Teleion Labs</a>
+    </div>
+  </main>
+  <footer>Zero cookies written, zero analytics beacons, zero data leaves your browser. MIT license.</footer>
+  <script type="module">
+    import { createAttributionCapture } from "./attribution.mjs";
+    const allowInput = document.getElementById("allowInput");
+    const url1 = document.getElementById("url1");
+    const url2 = document.getElementById("url2");
+    const out = document.getElementById("out");
+    function makeStore() {
+      const m = new Map();
+      return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+    }
+    function run(firstUrl, secondUrl) {
+      const codes = allowInput.value.split(",").map(s => s.trim()).filter(Boolean);
+      const cap = createAttributionCapture({
+        storageKey: "ft_demo",
+        unknownBucket: "direct_or_unknown",
+        ttlMs: 2592000000,
+        refParamName: "ref",
+        validCodes: codes
+      });
+      const store = makeStore();
+      const base = Date.now();
+      const r1 = cap.captureFirstTouch(firstUrl, store, base);
+      const r2 = secondUrl ? cap.captureFirstTouch(secondUrl, store, base + 60000) : r1;
+      const hidden = cap.toHiddenFormPayload(r2);
+      out.textContent = JSON.stringify({ after_visit_1: r1, after_visit_2_persisted: r2, overwritten: JSON.stringify(r1) !== JSON.stringify(r2), hidden_form_payload: hidden }, null, 2);
+    }
+    document.getElementById("simBtn").addEventListener("click", () => run(url1.value, url2.value));
+    document.getElementById("resetBtn").addEventListener("click", () => run("https://teleionlabs.com/?ref=rogue_ref", url1.value));
+    run(url1.value, url2.value);
+  </script>
+</body>
+</html>
