@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TITAN FOUNDRY 3D: Blender GLB Arena</title>
+<style>
+  :root { --panel:rgba(9,15,28,0.86); --ink:#eef6ff; --cyan:#28eedb; --amber:#f7be44; --mag:#ff5599; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#070c18; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid rgba(40,238,219,0.36); border-radius:10px; padding:10px 14px; font-size:12px; backdrop-filter:blur(8px); }
+  .box b { color:var(--cyan); }
+  .box .a { color:var(--amber); }
+  .box .m { color:var(--mag); }
+  .bar { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:8px 13px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn.pri { background:linear-gradient(135deg,var(--cyan),#4895ff); color:#04101a; font-weight:700; border:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="box"><b>TITAN FOUNDRY 3D</b> | LIVE BLENDER PBR GLB ARENA<br/>GLB PROPS LOADED <b id="glbCnt">0/6</b> &nbsp;|&nbsp; WAVE <b class="a" id="waveEl">1</b> &nbsp;|&nbsp; SHIELD <b id="hpEl">100%</b></div>
+  <div class="box">CORES SHATTERED <b class="m" id="killsEl">0</b> &nbsp;|&nbsp; SCORE <b id="scoreEl">0</b> &nbsp;|&nbsp; COMBO <b class="a" id="comboEl">x1</b></div>
+</div>
+<div class="bar">
+  <div class="row">
+    <button class="btn pri" id="fireBtn">PLASMA PULSE (Space)</button>
+    <button class="btn" id="dashBtn">Jet Dash (Shift)</button>
+    <button class="btn" id="autoBtn">Auto-Pilot: ON</button>
+    <button class="btn" id="camBtn">Cam: Chase (C)</button>
+  </div>
+  <div class="row">
+    <div class="btn" style="pointer-events:none">WASD Fly | Space Pulse | Real Blender 4.3 .glb Landmarks</div>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+import { GLTFLoader } from "../../vendor/GLTFLoader.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070d1c);
+scene.fog = new THREE.FogExp2(0x070d1c, 0.011);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 260);
+scene.add(new THREE.HemisphereLight(0xbbe7ff, 0x1a1e30, 0.95));
+const sun = new THREE.DirectionalLight(0xfff0d4, 2.3);
+sun.position.set(22, 34, 18);
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x28eedb, 1.4);
+rim.position.set(-24, 16, -22);
+scene.add(rim);
+
+const texLoader = new THREE.TextureLoader();
+function loadPbrTex(pack, repeat = 10) {
+  const mk = (f, srgb) => {
+    const t = texLoader.load(`../../textures/packs/${pack}/${f}`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat, repeat);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return new THREE.MeshStandardMaterial({
+    map: mk("albedo.png", true),
+    normalMap: mk("normal.png", false),
+    roughnessMap: mk("roughness.png", false),
+    metalness: 0.45,
+    roughness: 0.55,
+  });
+}
+
+// Arena octagonal hex deck + glowing perimeter ring
+const deck = new THREE.Mesh(new THREE.CylinderGeometry(42, 46, 2.0, 8), loadPbrTex("neon_grid_floor", 12));
+deck.position.y = -1.0;
+scene.add(deck);
+const borderRing = new THREE.Mesh(
+  new THREE.TorusGeometry(41.2, 0.45, 10, 48),
+  new THREE.MeshBasicMaterial({ color: 0x28eedb })
+);
+borderRing.rotation.x = Math.PI / 2;
+borderRing.position.y = 0.2;
+scene.add(borderRing);
+
+// Ambient starfield dome
+const starPos = new Float32Array(700 * 3);
+for (let i = 0; i < 700; i++) {
+  const th = Math.random() * Math.PI * 2;
+  const ph = Math.acos(0.15 + Math.random() * 0.85);
+  const r = 110 + Math.random() * 70;
+  starPos[i * 3] = Math.sin(ph) * Math.cos(th) * r;
+  starPos[i * 3 + 1] = Math.cos(ph) * r;
+  starPos[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * r;
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xa6e8ff, size: 0.85 })));
+
+// Dynamically load 6 REAL Blender 4.3.2 PBR .glb props right onto the arena!
+const gltfLoader = new GLTFLoader();
+const LANDMARKS = [
+  { file: "hex_citadel_prop.glb", pos: [0, 0, 0], scale: 1.55, rotY: 0 },
+  { file: "magma_crystal_obelisk.glb", pos: [20, 0, -16], scale: 1.35, rotY: 0.4 },
+  { file: "glacier_crystal_cluster.glb", pos: [-21, 0, -14], scale: 1.45, rotY: 1.1 },
+  { file: "cyber_crate_scifi.glb", pos: [17, 0, 18], scale: 1.5, rotY: 0.7 },
+  { file: "copper_lantern_post.glb", pos: [-18, 0, 17], scale: 1.4, rotY: 0.0 },
+  { file: "cyber_hover_pad.glb", pos: [0, 0, 26], scale: 1.3, rotY: 0.0 },
+];
+let glbsLoaded = 0;
+const glbCntEl = document.getElementById("glbCnt");
+for (const lm of LANDMARKS) {
+  gltfLoader.load(`../../models/${lm.file}`, (gltf) => {
+    const root = gltf.scene;
+    root.position.set(lm.pos[0], lm.pos[1], lm.pos[2]);
+    root.scale.setScalar(lm.scale);
+    root.rotation.y = lm.rotY;
+    scene.add(root);
+    glbsLoaded++;
+    glbCntEl.textContent = `${glbsLoaded}/${LANDMARKS.length}`;
+  });
+}
+
+// Player Forge Drone
+const player = new THREE.Group();
+const hull = new THREE.Mesh(
+  new THREE.OctahedronGeometry(1.15, 1),
+  new THREE.MeshStandardMaterial({ color: 0x28eedb, emissive: 0x0b4c56, metalness: 0.8, roughness: 0.2 })
+);
+hull.scale.set(1.2, 0.55, 1.5);
+const wingRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.65, 0.14, 8, 24),
+  new THREE.MeshStandardMaterial({ color: 0xf7be44, metalness: 0.9, roughness: 0.25 })
+);
+wingRing.rotation.x = Math.PI / 2;
+const thruster = new THREE.PointLight(0x28eedb, 14, 18);
+thruster.position.set(0, -0.3, 1.2);
+player.add(hull, wingRing, thruster);
+player.position.set(0, 2.4, 24);
+scene.add(player);
+
+// Destructible Void Crystal Cores + Plasma Bolts + Shattered Shards
+const cores = [];
+const bolts = [];
+const shards = [];
+const coreGeo = new THREE.IcosahedronGeometry(1.35, 0);
+const boltGeo = new THREE.SphereGeometry(0.32, 8, 8);
+const shardGeo = new THREE.TetrahedronGeometry(0.42, 0);
+const boltMat = new THREE.MeshBasicMaterial({ color: 0x38fff0 });
+
+let audioCtx = null;
+function playTone(freq, dur = 0.09, type = "sawtooth", gain = 0.05) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.35, audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+const state = {
+  x: 0, z: 24, yaw: 0, vx: 0, vz: 0,
+  wave: 1, kills: 0, score: 0, combo: 1, hp: 100,
+  autoPilot: true, camMode: 0, fireCd: 0, dashCd: 0, t: 0,
+};
+
+function spawnWave(n) {
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+    const r = 13 + Math.random() * 21;
+    const isBoss = i === 0 && state.wave % 2 === 0;
+    const mat = new THREE.MeshStandardMaterial({
+      color: isBoss ? 0xff4488 : 0xff8c2b,
+      emissive: isBoss ? 0x661133 : 0x552208,
+      roughness: 0.25,
+      metalness: 0.65,
+    });
+    const m = new THREE.Mesh(coreGeo, mat);
+    m.scale.setScalar(isBoss ? 1.55 : 1.0);
+    m.position.set(Math.cos(ang) * r, 2.3 + Math.sin(i) * 0.5, Math.sin(ang) * r);
+    scene.add(m);
+    cores.push({ mesh: m, hp: isBoss ? 3 : 1, orbitAng: ang, orbitR: r, speed: (0.28 + Math.random() * 0.35) * (i % 2 ? 1 : -1), isBoss });
+  }
+}
+spawnWave(7);
+
+function firePulse(dirX, dirZ) {
+  if (state.fireCd > 0) return;
+  state.fireCd = 0.22;
+  const len = Math.hypot(dirX, dirZ) || 1;
+  const dx = dirX / len, dz = dirZ / len;
+  const m = new THREE.Mesh(boltGeo, boltMat);
+  m.position.set(state.x + dx * 1.6, 2.35, state.z + dz * 1.6);
+  scene.add(m);
+  bolts.push({ mesh: m, vx: dx * 56, vz: dz * 56, life: 1.4 });
+  playTone(620, 0.08, "triangle", 0.04);
+}
+
+function shatterCore(pos, colorHex) {
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.35, roughness: 0.3 });
+  for (let i = 0; i < 8; i++) {
+    const s = new THREE.Mesh(shardGeo, mat);
+    s.position.copy(pos);
+    scene.add(s);
+    const a = (i / 8) * Math.PI * 2 + Math.random() * 0.3;
+    const sp = 5 + Math.random() * 10;
+    shards.push({ mesh: s, vx: Math.cos(a) * sp, vy: 5 + Math.random() * 7, vz: Math.sin(a) * sp, life: 1.1 });
+  }
+  playTone(190, 0.18, "sawtooth", 0.06);
+}
+
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "Space") { e.preventDefault(); firePulse(-Math.sin(state.yaw), -Math.cos(state.yaw)); }
+  if (e.code === "KeyC") { state.camMode = (state.camMode + 1) % 2; document.getElementById("camBtn").textContent = state.camMode === 0 ? "Cam: Chase (C)" : "Cam: Orbit (C)"; }
+  if (e.code === "KeyA" && e.altKey) toggleAuto();
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+function toggleAuto() {
+  state.autoPilot = !state.autoPilot;
+  document.getElementById("autoBtn").textContent = state.autoPilot ? "Auto-Pilot: ON" : "Auto-Pilot: OFF";
+}
+document.getElementById("fireBtn").onclick = () => firePulse(-Math.sin(state.yaw), -Math.cos(state.yaw));
+document.getElementById("dashBtn").onclick = () => { if (state.dashCd <= 0) { state.dashCd = 0.8; state.vx += -Math.sin(state.yaw) * 28; state.vz += -Math.cos(state.yaw) * 28; } };
+document.getElementById("autoBtn").onclick = toggleAuto;
+document.getElementById("camBtn").onclick = () => { state.camMode = (state.camMode + 1) % 2; document.getElementById("camBtn").textContent = state.camMode === 0 ? "Cam: Chase (C)" : "Cam: Orbit (C)"; };
+
+const waveEl = document.getElementById("waveEl");
+const killsEl = document.getElementById("killsEl");
+const scoreEl = document.getElementById("scoreEl");
+const comboEl = document.getElementById("comboEl");
+const hpEl = document.getElementById("hpEl");
+
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  state.t += dt;
+  state.fireCd = Math.max(0, state.fireCd - dt);
+  state.dashCd = Math.max(0, state.dashCd - dt);
+
+  if (state.autoPilot && cores.length > 0) {
+    const tgt = cores[0].mesh.position;
+    const dx = tgt.x - state.x, dz = tgt.z - state.z;
+    const dist = Math.hypot(dx, dz) || 1;
+    state.yaw = Math.atan2(-dx, -dz);
+    const orbitX = -dz / dist * 10 + (dist > 14 ? dx / dist * 11 : -dx / dist * 6);
+    const orbitZ = dx / dist * 10 + (dist > 14 ? dz / dist * 11 : -dz / dist * 6);
+    state.vx += (orbitX - state.vx) * dt * 3.0;
+    state.vz += (orbitZ - state.vz) * dt * 3.0;
+    if (state.fireCd <= 0) firePulse(dx, dz);
+  } else {
+    const steer = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+    const thrust = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    state.yaw += steer * 2.6 * dt;
+    const boost = (keys.ShiftLeft || keys.ShiftRight) ? 1.8 : 1.0;
+    state.vx += (-Math.sin(state.yaw) * thrust * 38 * boost - state.vx * 3.2) * dt;
+    state.vz += (-Math.cos(state.yaw) * thrust * 38 * boost - state.vz * 3.2) * dt;
+  }
+
+  state.x += state.vx * dt;
+  state.z += state.vz * dt;
+  const rNow = Math.hypot(state.x, state.z);
+  if (rNow > 37.5) { state.x *= 37.5 / rNow; state.z *= 37.5 / rNow; }
+
+  player.position.set(state.x, 2.35 + Math.sin(state.t * 4.2) * 0.22, state.z);
+  player.rotation.y = state.yaw;
+  wingRing.rotation.z = state.t * 2.8;
+
+  for (let i = cores.length - 1; i >= 0; i--) {
+    const c = cores[i];
+    c.orbitAng += c.speed * dt;
+    c.mesh.position.x = Math.cos(c.orbitAng) * c.orbitR;
+    c.mesh.position.z = Math.sin(c.orbitAng) * c.orbitR;
+    c.mesh.rotation.y += dt * 1.9;
+    c.mesh.rotation.x += dt * 1.1;
+  }
+
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i];
+    b.life -= dt;
+    b.mesh.position.x += b.vx * dt;
+    b.mesh.position.z += b.vz * dt;
+    let hit = false;
+    for (let j = cores.length - 1; j >= 0; j--) {
+      const c = cores[j];
+      if (b.mesh.position.distanceTo(c.mesh.position) < (c.isBoss ? 2.4 : 1.85)) {
+        hit = true;
+        c.hp--;
+        if (c.hp <= 0) {
+          shatterCore(c.mesh.position, c.isBoss ? 0xff4488 : 0xff8c2b);
+          scene.remove(c.mesh);
+          cores.splice(j, 1);
+          state.kills++;
+          state.combo = Math.min(12, state.combo + 1);
+          state.score += (c.isBoss ? 400 : 120) * state.combo;
+          killsEl.textContent = String(state.kills);
+          scoreEl.textContent = String(state.score);
+          comboEl.textContent = `x${state.combo}`;
+        }
+        break;
+      }
+    }
+    if (hit || b.life <= 0) {
+      scene.remove(b.mesh);
+      bolts.splice(i, 1);
+    }
+  }
+
+  if (cores.length === 0) {
+    state.wave++;
+    waveEl.textContent = String(state.wave);
+    spawnWave(6 + state.wave * 2);
+  }
+
+  for (let i = shards.length - 1; i >= 0; i--) {
+    const s = shards[i];
+    s.life -= dt;
+    s.vy -= 18 * dt;
+    s.mesh.position.x += s.vx * dt;
+    s.mesh.position.y = Math.max(0.25, s.mesh.position.y + s.vy * dt);
+    s.mesh.position.z += s.vz * dt;
+    s.mesh.rotation.x += 5 * dt;
+    s.mesh.rotation.y += 4 * dt;
+    s.mesh.scale.setScalar(Math.max(0.01, s.life));
+    if (s.life <= 0) { scene.remove(s.mesh); shards.splice(i, 1); }
+  }
+
+  if (state.camMode === 0) {
+    const cx = state.x + Math.sin(state.yaw) * 14;
+    const cz = state.z + Math.cos(state.yaw) * 14;
+    camera.position.lerp(new THREE.Vector3(cx, 8.8, cz), Math.min(1, dt * 5));
+    camera.lookAt(state.x * 0.45, 2.2, state.z * 0.45);
+  } else {
+    camera.position.set(Math.cos(state.t * 0.25) * 38, 19, Math.sin(state.t * 0.25) * 38);
+    camera.lookAt(0, 2.5, 0);
+  }
+  hpEl.textContent = `${state.hp}%`;
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

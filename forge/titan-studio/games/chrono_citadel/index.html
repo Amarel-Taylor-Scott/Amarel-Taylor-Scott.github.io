@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CHRONO CITADEL | Procedural Roguelike Dungeon Crawler</title>
+<style>
+  :root { --bg:#0c0a12; --ink:#f2ece1; --gold:#f6c453; --ember:#f05a36; --arcane:#5be9ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  .hud { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; gap: 10px; }
+  .card { background: rgba(14,12,22,0.88); border: 1px solid rgba(246,196,83,0.38); border-radius: 10px; padding: 8px 14px; font-size: 13px; }
+  .card b { color: var(--gold); }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(9,7,14,0.82); backdrop-filter: blur(5px); text-align: center; padding: 24px; }
+  .overlay.hidden { display: none; }
+  h1 { font-size: clamp(30px, 4.8vw, 52px); color: var(--gold); letter-spacing: 0.1em; text-shadow: 0 0 24px rgba(246,196,83,0.45); margin-bottom: 10px; }
+  p { color: #d5ccbd; max-width: 560px; line-height: 1.55; margin-bottom: 20px; font-size: 14px; }
+  .btn { cursor: pointer; background: linear-gradient(135deg, var(--gold), var(--ember)); color: #160c08; font-weight: 800; border: none; border-radius: 10px; padding: 13px 28px; font-size: 15px; letter-spacing: 0.06em; }
+  .back { position: absolute; bottom: 14px; left: 16px; color: #d6c8b2; font-size: 12px; text-decoration: none; background: rgba(14,12,22,0.88); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="card">FLOOR <b id="floor">1</b> &nbsp;|&nbsp; HP <b id="hp">100/100</b> &nbsp;|&nbsp; RELICS <b id="relics">0</b> &nbsp;|&nbsp; GOLD <b id="gold">0</b></div>
+  <div class="card">FOES LEFT <b id="foes">0</b> &nbsp;|&nbsp; DASH <b id="dash">READY</b></div>
+</div>
+<div class="overlay" id="overlay">
+  <h1>CHRONO CITADEL</h1>
+  <p>Infinite seeded procedural dungeon crawler with torchlight fog-of-war, arcane bolt casting, shadow dash invulnerability, floor sentinels, and glowing exit portals. Clear all foes to unlock the portal to the next deeper floor.</p>
+  <button class="btn" id="startBtn">ENTER THE CITADEL</button>
+  <p style="margin-top:14px;font-size:12px;color:#9c907f;">WASD: Move &nbsp;|&nbsp; Mouse Click: Fire Arcane Bolt &nbsp;|&nbsp; Space: Shadow Dash &nbsp;|&nbsp; R: New Seed</p>
+</div>
+<a class="back" href="../../ARCADE_HUB.html">&larr; Back to Game Forge Hub</a>
+<script>
+(() => {
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const floorEl = document.getElementById("floor");
+  const hpEl = document.getElementById("hp");
+  const relicsEl = document.getElementById("relics");
+  const goldEl = document.getElementById("gold");
+  const foesEl = document.getElementById("foes");
+  const dashEl = document.getElementById("dash");
+  const overlay = document.getElementById("overlay");
+  const startBtn = document.getElementById("startBtn");
+
+  let W = 1280, H = 720;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let actx = null;
+  function sfx(f, d, t = "triangle", v = 0.08, endMul = 0.5) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, f * endMul), actx.currentTime + d);
+      g.gain.setValueAtTime(v, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const TILE = 36, MW = 44, MH = 32;
+  const keys = {};
+  let mouse = { x: W / 2, y: H / 2, down: false };
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "Space" && state.running) tryDash();
+    if (e.code === "KeyR" && state.running) { state.seed = (Math.random() * 999999) | 0; buildFloor(1); }
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+  canvas.addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  canvas.addEventListener("pointerdown", e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.down = true; });
+  window.addEventListener("pointerup", () => { mouse.down = false; });
+
+  const state = {
+    running: false, seed: 20261220, floor: 1,
+    tiles: new Uint8Array(MW * MH), explored: new Uint8Array(MW * MH), rooms: [],
+    player: { x: 0, y: 0, hp: 100, maxHp: 100, gold: 0, relics: 0, dashCd: 0, dashT: 0, dvx: 0, dvy: 0, fireCd: 0, invuln: 0 },
+    portal: { x: 0, y: 0, open: false },
+    enemies: [], bolts: [], eBolts: [], loot: [], particles: [], t: 0
+  };
+
+  function isWalkable(px, py, r = 10) {
+    const pts = [[px - r, py - r], [px + r, py - r], [px - r, py + r], [px + r, py + r]];
+    for (const [x, y] of pts) {
+      const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+      if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return false;
+      if (state.tiles[ty * MW + tx] !== 1) return false;
+    }
+    return true;
+  }
+
+  function buildFloor(floorNum) {
+    state.floor = floorNum;
+    const rng = mulberry32(state.seed + floorNum * 7919);
+    state.tiles.fill(0); state.explored.fill(0); state.rooms = [];
+    state.enemies = []; state.bolts = []; state.eBolts = []; state.loot = []; state.particles = [];
+    for (let a = 0; a < 64 && state.rooms.length < 10; a++) {
+      const rw = 5 + Math.floor(rng() * 5), rh = 5 + Math.floor(rng() * 4);
+      const rx = 2 + Math.floor(rng() * (MW - rw - 4)), ry = 2 + Math.floor(rng() * (MH - rh - 4));
+      if (state.rooms.some(r => rx <= r.x + r.w && rx + rw >= r.x && ry <= r.y + r.h && ry + rh >= r.y)) continue;
+      for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) state.tiles[y * MW + x] = 1;
+      const cx = Math.floor(rx + rw / 2), cy = Math.floor(ry + rh / 2);
+      if (state.rooms.length > 0) {
+        const prev = state.rooms[state.rooms.length - 1];
+        let x = prev.cx, y = prev.cy;
+        while (x !== cx) { state.tiles[y * MW + x] = 1; x += x < cx ? 1 : -1; }
+        while (y !== cy) { state.tiles[y * MW + x] = 1; y += y < cy ? 1 : -1; }
+      }
+      state.rooms.push({ x: rx, y: ry, w: rw, h: rh, cx, cy });
+    }
+    const start = state.rooms[0], end = state.rooms[state.rooms.length - 1];
+    state.player.x = (start.cx + 0.5) * TILE; state.player.y = (start.cy + 0.5) * TILE;
+    state.portal = { x: (end.cx + 0.5) * TILE, y: (end.cy + 0.5) * TILE, open: false };
+
+    for (let i = 1; i < state.rooms.length; i++) {
+      const rm = state.rooms[i];
+      const count = 1 + Math.floor(rng() * 2) + Math.min(2, Math.floor(floorNum / 2));
+      for (let k = 0; k < count; k++) {
+        const isBoss = (i === state.rooms.length - 1 && k === 0);
+        const kind = isBoss ? "sentinel" : (rng() < 0.45 ? "archer" : "slime");
+        state.enemies.push({
+          x: (rm.x + 1 + rng() * (rm.w - 2)) * TILE,
+          y: (rm.y + 1 + rng() * (rm.h - 2)) * TILE,
+          kind,
+          hp: isBoss ? 8 + floorNum * 3 : (kind === "archer" ? 3 + floorNum : 4 + floorNum),
+          maxHp: isBoss ? 8 + floorNum * 3 : (kind === "archer" ? 3 + floorNum : 4 + floorNum),
+          r: isBoss ? 17 : 11,
+          cd: 0.6 + rng() * 1.2
+        });
+      }
+      if (rng() < 0.65) {
+        state.loot.push({
+          x: (rm.cx + 0.5) * TILE, y: (rm.cy + 0.5) * TILE,
+          kind: rng() < 0.35 ? "relic" : "gold"
+        });
+      }
+    }
+  }
+
+  function tryDash() {
+    const p = state.player;
+    if (p.dashCd > 0) return;
+    const dx = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+    const dy = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
+    const len = Math.hypot(dx, dy) || 1;
+    p.dvx = (dx || 1) / len * 480; p.dvy = dy / len * 480;
+    p.dashT = 0.16; p.dashCd = 1.1; p.invuln = 0.28;
+    sfx(540, 0.12, "sine", 0.08, 1.8);
+  }
+
+  function burst(x, y, color, n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 140;
+      state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.25, color });
+    }
+  }
+
+  function startGame() {
+    state.running = true;
+    state.player.hp = 100; state.player.maxHp = 100; state.player.gold = 0; state.player.relics = 0;
+    buildFloor(1);
+    overlay.classList.add("hidden");
+    sfx(360, 0.22, "triangle", 0.09, 1.8);
+  }
+  startBtn.addEventListener("click", startGame);
+  buildFloor(1);
+
+  function update(dt) {
+    state.t += dt;
+    if (!state.running) return;
+    const p = state.player;
+    p.dashCd = Math.max(0, p.dashCd - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.fireCd = Math.max(0, p.fireCd - dt);
+
+    let mx = 0, my = 0;
+    if (p.dashT > 0) {
+      p.dashT -= dt; mx = p.dvx * dt; my = p.dvy * dt;
+      burst(p.x, p.y, "#5be9ff", 1);
+    } else {
+      const ix = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+      const iy = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
+      const l = Math.hypot(ix, iy) || 1;
+      const spd = 195 + p.relics * 8;
+      mx = (ix / l) * spd * dt; my = (iy / l) * spd * dt;
+    }
+    if (isWalkable(p.x + mx, p.y)) p.x += mx;
+    if (isWalkable(p.x, p.y + my)) p.y += my;
+
+    // Reveal fog around player
+    const ptx = Math.floor(p.x / TILE), pty = Math.floor(p.y / TILE);
+    for (let dy = -6; dy <= 6; dy++) {
+      for (let dx = -6; dx <= 6; dx++) {
+        if (dx * dx + dy * dy <= 38) {
+          const tx = ptx + dx, ty = pty + dy;
+          if (tx >= 0 && ty >= 0 && tx < MW && ty < MH) state.explored[ty * MW + tx] = 1;
+        }
+      }
+    }
+
+    // Fire arcane bolts toward cursor
+    if (mouse.down && p.fireCd <= 0) {
+      p.fireCd = Math.max(0.11, 0.22 - p.relics * 0.015);
+      const camX = p.x - W / 2, camY = p.y - H / 2;
+      const ang = Math.atan2(mouse.y + camY - p.y, mouse.x + camX - p.x);
+      state.bolts.push({ x: p.x, y: p.y, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, life: 1.2, dmg: 2 + Math.floor(p.relics / 2) });
+      sfx(680, 0.07, "square", 0.04, 0.5);
+    }
+
+    // Player bolts
+    for (let i = state.bolts.length - 1; i >= 0; i--) {
+      const b = state.bolts[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.life <= 0 || !isWalkable(b.x, b.y, 3)) {
+        burst(b.x, b.y, "#5be9ff", 4); state.bolts.splice(i, 1); continue;
+      }
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const e = state.enemies[j];
+        if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 5) {
+          e.hp -= b.dmg;
+          burst(b.x, b.y, "#f6c453", 6);
+          state.bolts.splice(i, 1);
+          if (e.hp <= 0) {
+            burst(e.x, e.y, "#f05a36", 18);
+            sfx(160, 0.16, "sawtooth", 0.07, 0.3);
+            p.gold += e.kind === "sentinel" ? 120 : 35;
+            state.enemies.splice(j, 1);
+          }
+          break;
+        }
+      }
+    }
+
+    // Enemies AI
+    for (const e of state.enemies) {
+      const dist = Math.hypot(p.x - e.x, p.y - e.y);
+      if (dist < 360) {
+        const ang = Math.atan2(p.y - e.y, p.x - e.x);
+        const spd = e.kind === "sentinel" ? 84 : (e.kind === "archer" ? 68 : 96);
+        if (dist > (e.kind === "archer" ? 150 : 18)) {
+          const nx = e.x + Math.cos(ang) * spd * dt, ny = e.y + Math.sin(ang) * spd * dt;
+          if (isWalkable(nx, e.y, e.r * 0.7)) e.x = nx;
+          if (isWalkable(e.x, ny, e.r * 0.7)) e.y = ny;
+        }
+        e.cd -= dt;
+        if ((e.kind === "archer" || e.kind === "sentinel") && e.cd <= 0) {
+          e.cd = e.kind === "sentinel" ? 1.15 : 1.55;
+          const shots = e.kind === "sentinel" ? [-0.25, 0, 0.25] : [0];
+          for (const off of shots) {
+            state.eBolts.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 260, vy: Math.sin(ang + off) * 260, life: 2.0 });
+          }
+        }
+        if (dist < e.r + 12 && p.invuln <= 0) {
+          p.hp -= 14; p.invuln = 0.6; burst(p.x, p.y, "#f05a36", 12); sfx(110, 0.2, "sawtooth", 0.1, 0.3);
+        }
+      }
+    }
+
+    // Enemy bolts
+    for (let i = state.eBolts.length - 1; i >= 0; i--) {
+      const b = state.eBolts[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.life <= 0 || !isWalkable(b.x, b.y, 3)) { state.eBolts.splice(i, 1); continue; }
+      if (Math.hypot(b.x - p.x, b.y - p.y) < 13 && p.invuln <= 0) {
+        p.hp -= 12; p.invuln = 0.55; burst(p.x, p.y, "#f05a36", 10); sfx(120, 0.18, "sawtooth", 0.09, 0.35);
+        state.eBolts.splice(i, 1);
+      }
+    }
+
+    // Loot pickup
+    for (let i = state.loot.length - 1; i >= 0; i--) {
+      const l = state.loot[i];
+      if (Math.hypot(l.x - p.x, l.y - p.y) < 20) {
+        if (l.kind === "relic") { p.relics += 1; p.hp = Math.min(p.maxHp, p.hp + 20); }
+        else p.gold += 50;
+        sfx(860, 0.14, "sine", 0.08, 1.4);
+        burst(l.x, l.y, "#f6c453", 12);
+        state.loot.splice(i, 1);
+      }
+    }
+
+    // Portal unlock when floor cleared
+    state.portal.open = state.enemies.length === 0;
+    if (state.portal.open && Math.hypot(p.x - state.portal.x, p.y - state.portal.y) < 24) {
+      sfx(620, 0.35, "triangle", 0.1, 2.0);
+      p.hp = Math.min(p.maxHp, p.hp + 25);
+      buildFloor(state.floor + 1);
+    }
+
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    if (p.hp <= 0) {
+      state.running = false;
+      overlay.querySelector("h1").textContent = "FALLEN IN THE CITADEL";
+      overlay.querySelector("p").textContent = `Reached Floor ${state.floor} | Gold Collected: ${p.gold} | Relics: ${p.relics}`;
+      startBtn.textContent = "DESCEND AGAIN";
+      overlay.classList.remove("hidden");
+    }
+
+    floorEl.textContent = state.floor;
+    hpEl.textContent = `${Math.max(0, Math.round(p.hp))}/${p.maxHp}`;
+    relicsEl.textContent = p.relics;
+    goldEl.textContent = p.gold;
+    foesEl.textContent = state.enemies.length;
+    dashEl.textContent = p.dashCd <= 0 ? "READY" : `${p.dashCd.toFixed(1)}s`;
+  }
+
+  function render() {
+    ctx.fillStyle = "#0c0a12"; ctx.fillRect(0, 0, W, H);
+    const p = state.player;
+    const camX = p.x - W / 2, camY = p.y - H / 2;
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    // Draw visible tiles
+    const x0 = Math.max(0, Math.floor(camX / TILE) - 1);
+    const x1 = Math.min(MW - 1, Math.ceil((camX + W) / TILE) + 1);
+    const y0 = Math.max(0, Math.floor(camY / TILE) - 1);
+    const y1 = Math.min(MH - 1, Math.ceil((camY + H) / TILE) + 1);
+    for (let ty = y0; ty <= y1; ty++) {
+      for (let tx = x0; tx <= x1; tx++) {
+        const idx = ty * MW + tx;
+        if (!state.explored[idx] && state.running) continue;
+        const d = Math.hypot((tx + 0.5) * TILE - p.x, (ty + 0.5) * TILE - p.y);
+        const lit = Math.max(0.24, Math.min(1, 1.1 - d / 290));
+        if (state.tiles[idx] === 1) {
+          const checker = (tx + ty) % 2 === 0 ? 34 : 29;
+          ctx.fillStyle = `rgb(${Math.round(checker * lit * 1.4)}, ${Math.round(checker * lit * 1.25)}, ${Math.round((checker + 12) * lit * 1.3)})`;
+          ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+          ctx.strokeStyle = "rgba(0,0,0,0.18)";
+          ctx.strokeRect(tx * TILE, ty * TILE, TILE, TILE);
+        } else {
+          ctx.fillStyle = `rgb(${Math.round(62 * lit)}, ${Math.round(52 * lit)}, ${Math.round(68 * lit)})`;
+          ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+          ctx.fillStyle = `rgba(255,255,255,${0.05 * lit})`;
+          ctx.fillRect(tx * TILE, ty * TILE, TILE, 5);
+        }
+      }
+    }
+
+    // Portal
+    const pt = state.portal;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 16 + Math.sin(state.t * 5) * 3, 0, Math.PI * 2);
+    ctx.fillStyle = pt.open ? "rgba(91,233,255,0.38)" : "rgba(120,100,140,0.22)";
+    ctx.strokeStyle = pt.open ? "#5be9ff" : "#6c5d80";
+    ctx.lineWidth = 3; ctx.fill(); ctx.stroke();
+
+    // Loot (only render in explored tiles)
+    for (const l of state.loot) {
+      const ltx = Math.floor(l.x / TILE), lty = Math.floor(l.y / TILE);
+      if (state.running && !state.explored[lty * MW + ltx]) continue;
+      ctx.fillStyle = l.kind === "relic" ? "#5be9ff" : "#f6c453";
+      ctx.beginPath(); ctx.arc(l.x, l.y, l.kind === "relic" ? 8 : 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Enemies (only render in explored tiles)
+    for (const e of state.enemies) {
+      const etx = Math.floor(e.x / TILE), ety = Math.floor(e.y / TILE);
+      if (state.running && !state.explored[ety * MW + etx]) continue;
+      ctx.fillStyle = e.kind === "sentinel" ? "#f05a36" : (e.kind === "archer" ? "#c06eff" : "#56d67a");
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(e.x - 14, e.y - e.r - 8, 28, 4);
+      ctx.fillStyle = "#f05a36"; ctx.fillRect(e.x - 14, e.y - e.r - 8, 28 * (e.hp / e.maxHp), 4);
+    }
+
+    // Bolts & particles
+    ctx.fillStyle = "#5be9ff";
+    for (const b of state.bolts) { ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = "#ff6847";
+    for (const b of state.eBolts) { ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    for (const prt of state.particles) {
+      ctx.globalAlpha = Math.max(0, prt.life * 2);
+      ctx.fillStyle = prt.color;
+      ctx.fillRect(prt.x - 2, prt.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    // Player + warm torchlight glow
+    const grad = ctx.createRadialGradient(p.x, p.y, 12, p.x, p.y, 210);
+    grad.addColorStop(0, "rgba(246,196,83,0.18)");
+    grad.addColorStop(1, "rgba(246,196,83,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 210, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = p.invuln > 0 ? "#ffffff" : "#f6c453";
+    ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#5be9ff"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.restore();
+
+    // Minimap bottom-right
+    const ms = 4, mx0 = W - MW * ms - 18, my0 = H - MH * ms - 18;
+    ctx.fillStyle = "rgba(8,6,14,0.84)";
+    ctx.fillRect(mx0 - 6, my0 - 6, MW * ms + 12, MH * ms + 12);
+    for (let ty = 0; ty < MH; ty++) {
+      for (let tx = 0; tx < MW; tx++) {
+        if (state.explored[ty * MW + tx] && state.tiles[ty * MW + tx] === 1) {
+          ctx.fillStyle = "#5a4d70";
+          ctx.fillRect(mx0 + tx * ms, my0 + ty * ms, ms, ms);
+        }
+      }
+    }
+    ctx.fillStyle = "#5be9ff";
+    ctx.fillRect(mx0 + Math.floor(pt.x / TILE) * ms - 1, my0 + Math.floor(pt.y / TILE) * ms - 1, ms + 2, ms + 2);
+    ctx.fillStyle = "#f6c453";
+    ctx.fillRect(mx0 + Math.floor(p.x / TILE) * ms - 1, my0 + Math.floor(p.y / TILE) * ms - 1, ms + 2, ms + 2);
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

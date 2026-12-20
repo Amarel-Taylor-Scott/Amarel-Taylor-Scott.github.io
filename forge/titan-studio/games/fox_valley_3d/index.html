@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FOX VALLEY: Volume 02 | Full 3D Survival & Dynamic Weather</title>
+<style>
+  :root { --panel:rgba(12,16,22,0.84); --ink:#f2f5f0; --amber:#f7a83c; --leaf:#6ee07e; --sky:#6fd4ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#0b131c; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pointer-events:none; }
+  .card { background:var(--panel); border:1px solid rgba(247,168,60,0.38); border-radius:10px; padding:9px 14px; font-size:12px; line-height:1.5; backdrop-filter:blur(7px); }
+  .card b { color:var(--amber); }
+  .bar { display:inline-block; width:76px; height:8px; background:rgba(255,255,255,0.14); border-radius:99px; overflow:hidden; vertical-align:middle; margin:0 8px 0 4px; }
+  .fill { height:100%; background:var(--leaf); width:100%; }
+  .fill.warm { background:var(--amber); }
+  .fill.stam { background:var(--sky); }
+  .bottom { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:7px 12px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn:hover { border-color:var(--amber); color:var(--amber); }
+  .btn.hot { background:linear-gradient(135deg,#f7a83c,#e86234); color:#180b04; font-weight:800; border:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="card">
+    <b>FOX VALLEY: VOLUME 02</b> | 3D SURVIVAL<br/>
+    FORAGE <span class="bar"><span class="fill" id="bFood"></span></span>
+    WARMTH <span class="bar"><span class="fill warm" id="bWarm"></span></span>
+    STAMINA <span class="bar"><span class="fill stam" id="bStam"></span></span>
+  </div>
+  <div class="card">
+    WEATHER <b id="weather">GOLDEN MORNING</b> &nbsp;|&nbsp; WILDLIFE <b id="wild">0</b><br/>
+    PROPS SMASHED <b id="smashed">0</b> &nbsp;|&nbsp; RELIC BERRIES <b id="berries">0</b>
+  </div>
+</div>
+<div class="bottom">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn hot" id="pounceBtn">POUNCE / SMASH (Space)</button>
+    <button class="btn" id="weatherBtn">Cycle Weather (T)</button>
+    <button class="btn" id="cineBtn">Cinematic Cam (C)</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <span class="btn" style="pointer-events:none;opacity:0.85;">WASD Run | Shift Sprint | Space Pounce-Smash Crates &amp; Boulders</span>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x90c4e8);
+scene.fog = new THREE.FogExp2(0x9ac8e6, 0.0055);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 650);
+
+const hemi = new THREE.HemisphereLight(0xd8eeff, 0x3b4d2e, 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe6b8, 2.0);
+sun.position.set(80, 120, 60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -120; sun.shadow.camera.right = 120; sun.shadow.camera.top = 120; sun.shadow.camera.bottom = -120;
+scene.add(sun);
+
+const loader = new THREE.TextureLoader();
+function loadPBR(pack, rx = 1, ry = 1) {
+  const b = `../../textures/packs/${pack}`;
+  const t = (f, srgb = false) => {
+    const tex = loader.load(`${b}/${f}`);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(rx, ry);
+    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  return { map: t("albedo.png", true), normalMap: t("normal.png"), roughnessMap: t("roughness.png") };
+}
+
+// Procedural Valley heightfield with winding river bed
+function valleyH(x, z) {
+  const riverX = Math.sin(z * 0.025) * 24;
+  const distRiver = Math.abs(x - riverX);
+  let h = Math.sin(x * 0.022) * Math.cos(z * 0.02) * 8.5 + Math.cos((x - z) * 0.045) * 2.5;
+  const rim = Math.hypot(x, z);
+  if (rim > 125) h += Math.pow((rim - 125) / 55, 1.7) * 32;
+  if (distRiver < 16) {
+    const k = distRiver / 16;
+    h = -2.2 * (1 - k * k) + h * (k * k);
+  }
+  return h;
+}
+
+const gGeo = new THREE.PlaneGeometry(460, 460, 140, 140);
+gGeo.rotateX(-Math.PI / 2);
+const gp = gGeo.attributes.position;
+for (let i = 0; i < gp.count; i++) gp.setY(i, valleyH(gp.getX(i), gp.getZ(i)));
+gGeo.computeVertexNormals();
+const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ ...loadPBR("grass_turf", 34, 34), roughness: 0.9 }));
+ground.receiveShadow = true;
+scene.add(ground);
+
+const river = new THREE.Mesh(
+  new THREE.PlaneGeometry(460, 460),
+  new THREE.MeshPhysicalMaterial({ color: 0x1d709c, roughness: 0.14, transparent: true, opacity: 0.82 })
+);
+river.rotation.x = -Math.PI / 2; river.position.y = -0.8;
+scene.add(river);
+
+// Articulated Animated 3D Fox!
+const fox = new THREE.Group();
+const matFur = new THREE.MeshStandardMaterial({ color: 0xd96124, roughness: 0.72 });
+const matCream = new THREE.MeshStandardMaterial({ color: 0xf6eedf, roughness: 0.8 });
+const matDark = new THREE.MeshStandardMaterial({ color: 0x221a18, roughness: 0.7 });
+
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 1.85), matFur);
+body.position.y = 0.82; body.castShadow = true; fox.add(body);
+const chest = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.56, 0.6), matCream);
+chest.position.set(0, 0.75, 0.72); fox.add(chest);
+
+const headGrp = new THREE.Group();
+headGrp.position.set(0, 1.18, 1.02);
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.62, 0.78), matFur);
+head.castShadow = true; headGrp.add(head);
+const snout = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 4), matFur);
+snout.rotation.x = Math.PI / 2; snout.rotation.y = Math.PI / 4; snout.position.set(0, -0.06, 0.58); headGrp.add(snout);
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), matDark);
+nose.position.set(0, -0.04, 0.88); headGrp.add(nose);
+const earGeo = new THREE.ConeGeometry(0.16, 0.42, 4);
+const earL = new THREE.Mesh(earGeo, matFur); earL.position.set(-0.24, 0.46, 0.02);
+const earR = new THREE.Mesh(earGeo, matFur); earR.position.set(0.24, 0.46, 0.02);
+headGrp.add(earL, earR);
+fox.add(headGrp);
+
+const tailGrp = new THREE.Group();
+tailGrp.position.set(0, 0.92, -0.92);
+const tailMain = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.35, 6), matFur);
+tailMain.rotation.x = -Math.PI / 2.4; tailMain.position.set(0, 0.14, -0.58); tailMain.castShadow = true;
+const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), matCream);
+tailTip.position.set(0, 0.28, -1.16);
+tailGrp.add(tailMain, tailTip);
+fox.add(tailGrp);
+
+const legs = [];
+const legGeo = new THREE.BoxGeometry(0.22, 0.65, 0.22);
+for (const [lx, lz] of [[-0.3, 0.62], [0.3, 0.62], [-0.3, -0.62], [0.3, -0.62]]) {
+  const pivot = new THREE.Group();
+  pivot.position.set(lx, 0.55, lz);
+  const leg = new THREE.Mesh(legGeo, matDark);
+  leg.position.y = -0.26; leg.castShadow = true;
+  pivot.add(leg); fox.add(pivot); legs.push(pivot);
+}
+scene.add(fox);
+
+// Forest trees, mossy stone ruins, and destructible crates/boulders
+const matTrunk = new THREE.MeshStandardMaterial({ ...loadPBR("oak_planks", 1, 2), roughness: 0.88 });
+const matPine = new THREE.MeshStandardMaterial({ color: 0x265934, roughness: 0.85 });
+const matStone = new THREE.MeshStandardMaterial({ ...loadPBR("mossy_stone", 1, 1), roughness: 0.9 });
+const matCrate = new THREE.MeshStandardMaterial({ ...loadPBR("oak_planks", 1, 1), roughness: 0.78 });
+const matBerry = new THREE.MeshStandardMaterial({ color: 0xff4f7b, emissive: 0x6b1228, roughness: 0.35 });
+
+let seed = 4242;
+const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+// Trees & Ruins
+for (let i = 0; i < 110; i++) {
+  const tx = (rand() - 0.5) * 240, tz = (rand() - 0.5) * 240;
+  const ty = valleyH(tx, tz);
+  if (ty < 0.4 || Math.hypot(tx, tz) < 12) continue;
+  const grp = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, 4.2, 6), matTrunk);
+  trunk.position.y = 2.1; trunk.castShadow = true;
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(2.8, 7.2, 7), matPine);
+  crown.position.y = 6.4; crown.castShadow = true;
+  grp.add(trunk, crown);
+  grp.position.set(tx, ty, tz);
+  const s = 0.8 + rand() * 0.75; grp.scale.setScalar(s);
+  scene.add(grp);
+}
+
+// Stone valley arch landmark near origin + glowing warm shelter campfires!
+for (const ax of [-5.5, 5.5]) {
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9, 2.2), matStone);
+  pillar.position.set(ax, valleyH(ax, -18) + 4.5, -18); pillar.castShadow = true; scene.add(pillar);
+}
+const lintel = new THREE.Mesh(new THREE.BoxGeometry(14, 2.1, 2.6), matStone);
+lintel.position.set(0, valleyH(0, -18) + 9.5, -18); lintel.castShadow = true; scene.add(lintel);
+
+const campfires = [];
+const fireMat = new THREE.MeshBasicMaterial({ color: 0xff8a2b });
+const logMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.92 });
+for (let [fx, fz] of [[18, -14], [38, 22], [-34, 18]]) {
+  let step = 0;
+  while (valleyH(fx, fz) < 1.15 && step < 12) {
+    fx += fx >= 0 ? 4 : -4;
+    step++;
+  }
+  const fy = valleyH(fx, fz);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.3, 6, 12), matStone);
+  ring.rotation.x = Math.PI / 2; ring.position.set(fx, fy + 0.28, fz); scene.add(ring);
+  for (const rotY of [0.4, 1.95]) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.9, 6), logMat);
+    log.rotation.z = Math.PI / 2; log.rotation.y = rotY; log.position.set(fx, fy + 0.25, fz); scene.add(log);
+  }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.9, 6), fireMat);
+  flame.position.set(fx, fy + 1.05, fz); scene.add(flame);
+  const light = new THREE.PointLight(0xff8c33, 22, 28, 1.35);
+  light.position.set(fx, fy + 2.5, fz); scene.add(light);
+  campfires.push({ x: fx, z: fz, flame, light });
+}
+
+// Destructible environment props (crates, boulders, berry shrines)
+const destructibles = [];
+const debris = [];
+for (let i = 0; i < 42; i++) {
+  const ang = rand() * Math.PI * 2, dist = 10 + rand() * 88;
+  const x = Math.cos(ang) * dist, z = Math.sin(ang) * dist;
+  const y = valleyH(x, z);
+  if (y < 0.2) continue;
+  const kind = i % 3 === 0 ? "berry" : (i % 3 === 1 ? "crate" : "boulder");
+  const geo = kind === "crate" ? new THREE.BoxGeometry(1.7, 1.7, 1.7)
+    : (kind === "boulder" ? new THREE.DodecahedronGeometry(1.3, 0) : new THREE.OctahedronGeometry(1.1, 0));
+  const mat = kind === "crate" ? matCrate : (kind === "boulder" ? matStone : matBerry);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y + 1.0, z);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  destructibles.push({ mesh, kind, mat });
+}
+
+// Animated Wildlife: Grazing forest deer + soaring valley birds
+const wildlife = [];
+const matDeer = new THREE.MeshStandardMaterial({ color: 0xa67953, roughness: 0.8 });
+for (let i = 0; i < 10; i++) {
+  const d = new THREE.Group();
+  const db = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 2.0), matDeer); db.position.y = 1.25; db.castShadow = true;
+  const dh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.7), matDeer); dh.position.set(0, 2.0, 1.05);
+  d.add(db, dh);
+  const wx = (rand() - 0.5) * 110, wz = (rand() - 0.5) * 110;
+  d.position.set(wx, valleyH(wx, wz), wz);
+  scene.add(d);
+  wildlife.push({ kind: "deer", grp: d, yaw: rand() * 6.28, spd: 3.5 + rand() * 2.0, timer: 1 + rand() * 3 });
+}
+const matBird = new THREE.MeshStandardMaterial({ color: 0xf4f7ff, roughness: 0.5 });
+for (let i = 0; i < 12; i++) {
+  const b = new THREE.Group();
+  const wL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.45), matBird); wL.position.x = -0.6;
+  const wR = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.45), matBird); wR.position.x = 0.6;
+  b.add(wL, wR);
+  scene.add(b);
+  wildlife.push({ kind: "bird", grp: b, wL, wR, rad: 22 + rand() * 45, h: 16 + rand() * 14, ang: rand() * 6.28, spd: 0.35 + rand() * 0.25 });
+}
+document.getElementById("wild").textContent = String(wildlife.length);
+
+// Dynamic Weather Particle System (1200 Rain / Snow / Firefly particles)
+const PART_N = 1200;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(PART_N * 3);
+for (let i = 0; i < PART_N; i++) {
+  pPos[i * 3] = (rand() - 0.5) * 90;
+  pPos[i * 3 + 1] = rand() * 36;
+  pPos[i * 3 + 2] = (rand() - 0.5) * 90;
+}
+pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({ color: 0xc2e6ff, size: 0.34, transparent: true, opacity: 0.0 });
+const weatherPoints = new THREE.Points(pGeo, pMat);
+scene.add(weatherPoints);
+
+const WEATHERS = [
+  { name: "GOLDEN MORNING", sky: 0x8cc6eb, fog: 0x99cce8, sunCol: 0xffe8be, sunInt: 2.1, pOp: 0.0, pCol: 0xc2e6ff, pSpd: 0, warmDrain: 0.6 },
+  { name: "VALLEY RAINSTORM", sky: 0x45586e, fog: 0x4f6378, sunCol: 0x9bb5cf, sunInt: 1.0, pOp: 0.78, pCol: 0x9ad2ff, pSpd: 36, warmDrain: 2.2 },
+  { name: "AMBER DUSK", sky: 0xd98052, fog: 0xc97b54, sunCol: 0xffa65c, sunInt: 1.65, pOp: 0.0, pCol: 0xffdc80, pSpd: 0, warmDrain: 1.1 },
+  { name: "STARLIT FROST", sky: 0x0c162b, fog: 0x101d36, sunCol: 0x7ea6e0, sunInt: 0.75, pOp: 0.85, pCol: 0xeaf4ff, pSpd: 6.5, warmDrain: 2.6 },
+];
+
+const state = {
+  x: 0, z: 12, yaw: Math.PI, vy: 0, onGround: true, runPhase: 0,
+  food: 100, warm: 100, stam: 100, smashed: 0, berries: 0,
+  weatherIdx: 0, weatherTimer: 0, cinematic: false, t: 0
+};
+
+let actx = null;
+function sfx(f, d = 0.12, type = "triangle", v = 0.07) {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(f * 0.45, actx.currentTime + d);
+    g.gain.setValueAtTime(v, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (_) {}
+}
+
+function applyWeather(idx) {
+  state.weatherIdx = idx % WEATHERS.length;
+  const w = WEATHERS[state.weatherIdx];
+  scene.background.setHex(w.sky);
+  scene.fog.color.setHex(w.fog);
+  sun.color.setHex(w.sunCol);
+  sun.intensity = w.sunInt;
+  pMat.opacity = w.pOp;
+  pMat.color.setHex(w.pCol);
+  document.getElementById("weather").textContent = w.name;
+}
+
+function pounceSmash() {
+  if (state.onGround) { state.vy = 10.5; state.onGround = false; sfx(420, 0.14, "sine", 0.07); }
+  const shardGeo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
+  let hits = 0;
+  for (let i = destructibles.length - 1; i >= 0; i--) {
+    const d = destructibles[i];
+    if (Math.hypot(d.mesh.position.x - state.x, d.mesh.position.z - state.z) < 7.5) {
+      scene.remove(d.mesh);
+      destructibles.splice(i, 1);
+      state.smashed += 1; hits += 1;
+      if (d.kind === "berry") { state.berries += 1; state.food = Math.min(100, state.food + 28); }
+      else { state.warm = Math.min(100, state.warm + 18); state.food = Math.min(100, state.food + 10); }
+      sfx(190, 0.18, "sawtooth", 0.08);
+      for (let k = 0; k < 8; k++) {
+        const m = new THREE.Mesh(shardGeo, d.mat);
+        m.position.copy(d.mesh.position);
+        scene.add(m);
+        debris.push({ m, vx: (Math.random() - 0.5) * 12, vy: 5 + Math.random() * 8, vz: (Math.random() - 0.5) * 12, life: 2.4 });
+      }
+    }
+  }
+  document.getElementById("smashed").textContent = String(state.smashed);
+  document.getElementById("berries").textContent = String(state.berries);
+  return hits;
+}
+
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "Space") pounceSmash();
+  if (e.code === "KeyT") applyWeather(state.weatherIdx + 1);
+  if (e.code === "KeyC") state.cinematic = !state.cinematic;
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+document.getElementById("pounceBtn").addEventListener("click", pounceSmash);
+document.getElementById("weatherBtn").addEventListener("click", () => applyWeather(state.weatherIdx + 1));
+document.getElementById("cineBtn").addEventListener("click", () => { state.cinematic = !state.cinematic; });
+
+window.__AGENT_API__ = {
+  setWeather: applyWeather,
+  setCinematic(v) { state.cinematic = !!v; },
+  pounceNearProp() {
+    if (destructibles.length > 0) {
+      const target = destructibles[0].mesh.position;
+      state.x = target.x - 2.2; state.z = target.z;
+    }
+    return pounceSmash();
+  },
+  getState() {
+    return {
+      weather: WEATHERS[state.weatherIdx].name,
+      smashed: state.smashed,
+      berries: state.berries,
+      wildlifeCount: wildlife.length,
+      foxPos: [Math.round(state.x), Math.round(state.z)],
+    };
+  },
+};
+
+applyWeather(0);
+fox.position.set(state.x, valleyH(state.x, state.z), state.z);
+
+let last = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now; state.t += dt;
+
+  // Automatic weather cycle every 18s
+  state.weatherTimer += dt;
+  if (state.weatherTimer > 18) { state.weatherTimer = 0; applyWeather(state.weatherIdx + 1); }
+
+  // Fox movement (manual WASD or gentle scenic trot in cinematic mode)
+  const turn = (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0) - (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0);
+  let fwd = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
+  if (state.cinematic && fwd === 0 && turn === 0) {
+    state.yaw += dt * 0.28; fwd = 0.72;
+  } else {
+    state.yaw += turn * 2.4 * dt;
+  }
+  const sprinting = (keys["ShiftLeft"] || keys["ShiftRight"]) && state.stam > 5 && fwd > 0;
+  const spd = sprinting ? 17.5 : 10.5;
+  state.x = Math.max(-140, Math.min(140, state.x + Math.sin(state.yaw) * fwd * spd * dt));
+  state.z = Math.max(-140, Math.min(140, state.z + Math.cos(state.yaw) * fwd * spd * dt));
+  const gy = valleyH(state.x, state.z);
+  state.vy -= 24 * dt;
+  let fy = fox.position.y + state.vy * dt;
+  if (fy <= gy) { fy = gy; state.vy = 0; state.onGround = true; }
+  fox.position.set(state.x, fy, state.z);
+  fox.rotation.y = state.yaw;
+
+  // Leg & tail procedural animation
+  if (Math.abs(fwd) > 0.05) state.runPhase += dt * (sprinting ? 16 : 11);
+  legs[0].rotation.x = Math.sin(state.runPhase) * 0.65;
+  legs[1].rotation.x = Math.sin(state.runPhase + Math.PI) * 0.65;
+  legs[2].rotation.x = Math.sin(state.runPhase + Math.PI) * 0.65;
+  legs[3].rotation.x = Math.sin(state.runPhase) * 0.65;
+  tailGrp.rotation.y = Math.sin(state.t * 5.2) * 0.35;
+  headGrp.rotation.z = Math.sin(state.t * 2.1) * 0.06;
+
+  // Survival bars + warm campfire shelter recovery
+  const curW = WEATHERS[state.weatherIdx];
+  let nearFire = false;
+  for (const cf of campfires) {
+    cf.flame.scale.y = 0.85 + Math.sin(state.t * 14 + cf.x) * 0.22;
+    cf.light.intensity = 15 + Math.sin(state.t * 11 + cf.z) * 4;
+    if (Math.hypot(state.x - cf.x, state.z - cf.z) < 9.5) nearFire = true;
+  }
+  state.food = Math.max(0, state.food - dt * 0.45);
+  state.warm = nearFire ? Math.min(100, state.warm + dt * 16) : Math.max(0, state.warm - dt * curW.warmDrain * 0.45);
+  state.stam = sprinting ? Math.max(0, state.stam - dt * 22) : Math.min(100, state.stam + dt * 14);
+  document.getElementById("bFood").style.width = `${state.food}%`;
+  document.getElementById("bWarm").style.width = `${state.warm}%`;
+  document.getElementById("bStam").style.width = `${state.stam}%`;
+
+  // Animate wildlife
+  for (const w of wildlife) {
+    if (w.kind === "bird") {
+      w.ang += w.spd * dt;
+      w.grp.position.set(Math.cos(w.ang) * w.rad, w.h + Math.sin(state.t * 2 + w.ang) * 2.5, Math.sin(w.ang) * w.rad);
+      w.grp.rotation.y = -w.ang;
+      const flap = Math.sin(state.t * 9 + w.ang) * 0.45;
+      w.wL.rotation.z = flap; w.wR.rotation.z = -flap;
+    } else {
+      const distFox = Math.hypot(w.grp.position.x - state.x, w.grp.position.z - state.z);
+      let s = w.spd;
+      if (distFox < 16) { w.yaw = Math.atan2(w.grp.position.x - state.x, w.grp.position.z - state.z); s *= 2.2; }
+      else { w.timer -= dt; if (w.timer <= 0) { w.timer = 2 + Math.random() * 4; w.yaw += (Math.random() - 0.5) * 1.8; } }
+      w.grp.position.x = Math.max(-110, Math.min(110, w.grp.position.x + Math.sin(w.yaw) * s * dt));
+      w.grp.position.z = Math.max(-110, Math.min(110, w.grp.position.z + Math.cos(w.yaw) * s * dt));
+      w.grp.position.y = valleyH(w.grp.position.x, w.grp.position.z);
+      w.grp.rotation.y = w.yaw;
+    }
+  }
+
+  // Weather precipitation centered around fox
+  if (curW.pOp > 0.05) {
+    const arr = pGeo.attributes.position.array;
+    for (let i = 0; i < PART_N; i++) {
+      arr[i * 3 + 1] -= curW.pSpd * dt;
+      if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 36;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    weatherPoints.position.set(state.x, fy, state.z);
+  }
+
+  // Debris physics
+  for (let i = debris.length - 1; i >= 0; i--) {
+    const b = debris[i];
+    b.life -= dt; b.vy -= 22 * dt;
+    b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt;
+    b.m.rotation.x += 5 * dt; b.m.rotation.y += 4 * dt;
+    if (b.life <= 0) { scene.remove(b.m); debris.splice(i, 1); }
+  }
+
+  // Follow or Cinematic Camera
+  if (state.cinematic) {
+    const ca = state.t * 0.45;
+    camera.position.set(state.x + Math.cos(ca) * 15, fy + 6.5, state.z + Math.sin(ca) * 15);
+    camera.lookAt(state.x, fy + 1.5, state.z);
+  } else {
+    const cx = state.x - Math.sin(state.yaw) * 12;
+    const cz = state.z - Math.cos(state.yaw) * 12;
+    camera.position.lerp(new THREE.Vector3(cx, Math.max(valleyH(cx, cz) + 3.5, fy + 5.8), cz), 0.12);
+    camera.lookAt(state.x, fy + 1.4, state.z);
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

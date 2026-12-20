@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NEBULA CITADEL 3D: Gravity-Shift Orbital Station</title>
+<style>
+  :root { --panel:rgba(8,14,26,0.88); --ink:#eef6ff; --em:#38f5c8; --gold:#f6c453; --vio:#a78bfa; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#050814; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid rgba(56,245,200,0.38); border-radius:10px; padding:10px 14px; font-size:12px; backdrop-filter:blur(8px); }
+  .box b { color:var(--em); }
+  .box .g { color:var(--gold); }
+  .box .v { color:var(--vio); }
+  .bar { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:8px 13px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn.pri { background:linear-gradient(135deg,var(--em),#38bdf8); color:#041219; font-weight:700; border:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="box"><b>NEBULA CITADEL 3D</b> | GRAVITY-SHIFT ORBITAL STATION<br/>RELAYS ALIGNED <b class="g" id="relayEl">0/4</b> &nbsp;|&nbsp; GRAVITY <b class="v" id="gravEl">NORMAL</b> &nbsp;|&nbsp; GLBs <b id="glbEl">0/5</b></div>
+  <div class="box">CHRONO FIELD <b class="v" id="chronoEl">READY</b> &nbsp;|&nbsp; ENERGY <b id="scoreEl">0</b> &nbsp;|&nbsp; SINGULARITY <b class="g" id="singEl">CHARGING</b></div>
+</div>
+<div class="bar">
+  <div class="row">
+    <button class="btn pri" id="alignBtn">ALIGN NEAREST RELAY (E)</button>
+    <button class="btn" id="gravBtn">Flip Gravity (G)</button>
+    <button class="btn" id="chronoBtn">Chrono Slow (Q)</button>
+    <button class="btn" id="autoBtn">Auto-Pilot: ON</button>
+  </div>
+  <div class="row">
+    <div class="btn" style="pointer-events:none">WASD Thrust | G Gravity Flip | E Align Solar Relays</div>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+import { GLTFLoader } from "../../vendor/GLTFLoader.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050918);
+scene.fog = new THREE.FogExp2(0x060b1d, 0.0095);
+
+const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
+scene.add(new THREE.HemisphereLight(0xbce8ff, 0x1a1333, 0.95));
+const key = new THREE.DirectionalLight(0xfff1d6, 2.2);
+key.position.set(28, 36, 22);
+scene.add(key);
+const emeraldLight = new THREE.PointLight(0x38f5c8, 42, 65, 1.3);
+emeraldLight.position.set(0, 8, 0);
+scene.add(emeraldLight);
+const nebulaLight = new THREE.PointLight(0xa78bfa, 28, 80, 1.3);
+nebulaLight.position.set(-28, 18, -24);
+scene.add(nebulaLight);
+
+const texLoader = new THREE.TextureLoader();
+function loadMat(pack, rep = 6, metal = 0.5, rough = 0.4) {
+  const mk = (f, srgb) => {
+    const t = texLoader.load(`../../textures/packs/${pack}/${f}`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rep, rep);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return new THREE.MeshStandardMaterial({
+    map: mk("albedo.png", true),
+    normalMap: mk("normal.png", false),
+    roughnessMap: mk("roughness.png", false),
+    metalness: metal,
+    roughness: rough,
+  });
+}
+
+// Orbital Sanctuary Deck + Lower Inverted Deck (Gravity-Shift Dual Plane!)
+const mainDeck = new THREE.Mesh(new THREE.CylinderGeometry(38, 41, 1.6, 12), loadMat("starlight_marble", 8, 0.35, 0.25));
+mainDeck.position.y = -0.8;
+scene.add(mainDeck);
+const upperHalo = new THREE.Mesh(new THREE.TorusGeometry(35, 0.65, 12, 64), loadMat("biolum_coral", 14, 0.4, 0.35));
+upperHalo.rotation.x = Math.PI / 2;
+upperHalo.position.y = 14.5;
+scene.add(upperHalo);
+
+// Central Rotating Singularity Rings
+const singGroup = new THREE.Group();
+singGroup.position.set(0, 7.2, 0);
+const ringA = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.18, 10, 48), new THREE.MeshBasicMaterial({ color: 0x38f5c8 }));
+const ringB = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.16, 10, 40), new THREE.MeshBasicMaterial({ color: 0xf6c453 }));
+const coreOrb = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.5, 1),
+  new THREE.MeshStandardMaterial({ color: 0x38f5c8, emissive: 0x107a60, metalness: 0.7, roughness: 0.15 })
+);
+singGroup.add(ringA, ringB, coreOrb);
+scene.add(singGroup);
+
+// Nebula Starfield Dome
+const sp = new Float32Array(900 * 3);
+for (let i = 0; i < 900; i++) {
+  const th = Math.random() * Math.PI * 2;
+  const ph = Math.acos(Math.random() * 2 - 1);
+  const r = 90 + Math.random() * 110;
+  sp[i * 3] = Math.sin(ph) * Math.cos(th) * r;
+  sp[i * 3 + 1] = Math.cos(ph) * r;
+  sp[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * r;
+}
+const sGeo = new THREE.BufferGeometry();
+sGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xb9dcff, size: 0.9 })));
+
+// Load 5 Real Blender 4.3.2 PBR .glb Models (Emerald Totem center + 4 Solar Relay Dishes!)
+const gltfLoader = new GLTFLoader();
+const glbEl = document.getElementById("glbEl");
+let glbsLoaded = 0;
+
+gltfLoader.load("../../models/emerald_totem_pillar.glb", (g) => {
+  const r = g.scene;
+  r.scale.setScalar(1.35);
+  r.position.set(0, 0, 0);
+  scene.add(r);
+  glbsLoaded++;
+  glbEl.textContent = `${glbsLoaded}/5`;
+});
+
+const RELAY_COORDS = [
+  [22, 0, -22],
+  [-22, 0, -22],
+  [-22, 0, 22],
+  [22, 0, 22],
+];
+const relays = [];
+const beamMatOff = new THREE.MeshBasicMaterial({ color: 0x334466, transparent: true, opacity: 0.28 });
+const beamMatOn = new THREE.MeshBasicMaterial({ color: 0x38f5c8, transparent: true, opacity: 0.85 });
+
+RELAY_COORDS.forEach(([rx, ry, rz], idx) => {
+  const holder = new THREE.Group();
+  holder.position.set(rx, ry, rz);
+  scene.add(holder);
+
+  const beacon = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.95, 0),
+    new THREE.MeshStandardMaterial({ color: 0xf6c453, emissive: 0x553300, roughness: 0.25 })
+  );
+  beacon.position.y = 6.2;
+  holder.add(beacon);
+
+  // Energy beam connecting relay to central singularity
+  const start = new THREE.Vector3(rx, 4.4, rz);
+  const end = new THREE.Vector3(0, 7.2, 0);
+  const dist = start.distanceTo(end);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, dist, 8), beamMatOff);
+  beam.position.copy(start).lerp(end, 0.5);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(start).normalize());
+  scene.add(beam);
+
+  relays.push({ idx, x: rx, z: rz, holder, beacon, beam, aligned: false });
+
+  gltfLoader.load("../../models/solar_relay_dish.glb", (g) => {
+    const m = g.scene;
+    m.scale.setScalar(1.25);
+    m.lookAt(0, 2, 0);
+    holder.add(m);
+    glbsLoaded++;
+    glbEl.textContent = `${glbsLoaded}/5`;
+  });
+});
+
+// Orbiting Asteroid Fragments
+const asteroids = [];
+const astGeo = new THREE.DodecahedronGeometry(1.05, 0);
+const astMat = loadMat("carbon_fiber", 2, 0.6, 0.45);
+for (let i = 0; i < 18; i++) {
+  const m = new THREE.Mesh(astGeo, astMat);
+  const ang = (i / 18) * Math.PI * 2;
+  const r = 14 + (i % 4) * 7.5;
+  const y = 3.2 + (i % 3) * 3.8;
+  m.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
+  scene.add(m);
+  asteroids.push({ mesh: m, ang, r, y, spd: (0.25 + (i % 5) * 0.09) * (i % 2 ? 1 : -1) });
+}
+
+// Player Orbital Skiff
+const skiff = new THREE.Group();
+const skiffBody = new THREE.Mesh(
+  new THREE.ConeGeometry(0.95, 2.8, 6),
+  new THREE.MeshStandardMaterial({ color: 0x38f5c8, emissive: 0x0a4d42, metalness: 0.85, roughness: 0.18 })
+);
+skiffBody.rotation.x = -Math.PI / 2;
+const skiffHalo = new THREE.Mesh(
+  new THREE.TorusGeometry(1.25, 0.12, 8, 24),
+  new THREE.MeshStandardMaterial({ color: 0xa78bfa, emissive: 0x2c1b66, metalness: 0.8, roughness: 0.2 })
+);
+skiff.add(skiffBody, skiffHalo);
+skiff.position.set(0, 3.0, 29);
+scene.add(skiff);
+
+let audioCtx = null;
+function synthChime(freq, dur = 0.25) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+const state = {
+  x: 0, y: 3.0, z: 29, yaw: 0, vx: 0, vz: 0,
+  gravInverted: false, chronoSec: 0, alignedCount: 0, score: 0,
+  autoPilot: true, t: 0, autoAlignTimer: 0,
+};
+
+const relayEl = document.getElementById("relayEl");
+const gravEl = document.getElementById("gravEl");
+const chronoEl = document.getElementById("chronoEl");
+const scoreEl = document.getElementById("scoreEl");
+const singEl = document.getElementById("singEl");
+
+function alignNearestRelay() {
+  let best = null, bestD = 999;
+  for (const r of relays) {
+    if (r.aligned) continue;
+    const d = Math.hypot(r.x - state.x, r.z - state.z);
+    if (d < bestD) { bestD = d; best = r; }
+  }
+  if (!best) return;
+  best.aligned = true;
+  best.beam.material = beamMatOn;
+  best.beacon.material = new THREE.MeshStandardMaterial({ color: 0x38f5c8, emissive: 0x16a382 });
+  state.alignedCount++;
+  state.score += 500;
+  relayEl.textContent = `${state.alignedCount}/4`;
+  scoreEl.textContent = String(state.score);
+  synthChime(320 + state.alignedCount * 110, 0.32);
+  if (state.alignedCount === 4) {
+    singEl.textContent = "IGNITED!";
+    emeraldLight.intensity = 90;
+    coreOrb.scale.setScalar(1.65);
+  }
+}
+
+function flipGravity() {
+  state.gravInverted = !state.gravInverted;
+  gravEl.textContent = state.gravInverted ? "INVERTED" : "NORMAL";
+  synthChime(state.gravInverted ? 480 : 240, 0.2);
+}
+
+function triggerChrono() {
+  state.chronoSec = 4.0;
+  synthChime(190, 0.35);
+}
+
+window.__AGENT_API__ = { alignNearestRelay, flipGravity, triggerChrono, getState: () => ({ ...state, glbsLoaded }) };
+
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "KeyE") alignNearestRelay();
+  if (e.code === "KeyG") flipGravity();
+  if (e.code === "KeyQ") triggerChrono();
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+document.getElementById("alignBtn").onclick = alignNearestRelay;
+document.getElementById("gravBtn").onclick = flipGravity;
+document.getElementById("chronoBtn").onclick = triggerChrono;
+document.getElementById("autoBtn").onclick = () => {
+  state.autoPilot = !state.autoPilot;
+  document.getElementById("autoBtn").textContent = state.autoPilot ? "Auto-Pilot: ON" : "Auto-Pilot: OFF";
+};
+
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const rawDt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  const worldScale = state.chronoSec > 0 ? 0.28 : 1.0;
+  state.chronoSec = Math.max(0, state.chronoSec - rawDt);
+  chronoEl.textContent = state.chronoSec > 0 ? `${state.chronoSec.toFixed(1)}s` : "READY";
+  state.t += rawDt;
+
+  if (state.autoPilot) {
+    const nextRelay = relays.find(r => !r.aligned);
+    if (nextRelay) {
+      const dx = nextRelay.x - state.x, dz = nextRelay.z - state.z;
+      const dist = Math.hypot(dx, dz) || 1;
+      state.yaw = Math.atan2(-dx, -dz);
+      state.vx += ((dx / dist) * 18 - state.vx) * rawDt * 2.5;
+      state.vz += ((dz / dist) * 18 - state.vz) * rawDt * 2.5;
+      if (dist < 6.5) alignNearestRelay();
+    } else {
+      const ang = state.t * 0.45;
+      const tx = Math.cos(ang) * 24, tz = Math.sin(ang) * 24;
+      state.yaw = Math.atan2(-(tx - state.x), -(tz - state.z));
+      state.vx += ((tx - state.x) * 1.4 - state.vx) * rawDt * 3.0;
+      state.vz += ((tz - state.z) * 1.4 - state.vz) * rawDt * 3.0;
+    }
+  } else {
+    const steer = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+    const thrust = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    state.yaw += steer * 2.5 * rawDt;
+    state.vx += (-Math.sin(state.yaw) * thrust * 32 - state.vx * 2.8) * rawDt;
+    state.vz += (-Math.cos(state.yaw) * thrust * 32 - state.vz * 2.8) * rawDt;
+  }
+
+  state.x += state.vx * rawDt;
+  state.z += state.vz * rawDt;
+  const rNow = Math.hypot(state.x, state.z);
+  if (rNow > 34) { state.x *= 34 / rNow; state.z *= 34 / rNow; }
+
+  const targetY = state.gravInverted ? 12.2 : 3.0;
+  state.y += (targetY - state.y) * Math.min(1, rawDt * 4.5);
+  skiff.position.set(state.x, state.y + Math.sin(state.t * 4) * 0.25, state.z);
+  skiff.rotation.y = state.yaw;
+  skiff.rotation.z += ((state.gravInverted ? Math.PI : 0) - skiff.rotation.z) * Math.min(1, rawDt * 5);
+
+  ringA.rotation.x += rawDt * 1.3 * worldScale;
+  ringA.rotation.y += rawDt * 0.8 * worldScale;
+  ringB.rotation.z -= rawDt * 1.6 * worldScale;
+  coreOrb.rotation.y += rawDt * 1.4 * worldScale;
+
+  for (const r of relays) {
+    r.beacon.rotation.y += rawDt * 2.2 * worldScale;
+    r.beacon.position.y = 6.2 + Math.sin(state.t * 3 + r.idx) * 0.45;
+  }
+  for (const a of asteroids) {
+    a.ang += a.spd * rawDt * worldScale;
+    a.mesh.position.set(Math.cos(a.ang) * a.r, a.y + Math.sin(state.t * 1.5 + a.r) * 0.6, Math.sin(a.ang) * a.r);
+    a.mesh.rotation.x += rawDt * 0.9 * worldScale;
+    a.mesh.rotation.y += rawDt * 1.2 * worldScale;
+  }
+
+  const camX = state.x + Math.sin(state.yaw) * 16;
+  const camZ = state.z + Math.cos(state.yaw) * 16;
+  const camY = state.gravInverted ? state.y - 4.2 : state.y + 6.5;
+  camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, rawDt * 4.5));
+  camera.lookAt(state.x * 0.35, 5.2, state.z * 0.35);
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

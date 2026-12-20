@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blender 4.3 PBR GLB Asset Viewer (10 Packed CC0 Models)</title>
+<style>
+  :root { --panel:rgba(10,16,28,0.88); --ink:#eef5ff; --cyan:#28eedb; --amber:#f7be44; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#090e1a; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid rgba(40,238,219,0.34); border-radius:10px; padding:10px 14px; font-size:12px; backdrop-filter:blur(8px); }
+  .box b { color:var(--cyan); }
+  .bar { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .row { display:flex; gap:7px; flex-wrap:wrap; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:8px 12px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn.active { border-color:var(--cyan); background:rgba(8,38,48,0.94); color:#82fff3; font-weight:700; box-shadow:0 0 12px rgba(40,238,219,0.28); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="box"><b>BLENDER 4.3.2 PBR GLB STUDIO</b> | CC0 GAME ASSET PACK<br/>ACTIVE MODEL <b id="mName">Loading...</b> &nbsp;|&nbsp; PBR PACKS <b id="mPacks">-</b></div>
+  <div class="box">FORMAT <b>glTF 2.0 Binary (.glb)</b> &nbsp;|&nbsp; READY FOR <b>Godot 4 / Unity / Unreal / Blender / Three.js</b></div>
+</div>
+<div class="bar">
+  <div class="row" id="modelBtns"></div>
+  <div class="row">
+    <button class="btn" id="wireBtn">Wireframe</button>
+    <button class="btn" id="lightBtn">Studio Light</button>
+    <a class="btn" id="dlBtn" download>Download .GLB</a>
+    <a class="btn" href="../ARCADE_HUB.html">&larr; Back to Forge Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../vendor/three.module.min.js";
+import { GLTFLoader } from "../vendor/GLTFLoader.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c1322);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
+
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x262e3d, 0.95));
+const key = new THREE.DirectionalLight(0xfff1d6, 2.4); key.position.set(8, 12, 9); scene.add(key);
+const rim = new THREE.DirectionalLight(0x36e6ff, 1.4); rim.position.set(-10, 6, -8); scene.add(rim);
+
+const grid = new THREE.GridHelper(24, 24, 0x28eedb, 0x1d2b44);
+scene.add(grid);
+const pedestal = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.4, 3.8, 0.25, 32),
+  new THREE.MeshStandardMaterial({ color: 0x152036, metalness: 0.7, roughness: 0.3 })
+);
+pedestal.position.y = -0.13; scene.add(pedestal);
+
+const MODELS = [
+  { file: "hex_citadel_prop.glb", label: "Hex Citadel", packs: "glazed_ceramic + brushed_titanium" },
+  { file: "cyber_crate_scifi.glb", label: "Cyber Crate", packs: "cyber_circuit + brushed_titanium" },
+  { file: "ancient_ruin_arch.glb", label: "Ruin Arch", packs: "mossy_stone + dungeon_brick" },
+  { file: "magma_crystal_obelisk.glb", label: "Magma Obelisk", packs: "lava_crust + void_obsidian" },
+  { file: "medieval_watchtower.glb", label: "Watchtower", packs: "warm_stucco + slate_roof + oak_planks" },
+  { file: "copper_lantern_post.glb", label: "Copper Lantern", packs: "copper_patina + starlight_marble" },
+  { file: "glacier_crystal_cluster.glb", label: "Glacier Crystal", packs: "ice_crystal + snow_pack" },
+  { file: "cyber_hover_pad.glb", label: "Hover Pad", packs: "neon_grid_floor + brushed_titanium" },
+  { file: "solar_relay_dish.glb", label: "Solar Relay", packs: "carbon_fiber + brushed_titanium + cyber_circuit" },
+  { file: "emerald_totem_pillar.glb", label: "Emerald Totem", packs: "sandstone_carved + emerald_crystal + biolum_coral" },
+];
+
+const loader = new GLTFLoader();
+let activeRoot = null, wireOn = false, lightMode = 0, lookY = 2.4;
+const mName = document.getElementById("mName"), mPacks = document.getElementById("mPacks"), dlBtn = document.getElementById("dlBtn");
+const btnWrap = document.getElementById("modelBtns");
+
+function applyWire() {
+  if (!activeRoot) return;
+  activeRoot.traverse(o => { if (o.isMesh && o.material) o.material.wireframe = wireOn; });
+}
+
+function loadModel(idx) {
+  const m = MODELS[idx];
+  mName.textContent = m.label; mPacks.textContent = m.packs;
+  dlBtn.href = m.file; dlBtn.download = m.file;
+  document.querySelectorAll("#modelBtns .btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  if (activeRoot) { scene.remove(activeRoot); activeRoot = null; }
+  loader.load(m.file, gltf => {
+    activeRoot = gltf.scene;
+    const box = new THREE.Box3().setFromObject(activeRoot);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    activeRoot.position.set(-center.x, -box.min.y, -center.z);
+    // Auto-fit bounding sphere framing so tall spires & towers are never clipped!
+    const maxDim = Math.max(size.x, size.y, size.z, 2.5);
+    lookY = size.y * 0.5;
+    cam.dist = maxDim * 1.85;
+    applyWire();
+    scene.add(activeRoot);
+  });
+}
+
+document.getElementById("wireBtn").addEventListener("click", () => { wireOn = !wireOn; applyWire(); });
+const LIGHT_PRESETS = [
+  { name: "Studio", bg: 0x0c1322, keyCol: 0xfff1d6, keyInt: 2.4, rimCol: 0x36e6ff, rimInt: 1.4 },
+  { name: "Sunset", bg: 0x1e121a, keyCol: 0xff9a52, keyInt: 2.8, rimCol: 0x7b6dff, rimInt: 1.3 },
+  { name: "Cyber",  bg: 0x060a18, keyCol: 0x28eedb, keyInt: 2.2, rimCol: 0xff3d9a, rimInt: 2.0 },
+];
+document.getElementById("lightBtn").addEventListener("click", () => {
+  lightMode = (lightMode + 1) % LIGHT_PRESETS.length;
+  const lp = LIGHT_PRESETS[lightMode];
+  scene.background.setHex(lp.bg); key.color.setHex(lp.keyCol); key.intensity = lp.keyInt; rim.color.setHex(lp.rimCol); rim.intensity = lp.rimInt;
+  document.getElementById("lightBtn").textContent = `${lp.name} Light`;
+});
+
+MODELS.forEach((m, i) => {
+  const b = document.createElement("button");
+  b.className = "btn"; b.textContent = `${i + 1}: ${m.label}`;
+  b.addEventListener("click", () => loadModel(i));
+  btnWrap.appendChild(b);
+});
+
+const cam = { yaw: 0.65, pitch: 0.36, dist: 11.5 };
+let drag = false, lx = 0, ly = 0;
+canvas.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener("pointerup", () => { drag = false; });
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  cam.yaw -= (e.clientX - lx) * 0.008;
+  cam.pitch = Math.max(0.08, Math.min(1.3, cam.pitch + (e.clientY - ly) * 0.006));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener("wheel", e => { cam.dist = Math.max(4, Math.min(26, cam.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: true });
+
+window.__AGENT_API__ = { loadModel, count: MODELS.length };
+loadModel(0);
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+  last = now;
+  if (!drag) cam.yaw += dt * 0.45;
+  camera.position.set(
+    Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist,
+    lookY + Math.sin(cam.pitch) * cam.dist * 0.72,
+    Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist
+  );
+  camera.lookAt(0, lookY, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+</script>
+</body>
+</html>

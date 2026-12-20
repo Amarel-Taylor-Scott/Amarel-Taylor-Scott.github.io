@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SKYFORGE ARCHITECT | 3D Voxel &amp; PBR Island Builder + Demolisher</title>
+<style>
+  :root { --panel:rgba(10,16,28,0.86); --ink:#eef5ff; --cyan:#28eedb; --amber:#f7be44; --mag:#ff488b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#0b1526; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; cursor:crosshair; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid rgba(40,238,219,0.34); border-radius:10px; padding:9px 14px; font-size:12px; backdrop-filter:blur(8px); }
+  .box b { color:var(--cyan); }
+  .bar { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .row { display:flex; gap:7px; flex-wrap:wrap; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:7px 11px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn.active { border-color:var(--cyan); background:rgba(40,238,219,0.2); color:var(--cyan); }
+  .btn.boom { background:linear-gradient(135deg,var(--mag),var(--amber)); color:#16080a; font-weight:800; border:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="box"><b>SKYFORGE ARCHITECT 3D</b> | PBR VOXEL SANDBOX<br/>BLOCKS <b id="blocks">0</b> &nbsp;|&nbsp; DEBRIS SHARDS <b id="debris">0</b> &nbsp;|&nbsp; MODE <b id="mode">BUILD</b></div>
+  <div class="box">MATERIAL <b id="matLbl">Glazed Ceramic</b> &nbsp;|&nbsp; TIME <b id="tod">DAYLIGHT</b></div>
+</div>
+<div class="bar">
+  <div class="row">
+    <button class="btn active" data-m="glazed_ceramic">1: Ceramic</button>
+    <button class="btn" data-m="brushed_titanium">2: Titanium</button>
+    <button class="btn" data-m="mossy_stone">3: Stone</button>
+    <button class="btn" data-m="oak_planks">4: Timber</button>
+    <button class="btn" data-m="lava_crust">5: Magma</button>
+    <button class="btn" data-m="cyber_circuit">6: Cyber</button>
+    <button class="btn" id="modeBtn">Toggle Build / Demolish (M)</button>
+    <button class="btn boom" id="blastBtn">GRAVITY BLAST (Space)</button>
+    <button class="btn" id="castleBtn">Spawn Citadel (C)</button>
+    <button class="btn" id="todBtn">Day / Night (N)</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="exportBtn">Export JSON</button>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x88c2eb);
+scene.fog = new THREE.FogExp2(0x96c9ec, 0.0065);
+const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 600);
+
+const hemi = new THREE.HemisphereLight(0xe4f4ff, 0x3b4858, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d2, 2.2);
+sun.position.set(45, 78, 36); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -45; sun.shadow.camera.right = 45; sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+scene.add(sun);
+
+const loader = new THREE.TextureLoader();
+function mkMat(pack, opts = {}) {
+  const b = `../../textures/packs/${pack}`;
+  const t = (f, srgb = false) => {
+    const tex = loader.load(`${b}/${f}`);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  return new THREE.MeshPhysicalMaterial({
+    map: t("albedo.png", true),
+    normalMap: t("normal.png"),
+    roughnessMap: t("roughness.png"),
+    roughness: opts.roughness ?? 0.55,
+    metalness: opts.metalness ?? 0.08,
+    clearcoat: opts.clearcoat ?? 0.0,
+    emissive: new THREE.Color(opts.emissive ?? 0x000000),
+    emissiveIntensity: opts.emissiveIntensity ?? 0,
+  });
+}
+
+const MATS = {
+  glazed_ceramic:   { label: "Glazed Ceramic",   mat: mkMat("glazed_ceramic",   { roughness: 0.14, clearcoat: 1.0 }) },
+  brushed_titanium: { label: "Brushed Titanium", mat: mkMat("brushed_titanium", { roughness: 0.26, metalness: 0.88 }) },
+  mossy_stone:      { label: "Mossy Stone",      mat: mkMat("mossy_stone",      { roughness: 0.88 }) },
+  oak_planks:       { label: "Timber Planks",    mat: mkMat("oak_planks",       { roughness: 0.78 }) },
+  lava_crust:       { label: "Volcanic Magma",   mat: mkMat("lava_crust",       { roughness: 0.48, emissive: 0x6b1e00, emissiveIntensity: 0.6 }) },
+  cyber_circuit:    { label: "Cyber Circuit",    mat: mkMat("cyber_circuit",    { roughness: 0.28, metalness: 0.55, emissive: 0x0a3b3b, emissiveIntensity: 0.5 }) },
+};
+
+// Floating Sky-Island platform + drifting clouds
+const islandTop = new THREE.Mesh(
+  new THREE.CylinderGeometry(20, 14, 4, 8),
+  mkMat("grass_turf", { roughness: 0.9 })
+);
+islandTop.position.y = -2; islandTop.receiveShadow = true;
+scene.add(islandTop);
+const islandUnder = new THREE.Mesh(
+  new THREE.ConeGeometry(14, 18, 8),
+  mkMat("basalt_cobble", { roughness: 0.92 })
+);
+islandUnder.rotation.x = Math.PI; islandUnder.position.y = -13;
+scene.add(islandUnder);
+
+const clouds = [];
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.78 });
+for (let i = 0; i < 22; i++) {
+  const cl = new THREE.Mesh(new THREE.BoxGeometry(8 + (i % 5) * 3, 2.2, 6 + (i % 4) * 2), cloudMat);
+  const ang = (i / 22) * Math.PI * 2, rad = 38 + (i % 6) * 14;
+  cl.position.set(Math.cos(ang) * rad, -8 + (i % 5) * 7, Math.sin(ang) * rad);
+  scene.add(cl); clouds.push({ mesh: cl, ang, rad, spd: 0.03 + (i % 3) * 0.015 });
+}
+
+const blockGeo = new THREE.BoxGeometry(2, 2, 2);
+const shardGeo = new THREE.BoxGeometry(0.9, 0.9, 0.9);
+const blockGroup = new THREE.Group(); scene.add(blockGroup);
+const blockMap = new Map();
+const shards = [];
+
+let activeMat = "glazed_ceramic", demolishMode = false, nightMode = false;
+const blocksEl = document.getElementById("blocks"), debrisEl = document.getElementById("debris");
+const modeEl = document.getElementById("mode"), matLbl = document.getElementById("matLbl"), todEl = document.getElementById("tod");
+
+function bKey(gx, gy, gz) { return `${gx},${gy},${gz}`; }
+
+function placeBlock(gx, gy, gz, matId = activeMat) {
+  const k = bKey(gx, gy, gz);
+  if (blockMap.has(k) || gy < 0 || gy > 18 || Math.abs(gx) > 8 || Math.abs(gz) > 8) return null;
+  const mesh = new THREE.Mesh(blockGeo, MATS[matId].mat);
+  mesh.position.set(gx * 2, gy * 2 + 1, gz * 2);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.userData = { gx, gy, gz, matId };
+  blockGroup.add(mesh);
+  blockMap.set(k, mesh);
+  blocksEl.textContent = String(blockMap.size);
+  return mesh;
+}
+
+function demolishBlock(mesh, impulse = 1.0) {
+  const { gx, gy, gz, matId } = mesh.userData;
+  blockMap.delete(bKey(gx, gy, gz));
+  blockGroup.remove(mesh);
+  for (let i = 0; i < 4; i++) {
+    const sh = new THREE.Mesh(shardGeo, MATS[matId].mat);
+    sh.position.copy(mesh.position);
+    scene.add(sh);
+    shards.push({
+      mesh: sh,
+      vx: (Math.random() - 0.5) * 18 * impulse,
+      vy: (6 + Math.random() * 12) * impulse,
+      vz: (Math.random() - 0.5) * 18 * impulse,
+      life: 4.5,
+    });
+  }
+  blocksEl.textContent = String(blockMap.size);
+  debrisEl.textContent = String(shards.length);
+}
+
+function spawnCitadel() {
+  for (const m of Array.from(blockMap.values())) blockGroup.remove(m);
+  blockMap.clear();
+  // Build glazed-ceramic & brushed-titanium sky citadel preset
+  for (let x = -4; x <= 4; x++) {
+    for (let z = -4; z <= 4; z++) {
+      const edge = Math.abs(x) === 4 || Math.abs(z) === 4;
+      const corner = Math.abs(x) === 4 && Math.abs(z) === 4;
+      placeBlock(x, 0, z, (x + z) % 2 === 0 ? "glazed_ceramic" : "brushed_titanium");
+      if (corner) {
+        for (let y = 1; y <= 6; y++) placeBlock(x, y, z, y === 6 ? "lava_crust" : "brushed_titanium");
+      } else if (edge && (x !== 0 && z !== 0)) {
+        for (let y = 1; y <= 3; y++) placeBlock(x, y, z, y === 3 ? "glazed_ceramic" : "mossy_stone");
+      }
+    }
+  }
+  // Central holographic spire
+  for (let y = 1; y <= 8; y++) {
+    placeBlock(0, y, 0, y % 2 === 0 ? "cyber_circuit" : "glazed_ceramic");
+  }
+  placeBlock(0, 9, 0, "lava_crust");
+}
+
+function gravityBlast() {
+  const all = Array.from(blockMap.values());
+  const burst = all.sort((a, b) => b.position.y - a.position.y).slice(0, 14);
+  for (const m of burst) demolishBlock(m, 1.35);
+  return burst.length;
+}
+
+function toggleNight() {
+  nightMode = !nightMode;
+  scene.background.setHex(nightMode ? 0x091124 : 0x88c2eb);
+  scene.fog.color.setHex(nightMode ? 0x0b152c : 0x96c9ec);
+  sun.intensity = nightMode ? 0.55 : 2.2;
+  hemi.intensity = nightMode ? 0.45 : 0.9;
+  todEl.textContent = nightMode ? "STARLIGHT NIGHT" : "DAYLIGHT";
+}
+
+// Orbit camera + raycast click build/demolish
+const cam = { yaw: 0.72, pitch: 0.48, dist: 34 };
+let dragging = false, moved = false, lx = 0, ly = 0;
+canvas.addEventListener("pointerdown", e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+window.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  if (Math.hypot(e.clientX - lx, e.clientY - ly) > 4) moved = true;
+  cam.yaw -= (e.clientX - lx) * 0.006;
+  cam.pitch = Math.max(0.16, Math.min(1.35, cam.pitch + (e.clientY - ly) * 0.005));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener("wheel", e => { cam.dist = Math.max(12, Math.min(68, cam.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: true });
+
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+canvas.addEventListener("click", e => {
+  if (moved) return;
+  ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+  ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(Array.from(blockMap.values()), false);
+  if (hits.length > 0) {
+    const h = hits[0];
+    if (demolishMode) demolishBlock(h.object);
+    else {
+      const n = h.face.normal;
+      const u = h.object.userData;
+      placeBlock(u.gx + Math.round(n.x), u.gy + Math.round(n.y), u.gz + Math.round(n.z), activeMat);
+    }
+  }
+});
+
+document.querySelectorAll(".btn[data-m]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeMat = btn.dataset.m;
+    matLbl.textContent = MATS[activeMat].label;
+    document.querySelectorAll(".btn[data-m]").forEach(b => b.classList.toggle("active", b === btn));
+  });
+});
+document.getElementById("modeBtn").addEventListener("click", () => { demolishMode = !demolishMode; modeEl.textContent = demolishMode ? "DEMOLISH" : "BUILD"; });
+document.getElementById("blastBtn").addEventListener("click", gravityBlast);
+document.getElementById("castleBtn").addEventListener("click", spawnCitadel);
+document.getElementById("todBtn").addEventListener("click", toggleNight);
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const bp = Array.from(blockMap.values()).map(m => m.userData);
+  const blob = new Blob([JSON.stringify({ schema: "skyforge_blueprint.v1", blocks: bp }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "skyforge_citadel_blueprint.json"; a.click();
+});
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") gravityBlast();
+  if (e.code === "KeyM") { demolishMode = !demolishMode; modeEl.textContent = demolishMode ? "DEMOLISH" : "BUILD"; }
+  if (e.code === "KeyC") spawnCitadel();
+  if (e.code === "KeyN") toggleNight();
+});
+
+window.__AGENT_API__ = {
+  spawnCitadel,
+  gravityBlast,
+  toggleNight,
+  placeBlock,
+  getState() { return { blocks: blockMap.size, debris: shards.length, nightMode }; },
+};
+
+spawnCitadel();
+let last = performance.now();
+function animate(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+  last = now;
+  if (!dragging) cam.yaw += dt * 0.14;
+  camera.position.set(
+    Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist,
+    4 + Math.sin(cam.pitch) * cam.dist,
+    Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist
+  );
+  camera.lookAt(0, 5, 0);
+
+  for (const cl of clouds) {
+    cl.ang += cl.spd * dt;
+    cl.mesh.position.x = Math.cos(cl.ang) * cl.rad;
+    cl.mesh.position.z = Math.sin(cl.ang) * cl.rad;
+  }
+  for (let i = shards.length - 1; i >= 0; i--) {
+    const s = shards[i];
+    s.life -= dt; s.vy -= 24 * dt;
+    s.mesh.position.x += s.vx * dt; s.mesh.position.y += s.vy * dt; s.mesh.position.z += s.vz * dt;
+    s.mesh.rotation.x += 5 * dt; s.mesh.rotation.y += 4 * dt;
+    if (s.life <= 0) { scene.remove(s.mesh); shards.splice(i, 1); debrisEl.textContent = String(shards.length); }
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+</script>
+</body>
+</html>

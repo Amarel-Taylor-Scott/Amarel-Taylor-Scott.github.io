@@ -1,0 +1,120 @@
+{
+  "schema_id": "blender_pbr_glb_pack.v1",
+  "license": "CC0-1.0",
+  "count": 10,
+  "models": [
+    {
+      "id": "hex_citadel_prop",
+      "label": "Glazed Ceramic & Titanium Hex Citadel",
+      "pbr_packs": [
+        "glazed_ceramic",
+        "brushed_titanium"
+      ],
+      "file": "hex_citadel_prop.glb",
+      "bytes": 612732,
+      "polygons": 36
+    },
+    {
+      "id": "cyber_crate_scifi",
+      "label": "Cyber Circuit Loot Crate",
+      "pbr_packs": [
+        "cyber_circuit",
+        "brushed_titanium"
+      ],
+      "file": "cyber_crate_scifi.glb",
+      "bytes": 389772,
+      "polygons": 18
+    },
+    {
+      "id": "ancient_ruin_arch",
+      "label": "Ancient Mossy Ruin Archway",
+      "pbr_packs": [
+        "mossy_stone",
+        "dungeon_brick"
+      ],
+      "file": "ancient_ruin_arch.glb",
+      "bytes": 593024,
+      "polygons": 18
+    },
+    {
+      "id": "magma_crystal_obelisk",
+      "label": "Magma & Void Obsidian Obelisk",
+      "pbr_packs": [
+        "lava_crust",
+        "void_obsidian"
+      ],
+      "file": "magma_crystal_obelisk.glb",
+      "bytes": 872280,
+      "polygons": 16
+    },
+    {
+      "id": "medieval_watchtower",
+      "label": "Stucco & Slate Town Watchtower",
+      "pbr_packs": [
+        "warm_stucco",
+        "slate_roof",
+        "oak_planks"
+      ],
+      "file": "medieval_watchtower.glb",
+      "bytes": 1071368,
+      "polygons": 18
+    },
+    {
+      "id": "copper_lantern_post",
+      "label": "Verdigris Copper Street Lantern",
+      "pbr_packs": [
+        "copper_patina",
+        "starlight_marble"
+      ],
+      "file": "copper_lantern_post.glb",
+      "bytes": 804816,
+      "polygons": 100
+    },
+    {
+      "id": "glacier_crystal_cluster",
+      "label": "Glacial Ice Crystal Cluster",
+      "pbr_packs": [
+        "ice_crystal",
+        "snow_pack"
+      ],
+      "file": "glacier_crystal_cluster.glb",
+      "bytes": 805580,
+      "polygons": 42
+    },
+    {
+      "id": "cyber_hover_pad",
+      "label": "Cyber Hex Hover Launch Pad",
+      "pbr_packs": [
+        "neon_grid_floor",
+        "brushed_titanium"
+      ],
+      "file": "cyber_hover_pad.glb",
+      "bytes": 409312,
+      "polygons": 584
+    },
+    {
+      "id": "solar_relay_dish",
+      "label": "Carbon-Titanium Solar Relay Dish",
+      "pbr_packs": [
+        "carbon_fiber",
+        "brushed_titanium",
+        "cyber_circuit"
+      ],
+      "file": "solar_relay_dish.glb",
+      "bytes": 532928,
+      "polygons": 118
+    },
+    {
+      "id": "emerald_totem_pillar",
+      "label": "Sandstone & Emerald Geode Totem",
+      "pbr_packs": [
+        "sandstone_carved",
+        "emerald_crystal",
+        "biolum_coral"
+      ],
+      "file": "emerald_totem_pillar.glb",
+      "bytes": 1488732,
+      "polygons": 598
+    }
+  ]
+}

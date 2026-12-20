@@ -1,0 +1,429 @@
+{
+  "schema_id": "procedural_pbr_pack_manifest.v1",
+  "license": "CC0-1.0",
+  "resolution_px": 512,
+  "material_count": 28,
+  "total_texture_maps": 112,
+  "materials": [
+    {
+      "id": "cyber_circuit",
+      "label": "Cyber Circuit Plate",
+      "pattern": "circuit",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "cyber_circuit/albedo.png",
+        "normal": "cyber_circuit/normal.png",
+        "roughness": "cyber_circuit/roughness.png",
+        "height": "cyber_circuit/height.png"
+      }
+    },
+    {
+      "id": "basalt_cobble",
+      "label": "Volcanic Basalt Cobble",
+      "pattern": "voronoi",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 1.0,
+      "seam_l1_y": 1.72,
+      "maps": {
+        "albedo": "basalt_cobble/albedo.png",
+        "normal": "basalt_cobble/normal.png",
+        "roughness": "basalt_cobble/roughness.png",
+        "height": "basalt_cobble/height.png"
+      }
+    },
+    {
+      "id": "mossy_stone",
+      "label": "Mossy Ruins Stone",
+      "pattern": "moss_stone",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.65,
+      "seam_l1_y": 0.43,
+      "maps": {
+        "albedo": "mossy_stone/albedo.png",
+        "normal": "mossy_stone/normal.png",
+        "roughness": "mossy_stone/roughness.png",
+        "height": "mossy_stone/height.png"
+      }
+    },
+    {
+      "id": "brushed_titanium",
+      "label": "Brushed Titanium Alloy",
+      "pattern": "brushed",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.01,
+      "maps": {
+        "albedo": "brushed_titanium/albedo.png",
+        "normal": "brushed_titanium/normal.png",
+        "roughness": "brushed_titanium/roughness.png",
+        "height": "brushed_titanium/height.png"
+      }
+    },
+    {
+      "id": "alien_hex_armor",
+      "label": "Hexagonal Composite Armor",
+      "pattern": "hex",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "alien_hex_armor/albedo.png",
+        "normal": "alien_hex_armor/normal.png",
+        "roughness": "alien_hex_armor/roughness.png",
+        "height": "alien_hex_armor/height.png"
+      }
+    },
+    {
+      "id": "lava_crust",
+      "label": "Molten Magma Crust",
+      "pattern": "lava",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 1.16,
+      "seam_l1_y": 2.09,
+      "maps": {
+        "albedo": "lava_crust/albedo.png",
+        "normal": "lava_crust/normal.png",
+        "roughness": "lava_crust/roughness.png",
+        "height": "lava_crust/height.png"
+      }
+    },
+    {
+      "id": "dungeon_brick",
+      "label": "Dungeon Ashlar Brick",
+      "pattern": "brick",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "dungeon_brick/albedo.png",
+        "normal": "dungeon_brick/normal.png",
+        "roughness": "dungeon_brick/roughness.png",
+        "height": "dungeon_brick/height.png"
+      }
+    },
+    {
+      "id": "oak_planks",
+      "label": "Timber Deck Planks",
+      "pattern": "wood",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "oak_planks/albedo.png",
+        "normal": "oak_planks/normal.png",
+        "roughness": "oak_planks/roughness.png",
+        "height": "oak_planks/height.png"
+      }
+    },
+    {
+      "id": "sand_dunes",
+      "label": "Wind-Rippled Sand Dunes",
+      "pattern": "ripples",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 2.84,
+      "seam_l1_y": 1.11,
+      "maps": {
+        "albedo": "sand_dunes/albedo.png",
+        "normal": "sand_dunes/normal.png",
+        "roughness": "sand_dunes/roughness.png",
+        "height": "sand_dunes/height.png"
+      }
+    },
+    {
+      "id": "ice_crystal",
+      "label": "Fractured Glacial Ice",
+      "pattern": "crystal",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.61,
+      "seam_l1_y": 0.67,
+      "maps": {
+        "albedo": "ice_crystal/albedo.png",
+        "normal": "ice_crystal/normal.png",
+        "roughness": "ice_crystal/roughness.png",
+        "height": "ice_crystal/height.png"
+      }
+    },
+    {
+      "id": "rusted_hull",
+      "label": "Weathered Oxidized Hull",
+      "pattern": "rust",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "rusted_hull/albedo.png",
+        "normal": "rusted_hull/normal.png",
+        "roughness": "rusted_hull/roughness.png",
+        "height": "rusted_hull/height.png"
+      }
+    },
+    {
+      "id": "marble_vein",
+      "label": "Veined Carrara Marble",
+      "pattern": "marble",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 1.24,
+      "seam_l1_y": 0.62,
+      "maps": {
+        "albedo": "marble_vein/albedo.png",
+        "normal": "marble_vein/normal.png",
+        "roughness": "marble_vein/roughness.png",
+        "height": "marble_vein/height.png"
+      }
+    },
+    {
+      "id": "neon_grid_floor",
+      "label": "Holo-Grid Arena Floor",
+      "pattern": "grid_floor",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "neon_grid_floor/albedo.png",
+        "normal": "neon_grid_floor/normal.png",
+        "roughness": "neon_grid_floor/roughness.png",
+        "height": "neon_grid_floor/height.png"
+      }
+    },
+    {
+      "id": "grass_turf",
+      "label": "Stylized Meadow Turf",
+      "pattern": "turf",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.01,
+      "seam_l1_y": 0.01,
+      "maps": {
+        "albedo": "grass_turf/albedo.png",
+        "normal": "grass_turf/normal.png",
+        "roughness": "grass_turf/roughness.png",
+        "height": "grass_turf/height.png"
+      }
+    },
+    {
+      "id": "terracotta_tiles",
+      "label": "Terracotta Courtyard Tiles",
+      "pattern": "tile",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "terracotta_tiles/albedo.png",
+        "normal": "terracotta_tiles/normal.png",
+        "roughness": "terracotta_tiles/roughness.png",
+        "height": "terracotta_tiles/height.png"
+      }
+    },
+    {
+      "id": "void_obsidian",
+      "label": "Faceted Void Obsidian",
+      "pattern": "obsidian",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 2.45,
+      "seam_l1_y": 2.7,
+      "maps": {
+        "albedo": "void_obsidian/albedo.png",
+        "normal": "void_obsidian/normal.png",
+        "roughness": "void_obsidian/roughness.png",
+        "height": "void_obsidian/height.png"
+      }
+    },
+    {
+      "id": "glazed_ceramic",
+      "label": "Glazed Cobalt Ceramic Tile",
+      "pattern": "ceramic",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "glazed_ceramic/albedo.png",
+        "normal": "glazed_ceramic/normal.png",
+        "roughness": "glazed_ceramic/roughness.png",
+        "height": "glazed_ceramic/height.png"
+      }
+    },
+    {
+      "id": "warm_stucco",
+      "label": "Mediterranean Town Stucco",
+      "pattern": "stucco",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.12,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "warm_stucco/albedo.png",
+        "normal": "warm_stucco/normal.png",
+        "roughness": "warm_stucco/roughness.png",
+        "height": "warm_stucco/height.png"
+      }
+    },
+    {
+      "id": "slate_roof",
+      "label": "Overlapping Slate Shingles",
+      "pattern": "slate",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "slate_roof/albedo.png",
+        "normal": "slate_roof/normal.png",
+        "roughness": "slate_roof/roughness.png",
+        "height": "slate_roof/height.png"
+      }
+    },
+    {
+      "id": "wet_asphalt",
+      "label": "Rain-Slicked Night Asphalt",
+      "pattern": "asphalt",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.01,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "wet_asphalt/albedo.png",
+        "normal": "wet_asphalt/normal.png",
+        "roughness": "wet_asphalt/roughness.png",
+        "height": "wet_asphalt/height.png"
+      }
+    },
+    {
+      "id": "copper_patina",
+      "label": "Aged Verdigris Copper",
+      "pattern": "copper",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.01,
+      "seam_l1_y": 0.01,
+      "maps": {
+        "albedo": "copper_patina/albedo.png",
+        "normal": "copper_patina/normal.png",
+        "roughness": "copper_patina/roughness.png",
+        "height": "copper_patina/height.png"
+      }
+    },
+    {
+      "id": "bamboo_weave",
+      "label": "Woven Bamboo Lattice",
+      "pattern": "weave",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 0.0,
+      "maps": {
+        "albedo": "bamboo_weave/albedo.png",
+        "normal": "bamboo_weave/normal.png",
+        "roughness": "bamboo_weave/roughness.png",
+        "height": "bamboo_weave/height.png"
+      }
+    },
+    {
+      "id": "snow_pack",
+      "label": "Alpine Wind-Packed Snow",
+      "pattern": "snow",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.81,
+      "seam_l1_y": 0.49,
+      "maps": {
+        "albedo": "snow_pack/albedo.png",
+        "normal": "snow_pack/normal.png",
+        "roughness": "snow_pack/roughness.png",
+        "height": "snow_pack/height.png"
+      }
+    },
+    {
+      "id": "starlight_marble",
+      "label": "Obsidian Gold-Vein Marble",
+      "pattern": "gold_marble",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 1.51,
+      "seam_l1_y": 1.05,
+      "maps": {
+        "albedo": "starlight_marble/albedo.png",
+        "normal": "starlight_marble/normal.png",
+        "roughness": "starlight_marble/roughness.png",
+        "height": "starlight_marble/height.png"
+      }
+    },
+    {
+      "id": "carbon_fiber",
+      "label": "Woven Carbon Fiber Twill",
+      "pattern": "carbon",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 1.24,
+      "seam_l1_y": 1.24,
+      "maps": {
+        "albedo": "carbon_fiber/albedo.png",
+        "normal": "carbon_fiber/normal.png",
+        "roughness": "carbon_fiber/roughness.png",
+        "height": "carbon_fiber/height.png"
+      }
+    },
+    {
+      "id": "emerald_crystal",
+      "label": "Faceted Emerald Geode",
+      "pattern": "emerald",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 2.47,
+      "seam_l1_y": 1.71,
+      "maps": {
+        "albedo": "emerald_crystal/albedo.png",
+        "normal": "emerald_crystal/normal.png",
+        "roughness": "emerald_crystal/roughness.png",
+        "height": "emerald_crystal/height.png"
+      }
+    },
+    {
+      "id": "sandstone_carved",
+      "label": "Carved Desert Sandstone",
+      "pattern": "sandstone",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 0.0,
+      "seam_l1_y": 2.18,
+      "maps": {
+        "albedo": "sandstone_carved/albedo.png",
+        "normal": "sandstone_carved/normal.png",
+        "roughness": "sandstone_carved/roughness.png",
+        "height": "sandstone_carved/height.png"
+      }
+    },
+    {
+      "id": "biolum_coral",
+      "label": "Bioluminescent Abyssal Coral",
+      "pattern": "coral",
+      "resolution": 512,
+      "license": "CC0-1.0",
+      "seam_l1_x": 4.24,
+      "seam_l1_y": 5.79,
+      "maps": {
+        "albedo": "biolum_coral/albedo.png",
+        "normal": "biolum_coral/normal.png",
+        "roughness": "biolum_coral/roughness.png",
+        "height": "biolum_coral/height.png"
+      }
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ABYSSAL DRIFT | 3D Deep-Sea Bioluminescent Explorer</title>
+<style>
+  :root { --panel:rgba(6,14,26,0.84); --ink:#e4f7ff; --cyan:#2cf5e8; --bio:#a46eff; --gold:#ffd166; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#020a16; color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; pointer-events:none; }
+  .card { background:var(--panel); border:1px solid rgba(44,245,232,0.34); border-radius:10px; padding:9px 14px; font-size:12px; backdrop-filter:blur(8px); }
+  .card b { color:var(--cyan); }
+  .bottom { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:7px 12px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn.sonar { background:linear-gradient(135deg,var(--cyan),var(--bio)); color:#04101c; font-weight:800; border:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="card"><b>ABYSSAL DRIFT 3D</b> | DEEP-SEA RELIC EXPLORER<br/>DEPTH <b id="depth">420m</b> &nbsp;|&nbsp; RELICS FOUND <b id="relics">0/10</b> &nbsp;|&nbsp; OXYGEN <b id="o2">100%</b></div>
+  <div class="card">SONAR <b id="sonarState">READY</b> &nbsp;|&nbsp; WILDLIFE <b id="life">18</b></div>
+</div>
+<div class="bottom">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn sonar" id="sonarBtn">EMIT SONAR PING (Space)</button>
+    <button class="btn" id="autoBtn">Auto-Cruise (C): ON</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span class="btn" style="pointer-events:none;opacity:0.85;">WASD Pilot | Q/E Dive/Ascend | Space Sonar Pulse reveals sunken ruins</span>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x031326);
+scene.fog = new THREE.FogExp2(0x04182e, 0.0155);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 320);
+
+scene.add(new THREE.HemisphereLight(0x2d87b8, 0x040d1a, 0.72));
+const headLight = new THREE.SpotLight(0x88f5ff, 95, 110, Math.PI / 4, 0.55, 1.3);
+scene.add(headLight); scene.add(headLight.target);
+
+const loader = new THREE.TextureLoader();
+function loadPBR(pack, rx = 1, ry = 1) {
+  const b = `../../textures/packs/${pack}`;
+  const t = (f, srgb = false) => {
+    const tex = loader.load(`${b}/${f}`);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rx, ry);
+    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  return { map: t("albedo.png", true), normalMap: t("normal.png"), roughnessMap: t("roughness.png") };
+}
+
+// Procedural seabed trench
+function floorH(x, z) {
+  return -24 + Math.sin(x * 0.032) * Math.cos(z * 0.028) * 6.5 + Math.cos((x + z) * 0.06) * 2.5;
+}
+const fGeo = new THREE.PlaneGeometry(340, 340, 110, 110);
+fGeo.rotateX(-Math.PI / 2);
+const fp = fGeo.attributes.position;
+for (let i = 0; i < fp.count; i++) fp.setY(i, floorH(fp.getX(i), fp.getZ(i)));
+fGeo.computeVertexNormals();
+scene.add(new THREE.Mesh(fGeo, new THREE.MeshStandardMaterial({ ...loadPBR("sand_dunes", 28, 28), color: 0x3b6778, roughness: 0.92 })));
+
+// Sunken Glazed-Ceramic Temple Pillars & Glowing Kelp Towers
+const matCeramic = new THREE.MeshPhysicalMaterial({ ...loadPBR("glazed_ceramic", 1, 2), roughness: 0.16, clearcoat: 1.0 });
+const matKelp = new THREE.MeshStandardMaterial({ color: 0x16a88a, emissive: 0x094238, roughness: 0.7 });
+let s = 9001;
+const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+
+for (let i = 0; i < 24; i++) {
+  const ang = (i / 24) * Math.PI * 2, rad = 22 + rnd() * 58;
+  const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad, y = floorH(x, z);
+  const h = 8 + rnd() * 14;
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, h, 6), matCeramic);
+  col.position.set(x, y + h * 0.5, z);
+  scene.add(col);
+}
+const kelps = [];
+for (let i = 0; i < 65; i++) {
+  const x = (rnd() - 0.5) * 140, z = (rnd() - 0.5) * 140, y = floorH(x, z);
+  const h = 6 + rnd() * 12;
+  const k = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.35, h, 5), matKelp);
+  k.position.set(x, y + h * 0.5, z); scene.add(k); kelps.push({ m: k, p: rnd() * 6.28 });
+}
+
+// Bioluminescent Jellyfish Wildlife
+const jellies = [];
+const matJelly = new THREE.MeshStandardMaterial({ color: 0xb070ff, emissive: 0x7b35ff, emissiveIntensity: 1.4, transparent: true, opacity: 0.85 });
+for (let i = 0; i < 18; i++) {
+  const g = new THREE.Group();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.6), matJelly);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.08, 2.2, 6), matJelly); core.position.y = -1.1;
+  g.add(dome, core);
+  const jx = (rnd() - 0.5) * 100, jy = -12 + rnd() * 18, jz = (rnd() - 0.5) * 100;
+  g.position.set(jx, jy, jz); scene.add(g);
+  jellies.push({ g, y0: jy, ph: rnd() * 6.28, ang: rnd() * 6.28 });
+}
+
+// 10 Golden Sunken Relics to collect
+const relics = [];
+const matRelic = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xff9f1c, emissiveIntensity: 1.1, metalness: 0.8, roughness: 0.2 });
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2, r = 24 + (i % 3) * 16;
+  const rx = Math.cos(a) * r, rz = Math.sin(a) * r, ry = floorH(rx, rz) + 3.2;
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.3, 0), matRelic);
+  m.position.set(rx, ry, rz); scene.add(m);
+  relics.push({ m, found: false });
+}
+
+// Bioluminescent Plankton Field
+const PN = 900, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3);
+for (let i = 0; i < PN; i++) {
+  pPos[i * 3] = (rnd() - 0.5) * 140; pPos[i * 3 + 1] = -24 + rnd() * 44; pPos[i * 3 + 2] = (rnd() - 0.5) * 140;
+}
+pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x3ef5e8, size: 0.35, transparent: true, opacity: 0.72 })));
+
+// 3D Bathysphere Submarine
+const sub = new THREE.Group();
+const matHull = new THREE.MeshStandardMaterial({ ...loadPBR("brushed_titanium", 1, 1), metalness: 0.85, roughness: 0.24 });
+const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x52f2ff, emissive: 0x165e70, roughness: 0.08, clearcoat: 1.0 });
+const hull = new THREE.Mesh(new THREE.CapsuleGeometry(1.2, 2.2, 8, 12), matHull); hull.rotation.x = Math.PI / 2;
+const dome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 12), matGlass); dome.position.set(0, 0.2, 1.4);
+const finL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.9), matHull); finL.position.set(0, -0.1, -0.4);
+sub.add(hull, dome, finL);
+scene.add(sub);
+
+// Sonar Ring visual pulse
+const sonarRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.8, 1.3, 48),
+  new THREE.MeshBasicMaterial({ color: 0x2cf5e8, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+);
+sonarRing.rotation.x = -Math.PI / 2;
+scene.add(sonarRing);
+
+let actx = null;
+function sonarBeep() {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(1180, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(980, actx.currentTime + 0.55);
+    g.gain.setValueAtTime(0.08, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.65);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.65);
+  } catch (_) {}
+}
+
+const state = { x: 0, y: -6, z: 0, yaw: 0, found: 0, sonarAge: 9, autoCruise: true, t: 0 };
+function fireSonar() {
+  state.sonarAge = 0;
+  sonarRing.position.set(state.x, state.y - 1.2, state.z);
+  sonarBeep();
+}
+
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "Space") fireSonar();
+  if (e.code === "KeyC") { state.autoCruise = !state.autoCruise; autoBtn.textContent = `Auto-Cruise (C): ${state.autoCruise ? "ON" : "OFF"}`; }
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+const autoBtn = document.getElementById("autoBtn");
+document.getElementById("sonarBtn").addEventListener("click", fireSonar);
+autoBtn.addEventListener("click", () => { state.autoCruise = !state.autoCruise; autoBtn.textContent = `Auto-Cruise (C): ${state.autoCruise ? "ON" : "OFF"}`; });
+
+window.__AGENT_API__ = {
+  fireSonar,
+  collectNearest() {
+    const nxt = relics.find(r => !r.found);
+    if (nxt) { state.x = nxt.m.position.x; state.y = nxt.m.position.y; state.z = nxt.m.position.z; }
+  },
+  getState() { return { found: state.found, depth: Math.round(400 - state.y * 10), wildlife: jellies.length }; },
+};
+
+let last = performance.now();
+function animate(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+  last = now; state.t += dt;
+
+  let turn = (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0) - (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0);
+  let fwd = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
+  let vert = (keys["KeyE"] ? 1 : 0) - (keys["KeyQ"] ? 1 : 0);
+  if (turn || fwd || vert) state.autoCruise = false;
+  else if (state.autoCruise) { state.yaw += dt * 0.25; fwd = 0.7; }
+
+  state.yaw += turn * 1.8 * dt;
+  state.x += Math.sin(state.yaw) * fwd * 14 * dt;
+  state.z += Math.cos(state.yaw) * fwd * 14 * dt;
+  state.y = Math.max(floorH(state.x, state.z) + 2.5, Math.min(6, state.y + vert * 9 * dt));
+
+  sub.position.set(state.x, state.y + Math.sin(state.t * 2) * 0.25, state.z);
+  sub.rotation.y = state.yaw;
+  headLight.position.set(state.x, state.y + 0.5, state.z);
+  headLight.target.position.set(state.x + Math.sin(state.yaw) * 28, state.y - 3, state.z + Math.cos(state.yaw) * 28);
+
+  // Sonar ring expansion
+  state.sonarAge += dt;
+  if (state.sonarAge < 2.6) {
+    const sc = 1 + state.sonarAge * 36;
+    sonarRing.scale.setScalar(sc);
+    sonarRing.material.opacity = Math.max(0, 0.85 * (1 - state.sonarAge / 2.6));
+    document.getElementById("sonarState").textContent = "PINGING...";
+  } else {
+    sonarRing.material.opacity = 0;
+    document.getElementById("sonarState").textContent = "READY";
+  }
+
+  for (const k of kelps) k.m.rotation.z = Math.sin(state.t * 1.4 + k.p) * 0.14;
+  for (const j of jellies) {
+    j.g.position.y = j.y0 + Math.sin(state.t * 1.6 + j.ph) * 2.2;
+    j.g.rotation.y += dt * 0.4;
+  }
+  for (const r of relics) {
+    if (r.found) continue;
+    r.m.rotation.y += dt * 1.8;
+    if (r.m.position.distanceTo(sub.position) < 4.5) {
+      r.found = true; scene.remove(r.m); state.found += 1; sonarBeep();
+    }
+  }
+
+  document.getElementById("depth").textContent = `${Math.round(400 - state.y * 10)}m`;
+  document.getElementById("relics").textContent = `${state.found}/${relics.length}`;
+
+  const cx = state.x - Math.sin(state.yaw) * 11, cz = state.z - Math.cos(state.yaw) * 11;
+  camera.position.lerp(new THREE.Vector3(cx, state.y + 3.8, cz), 0.1);
+  camera.lookAt(state.x + Math.sin(state.yaw) * 6, state.y, state.z + Math.cos(state.yaw) * 6);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+</script>
+</body>
+</html>

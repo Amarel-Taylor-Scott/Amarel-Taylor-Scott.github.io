@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HEXTERRA | Living 3D Destructible World Engine</title>
+<style>
+  :root { --bg:#08101c; --panel:rgba(9,16,28,0.84); --ink:#eef5ff; --cyan:#2ee8da; --amber:#f5bc48; --ceramic:#56d2ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  #viewport { width:100vw; height:100vh; display:block; }
+  .hud { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid rgba(46,232,218,0.34); border-radius:10px; padding:9px 14px; backdrop-filter:blur(8px); font-size:12px; line-height:1.5; }
+  .box b { color:var(--cyan); }
+  .controls { position:absolute; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; pointer-events:none; }
+  .btnrow { display:flex; gap:8px; flex-wrap:wrap; pointer-events:auto; }
+  .btn { cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:7px 12px; font-family:inherit; font-size:12px; text-decoration:none; }
+  .btn:hover { border-color:var(--cyan); color:var(--cyan); }
+  .btn.accent { background:linear-gradient(135deg,var(--cyan),#3f8bff); color:#04101a; font-weight:800; border:none; }
+</style>
+</head>
+<body>
+<canvas id="viewport"></canvas>
+<div class="hud">
+  <div class="box">
+    <b>HEXTERRA 3D</b> | LIVING DESTRUCTIBLE WORLD ENGINE<br/>
+    ALTITUDE <b id="alt">145m</b> &nbsp;|&nbsp; HORIZON <b>2.4 km</b> &nbsp;|&nbsp; DYNAMIC LOD <b id="lod">LOD-1 REGIONAL</b>
+  </div>
+  <div class="box">
+    TOWNS <b>3</b> &nbsp;|&nbsp; HEXES INTACT <b id="hexLeft">0</b> &nbsp;|&nbsp; FRACTURED TRIANGLES <b id="shards">0</b> &nbsp;|&nbsp; FPS <b id="fps">60</b>
+  </div>
+</div>
+<div class="controls">
+  <div class="btnrow">
+    <button class="btn accent" id="shatterBtn">SHATTER NEAREST HEX (Space)</button>
+    <button class="btn" id="town1">Town 1: Ceramic Bay</button>
+    <button class="btn" id="town2">Town 2: Titanium Spire</button>
+    <button class="btn" id="town3">Town 3: Terracotta Ridge</button>
+    <button class="btn" id="zoomBtn">Zoom Orbital / Street (Z)</button>
+    <button class="btn" id="skyBtn">Sky: Day / Sunset / Night (N)</button>
+    <button class="btn" id="rebuildBtn">Rebuild World (R)</button>
+  </div>
+  <div class="btnrow">
+    <span class="btn" style="pointer-events:none;opacity:0.85;">Click any Hex to shatter into 6 physics triangles | WASD Fly | Q/E Zoom | Drag Look</span>
+    <a class="btn" href="../../ARCADE_HUB.html">&larr; Hub</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "../../vendor/three.module.min.js";
+
+const canvas = document.getElementById("viewport");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc4e6);
+scene.fog = new THREE.FogExp2(0xa5cae8, 0.00072);
+
+const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.6, 4800);
+
+// Sky lighting & sun shadows
+const hemi = new THREE.HemisphereLight(0xd9efff, 0x3b4d38, 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.1);
+sun.position.set(280, 420, 190);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 20;
+sun.shadow.camera.far = 1400;
+const sc = 360;
+sun.shadow.camera.left = -sc; sun.shadow.camera.right = sc; sun.shadow.camera.top = sc; sun.shadow.camera.bottom = -sc;
+scene.add(sun);
+
+// Load local seamless CC0 PBR texture packs
+const texLoader = new THREE.TextureLoader();
+function loadPBR(pack, repeatX = 1, repeatY = 1) {
+  const base = `../../textures/packs/${pack}`;
+  const mk = (file, srgb = false) => {
+    const t = texLoader.load(`${base}/${file}`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeatX, repeatY);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return {
+    map: mk("albedo.png", true),
+    normalMap: mk("normal.png", false),
+    roughnessMap: mk("roughness.png", false),
+  };
+}
+
+// Materials: Glazed Cobalt Ceramic, Brushed Titanium Metal, Stucco, Slate Roof, Grass Terrain
+const ceramicPBR = loadPBR("glazed_ceramic", 1, 1);
+const matGlazedCeramic = new THREE.MeshPhysicalMaterial({
+  ...ceramicPBR,
+  roughness: 0.14,
+  metalness: 0.08,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.06,
+  reflectivity: 0.95,
+});
+
+const metalPBR = loadPBR("brushed_titanium", 1, 1);
+const matBrushedMetal = new THREE.MeshStandardMaterial({
+  ...metalPBR,
+  metalness: 0.88,
+  roughness: 0.28,
+});
+
+const stuccoPBR = loadPBR("warm_stucco", 2, 2);
+const matStucco = new THREE.MeshStandardMaterial({ ...stuccoPBR, roughness: 0.86, metalness: 0.02 });
+
+const slatePBR = loadPBR("slate_roof", 2, 2);
+const matSlate = new THREE.MeshStandardMaterial({ ...slatePBR, roughness: 0.62, metalness: 0.12 });
+
+const terraPBR = loadPBR("terracotta_tiles", 1, 1);
+const matTerra = new THREE.MeshPhysicalMaterial({ ...terraPBR, roughness: 0.35, clearcoat: 0.45 });
+
+const grassPBR = loadPBR("grass_turf", 48, 48);
+const matTerrain = new THREE.MeshStandardMaterial({ ...grassPBR, roughness: 0.92, vertexColors: true });
+
+// Deterministic terrain elevation function over 2.4km x 2.4km world
+const TOWN_CENTERS = [
+  { name: "Ceramic Bay", x: 0, z: 0, style: "ceramic" },
+  { name: "Titanium Spire", x: 240, z: -180, style: "metal" },
+  { name: "Terracotta Ridge", x: -250, z: 160, style: "terracotta" },
+];
+
+function terrainHeight(x, z) {
+  // Flatten basins smoothly around the 3 town centers
+  let h =
+    Math.sin(x * 0.0042) * Math.cos(z * 0.0038) * 42 +
+    Math.sin((x + z) * 0.009) * 16 +
+    Math.cos(x * 0.017 - z * 0.014) * 5;
+  const distFromCenter = Math.hypot(x, z);
+  // Dramatic distant mountain ring at 700m-1200m for multi-km vista
+  if (distFromCenter > 560) {
+    h += Math.pow((distFromCenter - 560) / 360, 1.85) * 165;
+  }
+  for (const tc of TOWN_CENTERS) {
+    const d = Math.hypot(x - tc.x, z - tc.z);
+    if (d < 95) {
+      const k = Math.max(0, Math.min(1, (d - 42) / 53));
+      const smooth = k * k * (3 - 2 * k);
+      const townBase = tc.style === "ceramic" ? 4.0 : (tc.style === "metal" ? 14.0 : 10.0);
+      h = townBase * (1 - smooth) + h * smooth;
+    }
+  }
+  return h;
+}
+
+// 2400m x 2400m multi-kilometer heightfield terrain mesh
+const TERRAIN_SIZE = 2400;
+const TERRAIN_SEGS = 180;
+const terrGeo = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, TERRAIN_SEGS, TERRAIN_SEGS);
+terrGeo.rotateX(-Math.PI / 2);
+const posAttr = terrGeo.attributes.position;
+const colors = new Float32Array(posAttr.count * 3);
+for (let i = 0; i < posAttr.count; i++) {
+  const x = posAttr.getX(i), z = posAttr.getZ(i);
+  const y = terrainHeight(x, z);
+  posAttr.setY(i, y);
+  // Biome vertex tint: water shore sand -> lush valley grass -> alpine granite -> snow peaks
+  let r = 0.72, g = 0.86, b = 0.64;
+  if (y < 1.5) { r = 0.85; g = 0.78; b = 0.62; }
+  else if (y > 125) { r = 0.96; g = 0.98; b = 1.0; }
+  else if (y > 68) { r = 0.56; g = 0.58; b = 0.62; }
+  colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
+}
+terrGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+terrGeo.computeVertexNormals();
+const terrainMesh = new THREE.Mesh(terrGeo, matTerrain);
+terrainMesh.receiveShadow = true;
+scene.add(terrainMesh);
+
+// Shimmering coastal water plane
+const waterMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE),
+  new THREE.MeshPhysicalMaterial({ color: 0x165b8a, roughness: 0.12, metalness: 0.1, transmission: 0.15, transparent: true, opacity: 0.84 })
+);
+waterMesh.rotation.x = -Math.PI / 2;
+waterMesh.position.y = -1.2;
+scene.add(waterMesh);
+
+// Procedural WebAudio ceramic & metallic shatter synthesizer
+let actx = null;
+function playShatterSFX(isMetal) {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const freqs = isMetal ? [520, 790, 1240, 1860] : [920, 1480, 2120, 2860];
+    freqs.forEach((f, idx) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = isMetal ? "triangle" : "sine";
+      o.frequency.setValueAtTime(f + Math.random() * 90, now + idx * 0.014);
+      o.frequency.exponentialRampToValueAtTime(f * 0.62, now + 0.24 + idx * 0.03);
+      g.gain.setValueAtTime(0.055, now + idx * 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28 + idx * 0.04);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now + idx * 0.014); o.stop(now + 0.32 + idx * 0.04);
+    });
+  } catch (_) {}
+}
+
+// Extruded single-wedge 60-degree triangle prism geometry (6 of these form an exact Hexagon!)
+function createTriWedgeGeometry(radius, height) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.lineTo(radius, 0);
+  shape.lineTo(radius * Math.cos(Math.PI / 3), radius * Math.sin(Math.PI / 3));
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 1 });
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+}
+
+const HEX_R = 4.6;
+const HEX_H = 1.6;
+const hexGeo = new THREE.CylinderGeometry(HEX_R, HEX_R * 1.02, HEX_H, 6);
+const triWedgeGeo = createTriWedgeGeometry(HEX_R * 0.96, HEX_H);
+
+const worldGroup = new THREE.Group();
+scene.add(worldGroup);
+const detailGroupLOD2 = new THREE.Group(); // Shown dynamically when zoomed below 110m!
+scene.add(detailGroupLOD2);
+const mediumGroupLOD1 = new THREE.Group(); // Shown dynamically when zoomed below 290m!
+scene.add(mediumGroupLOD1);
+
+let intactHexes = [];
+let activeShards = [];
+let totalTrianglesSpawned = 0;
+
+function clearGroup(grp) {
+  while (grp.children.length > 0) grp.remove(grp.children[0]);
+}
+
+function buildTownsAndHexes() {
+  clearGroup(worldGroup); clearGroup(detailGroupLOD2); clearGroup(mediumGroupLOD1);
+  intactHexes = []; activeShards = []; totalTrianglesSpawned = 0;
+
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const roofGeo = new THREE.ConeGeometry(1, 1, 4);
+  const spireGeo = new THREE.CylinderGeometry(0.4, 1.8, 1, 6);
+  const lampPostGeo = new THREE.CylinderGeometry(0.12, 0.18, 4.5, 6);
+  const lampBulbGeo = new THREE.SphereGeometry(0.42, 8, 8);
+  const matGlow = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
+
+  for (const tc of TOWN_CENTERS) {
+    const primaryMat = tc.style === "ceramic" ? matGlazedCeramic : (tc.style === "metal" ? matBrushedMetal : matTerra);
+    const secondaryMat = tc.style === "metal" ? matGlazedCeramic : matBrushedMetal;
+    const rings = 4;
+    for (let q = -rings; q <= rings; q++) {
+      for (let r = -rings; r <= rings; r++) {
+        if (Math.abs(q + r) > rings) continue;
+        const hx = tc.x + HEX_R * 1.82 * (q + r * 0.5);
+        const hz = tc.z + HEX_R * 1.58 * r;
+        const hy = terrainHeight(hx, hz);
+
+        const isCenter = (q === 0 && r === 0);
+        const isRingEdge = (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) === rings);
+        const matChoice = (Math.abs(q + r) % 2 === 0) ? primaryMat : secondaryMat;
+
+        // Interactive destructible Hex tile
+        const hexMesh = new THREE.Mesh(hexGeo, matChoice);
+        hexMesh.position.set(hx, hy + HEX_H * 0.5, hz);
+        hexMesh.castShadow = true;
+        hexMesh.receiveShadow = true;
+        hexMesh.userData = {
+          destructibleHex: true,
+          style: tc.style,
+          mat: matChoice,
+          radius: HEX_R,
+          building: null,
+        };
+
+        // Procedural town architecture atop hexes
+        if (isCenter) {
+          // Town centerpiece monument (glazed ceramic dome or brushed titanium spire)
+          const h = tc.style === "metal" ? 28 : 19;
+          const tower = new THREE.Mesh(spireGeo, secondaryMat);
+          tower.scale.set(2.2, h, 2.2);
+          tower.position.set(hx, hy + HEX_H + h * 0.5, hz);
+          tower.castShadow = true; tower.receiveShadow = true;
+          worldGroup.add(tower);
+          hexMesh.userData.building = tower;
+        } else if (!isRingEdge && ((Math.abs(q * 3 + r * 5) % 3) !== 0)) {
+          const bw = 4.4 + ((Math.abs(q * 7 + r) % 3) * 0.8);
+          const bh = 5.5 + ((Math.abs(q * 5 + r * 3) % 5) * 2.6);
+          const house = new THREE.Mesh(boxGeo, tc.style === "metal" ? matBrushedMetal : matStucco);
+          house.scale.set(bw, bh, bw);
+          house.position.set(hx, hy + HEX_H + bh * 0.5, hz);
+          house.castShadow = true; house.receiveShadow = true;
+          worldGroup.add(house);
+
+          // Medium LOD-1 roof + trim
+          const roof = new THREE.Mesh(roofGeo, tc.style === "ceramic" ? matGlazedCeramic : matSlate);
+          roof.scale.set(bw * 0.82, 3.4, bw * 0.82);
+          roof.rotation.y = Math.PI / 4;
+          roof.position.set(hx, hy + HEX_H + bh + 1.65, hz);
+          roof.castShadow = true;
+          mediumGroupLOD1.add(roof);
+          hexMesh.userData.building = house;
+          hexMesh.userData.roof = roof;
+        } else if (isRingEdge && ((q + r) % 2 === 0)) {
+          // Street-detail LOD-2 lanterns visible as you zoom in!
+          const post = new THREE.Mesh(lampPostGeo, matBrushedMetal);
+          post.position.set(hx, hy + HEX_H + 2.25, hz);
+          const bulb = new THREE.Mesh(lampBulbGeo, matGlow);
+          bulb.position.set(hx, hy + HEX_H + 4.7, hz);
+          detailGroupLOD2.add(post, bulb);
+        }
+
+        worldGroup.add(hexMesh);
+        intactHexes.push(hexMesh);
+      }
+    }
+  }
+  updateHUDCounters();
+}
+
+function shatterHexMesh(hexMesh) {
+  const idx = intactHexes.indexOf(hexMesh);
+  if (idx === -1) return false;
+  intactHexes.splice(idx, 1);
+  worldGroup.remove(hexMesh);
+  if (hexMesh.userData.building) worldGroup.remove(hexMesh.userData.building);
+  if (hexMesh.userData.roof) mediumGroupLOD1.remove(hexMesh.userData.roof);
+
+  const origin = hexMesh.position.clone();
+  const mat = hexMesh.userData.mat;
+  playShatterSFX(mat === matBrushedMetal);
+
+  // Fracture 1 Hexagon cleanly into 6 individual 60-degree 3D triangular prisms with rigid-body tumble!
+  for (let k = 0; k < 6; k++) {
+    const ang = (k / 6) * Math.PI * 2;
+    const shard = new THREE.Mesh(triWedgeGeo, mat);
+    shard.position.copy(origin);
+    shard.rotation.y = ang;
+    shard.castShadow = true;
+    const outSpeed = 7.5 + Math.random() * 8.5;
+    const vx = Math.cos(ang + Math.PI / 6) * outSpeed;
+    const vz = -Math.sin(ang + Math.PI / 6) * outSpeed;
+    const vy = 8.0 + Math.random() * 10.0;
+    worldGroup.add(shard);
+    activeShards.push({
+      mesh: shard,
+      vx, vy, vz,
+      rx: (Math.random() - 0.5) * 6.5,
+      ry: (Math.random() - 0.5) * 6.5,
+      rz: (Math.random() - 0.5) * 6.5,
+      bounces: 0,
+      age: 0,
+    });
+    totalTrianglesSpawned += 1;
+  }
+  updateHUDCounters();
+  return true;
+}
+
+// Camera fly/orbit controller
+const camState = { target: new THREE.Vector3(0, 8, 0), yaw: 0.62, pitch: 0.54, dist: 120 };
+function syncCamera() {
+  camState.pitch = Math.max(0.14, Math.min(1.42, camState.pitch));
+  camState.dist = Math.max(22, Math.min(460, camState.dist));
+  const x = camState.target.x + Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
+  const y = camState.target.y + Math.sin(camState.pitch) * camState.dist;
+  const z = camState.target.z + Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
+  camera.position.set(x, Math.max(terrainHeight(x, z) + 4, y), z);
+  camera.lookAt(camState.target);
+}
+
+const keys = {};
+let dragging = false, lastX = 0, lastY = 0;
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "Space") shatterNearestToTarget();
+  if (e.code === "KeyR") buildTownsAndHexes();
+  if (e.code === "KeyZ") { camState.dist = camState.dist > 140 ? 48 : 260; }
+  if (e.code === "Digit1") jumpTown(0);
+  if (e.code === "Digit2") jumpTown(1);
+  if (e.code === "Digit3") jumpTown(2);
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+canvas.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  camState.yaw -= (e.clientX - lastX) * 0.005;
+  camState.pitch += (e.clientY - lastY) * 0.004;
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener("wheel", e => { camState.dist *= (e.deltaY > 0 ? 1.12 : 0.89); }, { passive: true });
+
+// Click raycast to shatter exact clicked hex into 6 triangles
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+canvas.addEventListener("click", e => {
+  mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  const hits = raycaster.intersectObjects(intactHexes, false);
+  if (hits.length > 0) shatterHexMesh(hits[0].object);
+});
+
+function shatterNearestToTarget() {
+  if (intactHexes.length === 0) return false;
+  let best = intactHexes[0], bestD = Infinity;
+  for (const h of intactHexes) {
+    const d = h.position.distanceTo(camState.target);
+    if (d < bestD) { bestD = d; best = h; }
+  }
+  return shatterHexMesh(best);
+}
+
+function jumpTown(idx) {
+  const tc = TOWN_CENTERS[idx];
+  camState.target.set(tc.x, terrainHeight(tc.x, tc.z) + 6, tc.z);
+  camState.dist = 82;
+}
+
+document.getElementById("shatterBtn").addEventListener("click", shatterNearestToTarget);
+document.getElementById("town1").addEventListener("click", () => jumpTown(0));
+document.getElementById("town2").addEventListener("click", () => jumpTown(1));
+document.getElementById("town3").addEventListener("click", () => jumpTown(2));
+document.getElementById("zoomBtn").addEventListener("click", () => { camState.dist = camState.dist > 140 ? 46 : 270; });
+const SKIES = [
+  { name: "Day", bg: 0x9bc4e6, fog: 0xa5cae8, sunCol: 0xfff1d6, sunInt: 2.1, hemiInt: 0.85 },
+  { name: "Sunset", bg: 0xd97d54, fog: 0xc97352, sunCol: 0xffa65e, sunInt: 1.85, hemiInt: 0.65 },
+  { name: "Twilight", bg: 0x0b152b, fog: 0x0d1830, sunCol: 0x6ea8ff, sunInt: 0.75, hemiInt: 0.42 },
+];
+let skyIdx = 0;
+function cycleSky() {
+  skyIdx = (skyIdx + 1) % SKIES.length;
+  const s = SKIES[skyIdx];
+  scene.background.setHex(s.bg); scene.fog.color.setHex(s.fog);
+  sun.color.setHex(s.sunCol); sun.intensity = s.sunInt; hemi.intensity = s.hemiInt;
+  document.getElementById("skyBtn").textContent = `Sky: ${s.name} (N)`;
+}
+document.getElementById("skyBtn").addEventListener("click", cycleSky);
+window.addEventListener("keydown", e => { if (e.code === "KeyN") cycleSky(); });
+// Living drifting sky-clouds & sailing harbor skiffs across the 2.4km world
+const skyClouds = [];
+const cloudM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.72 });
+for (let i = 0; i < 26; i++) {
+  const cm = new THREE.Mesh(new THREE.BoxGeometry(28 + (i % 4) * 14, 5, 16 + (i % 3) * 8), cloudM);
+  cm.position.set(((i * 97) % 1400) - 700, 145 + (i % 5) * 18, ((i * 151) % 1400) - 700);
+  scene.add(cm); skyClouds.push({ m: cm, spd: 4.5 + (i % 4) * 2.2 });
+}
+document.getElementById("rebuildBtn").addEventListener("click", buildTownsAndHexes);
+
+const altEl = document.getElementById("alt");
+const lodEl = document.getElementById("lod");
+const hexLeftEl = document.getElementById("hexLeft");
+const shardsEl = document.getElementById("shards");
+const fpsEl = document.getElementById("fps");
+
+function updateHUDCounters() {
+  hexLeftEl.textContent = String(intactHexes.length);
+  shardsEl.textContent = String(totalTrianglesSpawned);
+}
+
+// Autonomous Agent Playtest API for automated Playwright testing
+window.__AGENT_API__ = {
+  jumpTown,
+  setZoom(d) { camState.dist = d; syncCamera(); },
+  shatterCount(n) {
+    let ok = 0;
+    for (let i = 0; i < n; i++) if (shatterNearestToTarget()) ok++;
+    return ok;
+  },
+  getState() {
+    return {
+      altitude: Math.round(camera.position.y),
+      dist: Math.round(camState.dist),
+      lod: lodEl.textContent,
+      intactHexes: intactHexes.length,
+      triangleShards: totalTrianglesSpawned,
+      activePhysicsShards: activeShards.length,
+    };
+  },
+};
+
+buildTownsAndHexes();
+syncCamera();
+
+let last = performance.now(), frames = 0, fpsTimer = 0;
+function animate(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  // WASD fly relative to camera yaw
+  const moveSpd = (camState.dist * 0.9 + 30) * dt;
+  const fwd = new THREE.Vector3(-Math.sin(camState.yaw), 0, -Math.cos(camState.yaw));
+  const right = new THREE.Vector3(Math.cos(camState.yaw), 0, -Math.sin(camState.yaw));
+  if (keys["KeyW"] || keys["ArrowUp"]) camState.target.addScaledVector(fwd, moveSpd);
+  if (keys["KeyS"] || keys["ArrowDown"]) camState.target.addScaledVector(fwd, -moveSpd);
+  if (keys["KeyD"] || keys["ArrowRight"]) camState.target.addScaledVector(right, moveSpd);
+  if (keys["KeyA"] || keys["ArrowLeft"]) camState.target.addScaledVector(right, -moveSpd);
+  if (keys["KeyQ"]) camState.dist *= (1 - dt * 1.4);
+  if (keys["KeyE"]) camState.dist *= (1 + dt * 1.4);
+  camState.target.y = terrainHeight(camState.target.x, camState.target.z) + 5;
+  syncCamera();
+
+  // Dynamic LOD tier switching as camera zooms in/out
+  const alt = Math.max(0, camera.position.y - terrainHeight(camera.position.x, camera.position.z));
+  altEl.textContent = `${Math.round(alt)}m`;
+  if (camState.dist < 115) {
+    detailGroupLOD2.visible = true;
+    mediumGroupLOD1.visible = true;
+    lodEl.textContent = "LOD-2 STREET DETAIL";
+  } else if (camState.dist < 260) {
+    detailGroupLOD2.visible = false;
+    mediumGroupLOD1.visible = true;
+    lodEl.textContent = "LOD-1 REGIONAL";
+  } else {
+    detailGroupLOD2.visible = false;
+    mediumGroupLOD1.visible = false;
+    lodEl.textContent = "LOD-0 ORBITAL VISTA";
+  }
+
+  // Drift sky clouds over the multi-km valley
+  for (const cl of skyClouds) {
+    cl.m.position.x += cl.spd * dt;
+    if (cl.m.position.x > 750) cl.m.position.x = -750;
+  }
+
+  // Simulate rigid-body tumbling 3D triangular shards
+  for (let i = activeShards.length - 1; i >= 0; i--) {
+    const s = activeShards[i];
+    s.age += dt;
+    s.vy -= 26.0 * dt;
+    s.mesh.position.x += s.vx * dt;
+    s.mesh.position.y += s.vy * dt;
+    s.mesh.position.z += s.vz * dt;
+    s.mesh.rotation.x += s.rx * dt;
+    s.mesh.rotation.y += s.ry * dt;
+    s.mesh.rotation.z += s.rz * dt;
+    const floorY = terrainHeight(s.mesh.position.x, s.mesh.position.z) + 0.5;
+    if (s.mesh.position.y < floorY) {
+      s.mesh.position.y = floorY;
+      s.vy = -s.vy * 0.42;
+      s.vx *= 0.72; s.vz *= 0.72;
+      s.rx *= 0.65; s.ry *= 0.65; s.rz *= 0.65;
+      s.bounces += 1;
+    }
+    if (s.age > 14.0) {
+      worldGroup.remove(s.mesh);
+      activeShards.splice(i, 1);
+    }
+  }
+
+  frames++; fpsTimer += dt;
+  if (fpsTimer >= 0.5) {
+    fpsEl.textContent = String(Math.round(frames / fpsTimer));
+    frames = 0; fpsTimer = 0;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
