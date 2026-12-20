@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Content Studio: SVG Carousel, Thread Splitter &amp; Draft Scorer | Teleion Labs</title>
+  <meta name="description" content="Zero-signup, zero-cookie, offline-capable interactive Content Studio: live 1080x1350 vector SVG carousel previewer, word-boundary X/Bluesky thread splitter (draft_only), and analog 0-100 modeled hook, clarity, grounding, and risk scorer.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/content-studio/">
+  <meta property="og:title" content="Content Studio: SVG Carousel, Thread Splitter &amp; Draft Scorer | Teleion Labs">
+  <meta property="og:description" content="Live 1080x1350 SVG carousel builder, 260/280-char word-boundary thread splitter (draft_only), and analog 0-100 modeled scorer. Zero cookies, zero uploads.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/content-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --rule:#ced8d1;
+      --green:#006951;
+      --green-soft:#e7f3ec;
+      --amber:#8a4d00;
+      --amber-soft:#fef3c7;
+      --red:#9f1239;
+      --red-soft:#ffe4e6;
+      --white:#fff;
+      --soft:#f1f5f2;
+      --radius-sm:4px;
+      --radius-md:6px;
+      --radius-lg:8px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font:15px/1.55 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    }
+    header,main,footer{width:min(1180px,94%);margin:auto}
+    header{
+      padding:1.1rem 0;
+      border-bottom:1px solid var(--rule);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:1rem;
+    }
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    header a:hover{text-decoration:underline}
+    a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+      outline:2px solid var(--green);
+      outline-offset:2px;
+    }
+    h1{
+      font:400 clamp(1.85rem,3.6vw,2.55rem)/1.12 Charter,Georgia,serif;
+      margin:1.5rem 0 .45rem;
+      letter-spacing:-0.015em;
+      text-wrap:balance;
+    }
+    h2{
+      font:400 1.28rem/1.25 Charter,Georgia,serif;
+      margin:0 0 .5rem;
+    }
+    h3{
+      font:600 .95rem/1.3 system-ui,-apple-system,sans-serif;
+      margin:0 0 .4rem;
+    }
+    .muted{color:var(--muted)}
+    .mono{
+      font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+      font-variant-numeric:tabular-nums;
+    }
+    .hero-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin:.75rem 0 1rem;
+      align-items:center;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      padding:.18rem .55rem;
+      border-radius:var(--radius-sm);
+      font-size:.76rem;
+      font-weight:700;
+      letter-spacing:.02em;
+      background:var(--soft);
+      color:var(--ink);
+      border:1px solid var(--rule);
+      white-space:nowrap;
+    }
+    .badge.ok{background:var(--green-soft);color:var(--green);border-color:#b7dcc7}
+    .badge.warn{background:var(--amber-soft);color:var(--amber);border-color:#f3d27d}
+    .badge.risk{background:var(--red-soft);color:var(--red);border-color:#f9b4c2}
+    .notice{
+      background:var(--soft);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.75rem 1rem;
+      margin:1rem 0 1.4rem;
+      font-size:.9rem;
+    }
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.6rem;
+      align-items:center;
+      margin:0 0 1.2rem;
+    }
+    .btn{
+      appearance:none;
+      background:var(--green);
+      color:#fff;
+      border:1px solid var(--green);
+      padding:.52rem .92rem;
+      border-radius:var(--radius-md);
+      cursor:pointer;
+      font:600 .88rem/1.2 system-ui,-apple-system,sans-serif;
+      transition:background-color 140ms cubic-bezier(.23,1,.32,1),border-color 140ms cubic-bezier(.23,1,.32,1),color 140ms cubic-bezier(.23,1,.32,1);
+    }
+    .btn:hover{background:#00523f;border-color:#00523f}
+    .btn:disabled{opacity:.48;cursor:not-allowed}
+    .btn.sec{
+      background:var(--white);
+      color:var(--ink);
+      border:1px solid var(--rule);
+    }
+    .btn.sec:hover{background:var(--soft);border-color:#9fb2a7}
+    .btn.sm{padding:.36rem .7rem;font-size:.82rem}
+    .section{
+      background:var(--white);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-lg);
+      padding:1.25rem;
+      margin-bottom:1.25rem;
+      min-width:0;
+    }
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      flex-wrap:wrap;
+      gap:.6rem;
+      margin-bottom:.9rem;
+      padding-bottom:.65rem;
+      border-bottom:1px solid var(--rule);
+    }
+    .studio-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+      gap:1.25rem;
+      align-items:start;
+    }
+    @media(max-width:900px){
+      .studio-grid{grid-template-columns:minmax(0,1fr)}
+    }
+    .field{margin-bottom:.85rem;min-width:0}
+    .field-row{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:.75rem;
+      min-width:0;
+    }
+    label{
+      display:block;
+      font-size:.82rem;
+      font-weight:600;
+      color:var(--muted);
+      margin-bottom:.28rem;
+    }
+    input[type=text],select,textarea{
+      width:100%;
+      padding:.52rem .66rem;
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      background:var(--white);
+      color:var(--ink);
+      font:400 .92rem/1.45 system-ui,-apple-system,sans-serif;
+    }
+    textarea{resize:vertical;min-height:110px}
+    textarea.compact{min-height:76px}
+    .preview-shell{
+      background:var(--soft);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.85rem;
+      min-width:0;
+    }
+    .svg-frame{
+      width:100%;
+      max-width:440px;
+      margin:0 auto;
+      aspect-ratio:4 / 5;
+      border:1px solid var(--rule);
+      border-radius:var(--radius-sm);
+      overflow:hidden;
+      background:#fff;
+    }
+    .svg-frame svg{
+      display:block;
+      width:100%;
+      height:100%;
+    }
+    .carousel-nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-top:.85rem;
+    }
+    .slide-dots{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.35rem;
+      align-items:center;
+    }
+    .dot-btn{
+      appearance:none;
+      min-width:30px;
+      height:30px;
+      padding:0 .45rem;
+      border-radius:var(--radius-sm);
+      border:1px solid var(--rule);
+      background:var(--white);
+      color:var(--ink);
+      font:600 .78rem/1 ui-monospace,"SFMono-Regular",Menlo,monospace;
+      cursor:pointer;
+      transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease;
+    }
+    .dot-btn.active{
+      background:var(--green);
+      color:#fff;
+      border-color:var(--green);
+    }
+    .preview-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-top:.75rem;
+      justify-content:center;
+    }
+    .palette-swatches{
+      display:flex;
+      gap:.35rem;
+      margin-top:.4rem;
+      align-items:center;
+      font-size:.78rem;
+      color:var(--muted);
+    }
+    .swatch{
+      width:16px;
+      height:16px;
+      border-radius:3px;
+      border:1px solid rgba(0,0,0,.18);
+      display:inline-block;
+    }
+    .two-col{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:1.25rem;
+      align-items:start;
+    }
+    @media(max-width:940px){
+      .two-col{grid-template-columns:minmax(0,1fr)}
+    }
+    .posts-list{
+      display:grid;
+      gap:.75rem;
+      margin-top:.85rem;
+      min-width:0;
+    }
+    .post-card{
+      background:var(--paper);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.8rem .9rem;
+      min-width:0;
+    }
+    .post-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:.45rem;
+      margin-bottom:.45rem;
+    }
+    .post-body{
+      margin:0 0 .6rem;
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-size:.92rem;
+      line-height:1.48;
+      color:var(--ink);
+    }
+    .counters{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.4rem;
+      align-items:center;
+    }
+    .score-summary{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+      gap:.65rem;
+      margin-bottom:1rem;
+    }
+    .kpi{
+      background:var(--soft);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.65rem .75rem;
+      min-width:0;
+    }
+    .kpi .kpi-label{
+      font-size:.76rem;
+      font-weight:600;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .kpi .kpi-val{
+      font:700 1.45rem/1.2 ui-monospace,"SFMono-Regular",Menlo,monospace;
+      font-variant-numeric:tabular-nums;
+      margin-top:.15rem;
+    }
+    .metric-row{
+      margin-bottom:.78rem;
+      min-width:0;
+    }
+    .metric-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:.5rem;
+      font-size:.86rem;
+      margin-bottom:.25rem;
+      flex-wrap:wrap;
+    }
+    .meter{
+      height:9px;
+      background:#e5ece7;
+      border-radius:4px;
+      overflow:hidden;
+    }
+    .meter>span{
+      display:block;
+      height:100%;
+      background:var(--green);
+      transition:width 150ms cubic-bezier(.23,1,.32,1);
+    }
+    .meter.warn>span{background:#b4690e}
+    .meter.risk>span{background:var(--red)}
+    .signals-box{
+      background:var(--paper);
+      border:1px solid var(--rule);
+      border-radius:var(--radius-md);
+      padding:.75rem .9rem;
+      margin-top:.85rem;
+      font-size:.86rem;
+    }
+    .chip-wrap{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.35rem;
+      margin-top:.4rem;
+    }
+    .check-inline{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      font-size:.85rem;
+      font-weight:600;
+      color:var(--ink);
+      margin:0;
+      cursor:pointer;
+    }
+    .check-inline input{width:auto;margin:0}
+    .status-line{
+      font-size:.8rem;
+      color:var(--muted);
+      margin-top:.45rem;
+      text-align:center;
+      min-height:1.2em;
+    }
+    footer{
+      padding:1.4rem 0 2.4rem;
+      border-top:1px solid var(--rule);
+      font-size:.85rem;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:.75rem;
+    }
+    footer a{color:var(--green);text-decoration:none}
+    code{
+      background:var(--soft);
+      padding:.08rem .28rem;
+      border-radius:3px;
+      font-size:.85em;
+      font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;
+    }
+    @media(prefers-reduced-motion:reduce){
+      *{transition:none!important}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/">&larr; All Playgrounds</a>
+    <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
+      <a href="/playgrounds/claim-checker/">Claim Checker</a>
+      <a href="https://benchmarks.teleionlabs.com/portfolio/">Portfolio</a>
+      <a href="https://teleionlabs.com/">Teleion Labs</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Content Studio Playground</h1>
+    <p class="muted" style="max-width:74ch;margin:0">Draft crisp <code>1080x1350</code> vector SVG carousels, split long copy into word-boundary social threads, and inspect real-time analog <code>0-100</code> editorial signals entirely inside your browser.</p>
+
+    <div class="hero-meta">
+      <span class="badge ok">Zero Signup</span>
+      <span class="badge ok">Zero Cookies</span>
+      <span class="badge ok">Offline-Capable</span>
+      <span class="badge warn">draft_only &middot; Zero Auto-Post</span>
+      <span class="badge">Scores: modeled</span>
+    </div>
+
+    <div class="notice">
+      <strong>Local-only epistemic notice:</strong> Every SVG render, thread split, and score runs deterministically in client-side JavaScript with zero uploads, zero external fonts or CDNs, and zero platform posting. All <code>0-100</code> scores below are <strong>modeled</strong> heuristic priors (uncalibrated until paired with real human-review or audience outcomes).
+    </div>
+
+    <div class="toolbar" aria-label="Sample presets">
+      <button type="button" class="btn sec sm" id="loadGroundedBtn">Load Grounded Sample</button>
+      <button type="button" class="btn sec sm" id="loadHypeBtn">Load High-Hype Sample (Stress Test)</button>
+      <button type="button" class="btn sec sm" id="syncThreadBtn">Sync Carousel &rarr; Thread Draft</button>
+      <button type="button" class="btn sec sm" id="clearAllBtn">Clear Fields</button>
+    </div>
+
+    <section class="section" aria-labelledby="carouselHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="carouselHeading">1. Live 1080x1350 Vector SVG Carousel</h2>
+          <p class="muted" style="margin:0;font-size:.88rem">Edits update standalone vector XML in real time. Safe margins, hairline framing, and wrapped typography export cleanly at any resolution.</p>
+        </div>
+        <span class="badge" id="slideCountBadge">1 / 1 slides</span>
+      </div>
+
+      <div class="studio-grid">
+        <div>
+          <div class="field-row">
+            <div class="field">
+              <label for="seriesInput">Series Tag / Kicker</label>
+              <input id="seriesInput" type="text" maxlength="60" placeholder="ENGINEERING NOTE">
+            </div>
+            <div class="field">
+              <label for="handleInput">Attribution Handle</label>
+              <input id="handleInput" type="text" maxlength="48" placeholder="@yourhandle">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="headlineInput">Cover Headline</label>
+            <input id="headlineInput" type="text" maxlength="160" placeholder="Write a concrete, specific headline">
+          </div>
+
+          <div class="field">
+            <label for="subtitleInput">Cover Deck / Context (optional)</label>
+            <textarea id="subtitleInput" class="compact" placeholder="One or two concise sentences explaining scope or takeaway"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="bulletsInput">Slide Points (one point per line; auto-paginated across slides)</label>
+            <textarea id="bulletsInput" placeholder="First point with concrete detail or ratio...&#10;Second point citing a primary specification...&#10;Third point noting a clear limitation..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="ctaInput">Closing CTA Slide Headline</label>
+            <input id="ctaInput" type="text" maxlength="140" placeholder="Inspect the draft checklist before publishing.">
+          </div>
+
+          <div class="field">
+            <label for="citationInput">Primary Source Citation (optional, rendered on closing slide &amp; scored)</label>
+            <input id="citationInput" type="text" maxlength="200" placeholder="Source: RFC 8785 (https://www.rfc-editor.org/rfc/rfc8785)">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="paletteSel">Editorial Palette</label>
+              <select id="paletteSel"></select>
+              <div class="palette-swatches" id="paletteSwatches" aria-live="polite"></div>
+            </div>
+            <div class="field">
+              <label for="perSlideSel">Points per Content Slide</label>
+              <select id="perSlideSel">
+                <option value="2">2 points per slide (airy)</option>
+                <option value="3" selected>3 points per slide (balanced)</option>
+                <option value="4">4 points per slide (compact)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-shell" aria-label="SVG carousel preview">
+          <div class="svg-frame" id="svgFrame" tabindex="0" aria-label="Current 1080 by 1350 SVG slide preview. Use Left and Right arrow keys to change slides."></div>
+          <div class="carousel-nav">
+            <button type="button" class="btn sec sm" id="prevSlideBtn">&larr; Prev</button>
+            <div class="slide-dots" id="slideDots" aria-label="Slide selector"></div>
+            <button type="button" class="btn sec sm" id="nextSlideBtn">Next &rarr;</button>
+          </div>
+          <div class="preview-actions">
+            <button type="button" class="btn sm" id="downloadSvgBtn">Download Current SVG (1080x1350)</button>
+            <button type="button" class="btn sec sm" id="copySvgBtn">Copy SVG Markup</button>
+          </div>
+          <div class="status-line" id="svgStatus" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="section" aria-labelledby="threadHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="threadHeading">2. Word-Boundary Thread Splitter</h2>
+            <p class="muted" style="margin:0;font-size:.86rem">Never breaks words mid-token unless one unbroken token exceeds the budget. Copy drafts manually.</p>
+          </div>
+          <span class="badge warn">draft_only &middot; no auto-post</span>
+        </div>
+
+        <div class="field">
+          <label for="threadInput">Thread Draft Text</label>
+          <textarea id="threadInput" style="min-height:165px" placeholder="Paste or compose a longer post. Blank lines preserve paragraph breaks."></textarea>
+        </div>
+
+        <div class="field-row" style="align-items:end">
+          <div class="field" style="margin-bottom:0">
+            <label for="budgetSel">Split Target Budget</label>
+            <select id="budgetSel">
+              <option value="260" selected>260 chars (Bluesky compact target)</option>
+              <option value="280">280 chars (X standard limit)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;display:flex;align-items:center;gap:.8rem;padding-bottom:.42rem;flex-wrap:wrap">
+            <label class="check-inline">
+              <input type="checkbox" id="numberPostsChk" checked>
+              Append <code>i/N</code>
+            </label>
+            <button type="button" class="btn sec sm" id="copyAllThreadBtn">Copy All Drafts</button>
+          </div>
+        </div>
+
+        <div class="status-line" id="threadSummary" style="text-align:left;margin-top:.7rem" aria-live="polite"></div>
+        <div class="posts-list" id="postsList"></div>
+      </section>
+
+      <section class="section" aria-labelledby="scorerHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="scorerHeading">3. Analog 0-100 Editorial Scorer</h2>
+            <p class="muted" style="margin:0;font-size:.86rem">Real-time hype-term detector and source-citation grounding bonus over your live text.</p>
+          </div>
+          <span class="badge">modeled</span>
+        </div>
+
+        <div class="field">
+          <label for="scoreScopeSel">Evaluate Scope</label>
+          <select id="scoreScopeSel">
+            <option value="combined" selected>Combined (Carousel + Thread Draft)</option>
+            <option value="carousel">Carousel Copy Only</option>
+            <option value="thread">Thread Draft Only</option>
+          </select>
+        </div>
+
+        <div class="score-summary" aria-live="polite">
+          <div class="kpi">
+            <div class="kpi-label">Fit (modeled)</div>
+            <div class="kpi-val" id="overallScore">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Words</div>
+            <div class="kpi-val" id="wordCountVal">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Status Band</div>
+            <div style="margin-top:.32rem"><span class="badge" id="overallBand">modeled</span></div>
+          </div>
+        </div>
+
+        <div id="metricBars"></div>
+
+        <div class="signals-box">
+          <h3>Detected Hype &amp; Risk Signals</h3>
+          <div class="muted" style="font-size:.82rem">Flags inflated claims, absolute wording, ungrounded stats, excessive caps, or exclamation bursts.</div>
+          <div class="chip-wrap" id="riskChips"></div>
+        </div>
+
+        <div class="signals-box">
+          <h3>Detected Grounding &amp; Citation Signals</h3>
+          <div class="muted" style="font-size:.82rem">Credits URLs, standard IDs (RFC/ISO/DOI/arXiv), parenthetical citations, ratios, and explicit scope caveats.</div>
+          <div class="chip-wrap" id="groundChips"></div>
+        </div>
+
+        <div class="signals-box">
+          <h3>Revision Notes (modeled heuristic)</h3>
+          <ul id="revisionNotes" style="margin:.35rem 0 0;padding-left:1.2rem;font-size:.84rem;color:var(--ink)"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Built for offline, zero-cookie editorial drafting. Zero external CDNs, zero analytics, zero auto-posting.</span>
+    <span><a href="/playgrounds/">Playgrounds Hub</a> &middot; <a href="/">Taylor Amarel</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CONTENT_STUDIO_GRID = {
+        schema_id: "universal.content_studio_grid.v1",
+        generation: 1,
+        svg: {
+          width: 1080,
+          height: 1350,
+          margin_x: 84,
+          margin_y: 84,
+          frame_inset: 44,
+          header_y: 132,
+          header_rule_y: 162,
+          footer_y: 1246,
+          footer_rule_y: 1196,
+          corner_tick: 16,
+          title_font_sizes: [78, 66, 56, 48],
+          title_line_height_ratio: 1.12,
+          subtitle_font_size: 36,
+          subtitle_line_height_ratio: 1.38,
+          bullet_font_sizes: [38, 34, 30],
+          bullet_line_height_ratio: 1.34,
+          cta_font_sizes: [68, 56, 46],
+          cta_line_height_ratio: 1.14,
+          tag_font_size: 22,
+          meta_font_size: 21,
+          citation_font_size: 22,
+          max_title_lines: 6,
+          max_subtitle_lines: 6,
+          max_bullet_lines: 5,
+          max_cta_lines: 5,
+          max_citation_lines: 3,
+          serif_avg_char_ratio: 0.54,
+          sans_avg_char_ratio: 0.53,
+          mono_avg_char_ratio: 0.60,
+          bold_width_multiplier: 1.07,
+          upper_width_multiplier: 1.18,
+          narrow_width_multiplier: 0.54,
+          wide_width_multiplier: 1.32,
+          space_width_multiplier: 0.54,
+          bullet_gap_px: 38,
+          bullet_text_indent_px: 76,
+          progress_bar_height: 6,
+          stroke_thin: 2,
+          stroke_accent: 4,
+          default_bullets_per_slide: 3
+        },
+        thread: {
+          bluesky_limit: 260,
+          x_limit: 280,
+          warn_fraction: 0.90,
+          min_reserve_space: 2
+        },
+        scorer: {
+          scale_min: 0,
+          scale_max: 100,
+          hook_ideal_min_words: 7,
+          hook_ideal_max_words: 22,
+          hook_base: 46,
+          hook_length_bonus: 18,
+          hook_number_bonus: 12,
+          hook_question_bonus: 10,
+          hook_contrast_bonus: 10,
+          hook_action_bonus: 8,
+          hook_hype_penalty_each: 9,
+          clarity_base: 58,
+          clarity_ideal_sentence_min: 8,
+          clarity_ideal_sentence_max: 20,
+          clarity_sentence_bonus: 20,
+          clarity_sentence_penalty_per_word: 1.8,
+          clarity_long_word_threshold: 11,
+          clarity_long_word_penalty_cap: 18,
+          clarity_structure_bonus: 12,
+          clarity_lexical_bonus_max: 10,
+          grounding_base: 24,
+          grounding_url_bonus: 22,
+          grounding_spec_bonus: 18,
+          grounding_cite_bonus: 14,
+          grounding_ratio_bonus: 14,
+          grounding_quote_bonus: 10,
+          grounding_caveat_bonus: 10,
+          grounding_source_label_bonus: 10,
+          risk_base: 8,
+          risk_hype_each: 14,
+          risk_absolute_each: 8,
+          risk_exclaim_each: 6,
+          risk_allcaps_each: 7,
+          risk_ungrounded_number_penalty: 18,
+          risk_low_grounding_penalty: 10,
+          risk_low_grounding_threshold: 35,
+          fit_weights: {
+            hook: 0.25,
+            clarity: 0.25,
+            grounding: 0.28,
+            safety: 0.22
+          },
+          band_ready_min: 72,
+          band_revise_min: 48,
+          risk_high_min: 55,
+          risk_mid_min: 28,
+          allcaps_min_len: 4
+        },
+        palettes: [
+          {
+            id: "editorial_forest",
+            label: "Editorial Forest",
+            bg: "#fbfaf6",
+            ink: "#112f34",
+            muted: "#475f61",
+            accent: "#006951",
+            rule: "#ced8d1",
+            soft: "#eef4f0",
+            ctaBg: "#112f34",
+            ctaInk: "#fbfaf6",
+            ctaMuted: "#bdd3ce",
+            ctaAccent: "#6ee7b7",
+            ctaRule: "#2a5258"
+          },
+          {
+            id: "ink_parchment",
+            label: "Ink & Parchment",
+            bg: "#f7f6f3",
+            ink: "#18181b",
+            muted: "#57534e",
+            accent: "#1b365d",
+            rule: "#d6d3c9",
+            soft: "#efede7",
+            ctaBg: "#1b365d",
+            ctaInk: "#f7f6f3",
+            ctaMuted: "#c8d6ea",
+            ctaAccent: "#93c5fd",
+            ctaRule: "#355482"
+          },
+          {
+            id: "dark_editorial",
+            label: "Dark Editorial",
+            bg: "#101d20",
+            ink: "#f2f5f3",
+            muted: "#a6bbb8",
+            accent: "#4fd1a5",
+            rule: "#294044",
+            soft: "#18292d",
+            ctaBg: "#006951",
+            ctaInk: "#fbfaf6",
+            ctaMuted: "#d1fae5",
+            ctaAccent: "#fbfaf6",
+            ctaRule: "#2a8c74"
+          },
+          {
+            id: "warm_archive",
+            label: "Warm Archive",
+            bg: "#faf6ee",
+            ink: "#231d17",
+            muted: "#5d5247",
+            accent: "#8f4f00",
+            rule: "#dcd2c2",
+            soft: "#f1eadc",
+            ctaBg: "#231d17",
+            ctaInk: "#faf6ee",
+            ctaMuted: "#d9cbb8",
+            ctaAccent: "#f5be6b",
+            ctaRule: "#473c31"
+          },
+          {
+            id: "crisp_monograph",
+            label: "Crisp Monograph",
+            bg: "#ffffff",
+            ink: "#141414",
+            muted: "#52525b",
+            accent: "#141414",
+            rule: "#d4d4d8",
+            soft: "#f4f4f5",
+            ctaBg: "#141414",
+            ctaInk: "#ffffff",
+            ctaMuted: "#d4d4d8",
+            ctaAccent: "#e4e4e7",
+            ctaRule: "#3f3f46"
+          }
+        ],
+        hype_terms: [
+          "guaranteed", "guarantee", "100%", "10x", "100x", "game-changer",
+          "game changer", "revolutionary", "miracle", "overnight", "effortless",
+          "secret hack", "secret trick", "zero risk", "risk-free", "bulletproof",
+          "unstoppable", "instant results", "explodes", "explode", "viral",
+          "crush it", "no catch", "mind-blowing", "mind blowing", "insane",
+          "cutting-edge", "world-class", "magic", "flawless", "unbeatable",
+          "seamless", "groundbreaking", "destroy your competition"
+        ],
+        absolute_terms: [
+          "always", "never fails", "everyone knows", "nobody", "proves beyond",
+          "undeniably", "literally impossible", "completely solves", "forever"
+        ],
+        caveat_terms: [
+          "modeled", "estimated", "measured", "sample", "limitation", "caveat",
+          "uncalibrated", "scope", "observed", "approx", "baseline", "draft_only",
+          "pilot", "preliminary", "uncertain"
+        ],
+        contrast_terms: [
+          "instead", "without", "before", "rather than", "versus", "vs.", "but",
+          "fails when", "differs", "hidden", "unless"
+        ],
+        action_terms: [
+          "check", "compare", "inspect", "verify", "split", "test", "review",
+          "measure", "audit", "read", "run", "export"
+        ],
+        samples: {
+          grounded: {
+            series: "VERIFICATION NOTES",
+            handle: "@teleionlabs",
+            headline: "Why two identical JSON files can fail SHA-256 checks",
+            subtitle: "Whitespace, key order, and float serialization change raw bytes even when parsed meaning stays identical.",
+            bullets: [
+              "Key order drift: Python dict insertion order and JavaScript object sorting can diverge without canonical rules.",
+              "Number formatting: 1, 1.0, and 1e0 serialize differently across runtimes; RFC 8785 enforces IEEE-754 output rules.",
+              "Duplicate keys: silent last-writer-wins parsers can drop earlier values instead of rejecting malformed payloads.",
+              "Scope caveat: canonical digests verify byte identity only; they do not prove source truth or empirical calibration.",
+              "Audit step: compare canonical outputs across 3/3 runtimes and record both input and canonical SHA-256 hashes."
+            ],
+            cta: "Test payloads offline with the JCS Canonicalizer before signing.",
+            citation: "Source: RFC 8785 (https://www.rfc-editor.org/rfc/rfc8785) | mode: modeled notes",
+            palette: "editorial_forest",
+            perSlide: "3",
+            thread: "Why do two identical JSON payloads sometimes produce different SHA-256 hashes?\n\nKey order, whitespace, and numeric formatting (1 vs 1.0 vs 1e0) change raw bytes even when parsed meaning matches.\n\nRFC 8785 fixes this with UTF-16 code-unit key sorting and deterministic IEEE-754 number output: https://www.rfc-editor.org/rfc/rfc8785\n\nImportant caveat: a canonical hash proves byte consistency across 3/3 parsers, not factual truth. Inspect duplicate keys and source provenance separately."
+          },
+          hype: {
+            series: "GROWTH THREAD",
+            handle: "@example_draft",
+            headline: "This INSANE secret hack guarantees 10x VIRAL reach overnight!!",
+            subtitle: "Stop wasting time! Our revolutionary world-class system is completely bulletproof with zero risk!!",
+            bullets: [
+              "Guaranteed overnight explosion across every platform with effortless automation and no catch!!",
+              "99% of teams fail because nobody knows this mind-blowing cutting-edge trick!",
+              "Destroy your competition instantly with flawless results that never fail!"
+            ],
+            cta: "Start right now for 100% unbeatable instant results!!",
+            citation: "",
+            palette: "warm_archive",
+            perSlide: "3",
+            thread: "This INSANE secret hack guarantees 10x VIRAL results overnight!! 99% of creators miss this revolutionary, effortless, bulletproof framework. Zero risk, no catch, ALWAYS works forever! Try it right now and watch your metrics explode!!"
+          }
+        }
+      };
+
+      const el = {
+        seriesInput: document.getElementById("seriesInput"),
+        handleInput: document.getElementById("handleInput"),
+        headlineInput: document.getElementById("headlineInput"),
+        subtitleInput: document.getElementById("subtitleInput"),
+        bulletsInput: document.getElementById("bulletsInput"),
+        ctaInput: document.getElementById("ctaInput"),
+        citationInput: document.getElementById("citationInput"),
+        paletteSel: document.getElementById("paletteSel"),
+        paletteSwatches: document.getElementById("paletteSwatches"),
+        perSlideSel: document.getElementById("perSlideSel"),
+        svgFrame: document.getElementById("svgFrame"),
+        slideCountBadge: document.getElementById("slideCountBadge"),
+        slideDots: document.getElementById("slideDots"),
+        prevSlideBtn: document.getElementById("prevSlideBtn"),
+        nextSlideBtn: document.getElementById("nextSlideBtn"),
+        downloadSvgBtn: document.getElementById("downloadSvgBtn"),
+        copySvgBtn: document.getElementById("copySvgBtn"),
+        svgStatus: document.getElementById("svgStatus"),
+        threadInput: document.getElementById("threadInput"),
+        budgetSel: document.getElementById("budgetSel"),
+        numberPostsChk: document.getElementById("numberPostsChk"),
+        copyAllThreadBtn: document.getElementById("copyAllThreadBtn"),
+        threadSummary: document.getElementById("threadSummary"),
+        postsList: document.getElementById("postsList"),
+        scoreScopeSel: document.getElementById("scoreScopeSel"),
+        overallScore: document.getElementById("overallScore"),
+        wordCountVal: document.getElementById("wordCountVal"),
+        overallBand: document.getElementById("overallBand"),
+        metricBars: document.getElementById("metricBars"),
+        riskChips: document.getElementById("riskChips"),
+        groundChips: document.getElementById("groundChips"),
+        revisionNotes: document.getElementById("revisionNotes"),
+        loadGroundedBtn: document.getElementById("loadGroundedBtn"),
+        loadHypeBtn: document.getElementById("loadHypeBtn"),
+        syncThreadBtn: document.getElementById("syncThreadBtn"),
+        clearAllBtn: document.getElementById("clearAllBtn")
+      };
+
+      const state = {
+        slideIndex: 0,
+        slides: [],
+        svgs: [],
+        threadPosts: []
+      };
+
+      function clamp(val, lo, hi) {
+        return Math.max(lo, Math.min(hi, val));
+      }
+
+      function charLen(str) {
+        return Array.from(String(str || "")).length;
+      }
+
+      function escapeXml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getPalette(id) {
+        return CONTENT_STUDIO_GRID.palettes.find(p => p.id === id) || CONTENT_STUDIO_GRID.palettes[0];
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + String(n) : String(n);
+      }
+
+      function estimateTextWidth(text, fontSize, family, isBold) {
+        const g = CONTENT_STUDIO_GRID.svg;
+        const baseRatio = family === "serif"
+          ? g.serif_avg_char_ratio
+          : family === "mono"
+            ? g.mono_avg_char_ratio
+            : g.sans_avg_char_ratio;
+        const boldMult = isBold ? g.bold_width_multiplier : 1;
+        let width = 0;
+        for (const ch of String(text || "")) {
+          let mult = 1;
+          if (family !== "mono") {
+            if (ch === " ") mult = g.space_width_multiplier;
+            else if ("ilIjt.,;:'!|()[]".indexOf(ch) >= 0) mult = g.narrow_width_multiplier;
+            else if ("mwMW@%&".indexOf(ch) >= 0) mult = g.wide_width_multiplier;
+            else if (ch >= "A" && ch <= "Z") mult = g.upper_width_multiplier;
+          }
+          width += fontSize * baseRatio * boldMult * mult;
+        }
+        return width;
+      }
+
+      function wrapLines(text, maxWidth, fontSize, family, isBold, maxLines) {
+        const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+        if (!cleaned) return [];
+        const words = cleaned.split(" ");
+        const lines = [];
+        let current = "";
+
+        for (const rawWord of words) {
+          let word = rawWord;
+          const candidate = current ? current + " " + word : word;
+          if (estimateTextWidth(candidate, fontSize, family, isBold) <= maxWidth) {
+            current = candidate;
+            continue;
+          }
+          if (current) {
+            lines.push(current);
+            current = "";
+          }
+          if (estimateTextWidth(word, fontSize, family, isBold) <= maxWidth) {
+            current = word;
+          } else {
+            let chunk = "";
+            for (const ch of Array.from(word)) {
+              if (chunk && estimateTextWidth(chunk + ch, fontSize, family, isBold) > maxWidth) {
+                lines.push(chunk);
+                chunk = ch;
+              } else {
+                chunk += ch;
+              }
+            }
+            current = chunk;
+          }
+        }
+        if (current) lines.push(current);
+
+        if (maxLines > 0 && lines.length > maxLines) {
+          const kept = lines.slice(0, maxLines);
+          let tail = kept[maxLines - 1];
+          const chars = Array.from(tail);
+          while (chars.length > 1 && estimateTextWidth(chars.join("") + "...", fontSize, family, isBold) > maxWidth) {
+            chars.pop();
+          }
+          kept[maxLines - 1] = chars.join("").replace(/[.,;:\s]+$/, "") + "...";
+          return kept;
+        }
+        return lines;
+      }
+
+      function fitFontSize(text, maxWidth, sizes, family, isBold, maxLines) {
+        for (const size of sizes) {
+          const lines = wrapLines(text, maxWidth, size, family, isBold, 0);
+          if (lines.length <= maxLines) {
+            return { fontSize: size, lines: lines };
+          }
+        }
+        const smallest = sizes[sizes.length - 1];
+        return {
+          fontSize: smallest,
+          lines: wrapLines(text, maxWidth, smallest, family, isBold, maxLines)
+        };
+      }
+
+      function svgFrameCorners(p) {
+        const g = CONTENT_STUDIO_GRID.svg;
+        const x1 = g.frame_inset;
+        const y1 = g.frame_inset;
+        const x2 = g.width - g.frame_inset;
+        const y2 = g.height - g.frame_inset;
+        const t = g.corner_tick;
+        return [
+          `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="${p.rule}" stroke-width="${g.stroke_thin}"/>`,
+          `<path d="M ${x1} ${y1 + t} L ${x1} ${y1} L ${x1 + t} ${y1}" fill="none" stroke="${p.accent}" stroke-width="${g.stroke_accent}"/>`,
+          `<path d="M ${x2 - t} ${y1} L ${x2} ${y1} L ${x2} ${y1 + t}" fill="none" stroke="${p.accent}" stroke-width="${g.stroke_accent}"/>`,
+          `<path d="M ${x1} ${y2 - t} L ${x1} ${y2} L ${x1 + t} ${y2}" fill="none" stroke="${p.accent}" stroke-width="${g.stroke_accent}"/>`,
+          `<path d="M ${x2 - t} ${y2} L ${x2} ${y2} L ${x2} ${y2 - t}" fill="none" stroke="${p.accent}" stroke-width="${g.stroke_accent}"/>`
+        ].join("");
+      }
+
+      function svgTextBlock(lines, x, startY, fontSize, lineHeightRatio, attrs) {
+        const step = Math.round(fontSize * lineHeightRatio);
+        return lines.map((line, idx) =>
+          `<text x="${x}" y="${startY + idx * step}" ${attrs}>${escapeXml(line)}</text>`
+        ).join("");
+      }
+
+      function svgHeaderFooter(slideNum, totalSlides, tag, handle, palette, isDarkCta) {
+        const g = CONTENT_STUDIO_GRID.svg;
+        const ink = isDarkCta ? palette.ctaInk : palette.ink;
+        const muted = isDarkCta ? palette.ctaMuted : palette.muted;
+        const accent = isDarkCta ? palette.ctaAccent : palette.accent;
+        const rule = isDarkCta ? palette.ctaRule : palette.rule;
+        const innerW = g.width - g.margin_x * 2;
+        const safeTag = (tag || "CONTENT STUDIO").toUpperCase();
+        const safeHandle = handle || "draft_only";
+        const counter = `${pad2(slideNum)} / ${pad2(totalSlides)}`;
+        const progressW = totalSlides > 1 ? Math.round((slideNum / totalSlides) * innerW) : innerW;
+        const swipeLabel = slideNum < totalSlides ? "NEXT ->" : "DRAFT ONLY";
+
+        return [
+          `<text x="${g.margin_x}" y="${g.header_y}" fill="${accent}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.tag_font_size}" font-weight="700" letter-spacing="2.2">${escapeXml(safeTag)}</text>`,
+          `<text x="${g.width - g.margin_x}" y="${g.header_y}" text-anchor="end" fill="${muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.tag_font_size}" font-weight="600" letter-spacing="1.4">${escapeXml(counter)}</text>`,
+          `<line x1="${g.margin_x}" y1="${g.header_rule_y}" x2="${g.width - g.margin_x}" y2="${g.header_rule_y}" stroke="${rule}" stroke-width="${g.stroke_thin}"/>`,
+          `<line x1="${g.margin_x}" y1="${g.footer_rule_y}" x2="${g.width - g.margin_x}" y2="${g.footer_rule_y}" stroke="${rule}" stroke-width="${g.stroke_thin}"/>`,
+          `<rect x="${g.margin_x}" y="${g.footer_rule_y - g.progress_bar_height}" width="${progressW}" height="${g.progress_bar_height}" fill="${accent}"/>`,
+          `<text x="${g.margin_x}" y="${g.footer_y}" fill="${ink}" font-family='system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif' font-size="${g.meta_font_size}" font-weight="600">${escapeXml(safeHandle)}</text>`,
+          `<text x="${g.width - g.margin_x}" y="${g.footer_y}" text-anchor="end" fill="${muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.meta_font_size}" font-weight="600" letter-spacing="1.4">${escapeXml(swipeLabel)}</text>`
+        ].join("");
+      }
+
+      function buildSlidesModel() {
+        const g = CONTENT_STUDIO_GRID.svg;
+        const series = el.seriesInput.value.trim() || "EDITORIAL NOTE";
+        const handle = el.handleInput.value.trim() || "draft_only";
+        const headline = el.headlineInput.value.trim() || "Untitled Carousel Draft";
+        const subtitle = el.subtitleInput.value.trim();
+        const bullets = el.bulletsInput.value
+          .split(/\r?\n/)
+          .map(line => line.replace(/^[-*\u2022]\s+/, "").trim())
+          .filter(Boolean);
+        const cta = el.ctaInput.value.trim() || "Review sources and claims before publishing.";
+        const citation = el.citationInput.value.trim();
+        const perSlide = clamp(parseInt(el.perSlideSel.value, 10) || g.default_bullets_per_slide, 1, 6);
+
+        const slides = [{
+          kind: "cover",
+          series: series,
+          handle: handle,
+          headline: headline,
+          subtitle: subtitle,
+          bulletTotal: bullets.length
+        }];
+
+        if (bullets.length > 0) {
+          let part = 1;
+          for (let i = 0; i < bullets.length; i += perSlide) {
+            slides.push({
+              kind: "bullets",
+              series: series,
+              handle: handle,
+              part: part,
+              startIndex: i + 1,
+              items: bullets.slice(i, i + perSlide)
+            });
+            part += 1;
+          }
+        }
+
+        slides.push({
+          kind: "cta",
+          series: series,
+          handle: handle,
+          cta: cta,
+          citation: citation
+        });
+
+        return slides;
+      }
+
+      function renderSlideSvg(slide, index, total, palette) {
+        const g = CONTENT_STUDIO_GRID.svg;
+        const innerW = g.width - g.margin_x * 2;
+        const isDarkCta = slide.kind === "cta";
+        const frameColors = isDarkCta
+          ? { rule: palette.ctaRule, accent: palette.ctaAccent }
+          : { rule: palette.rule, accent: palette.accent };
+        const bg = isDarkCta ? palette.ctaBg : palette.bg;
+
+        const parts = [
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" role="img" aria-label="Slide ${index + 1} of ${total}">`,
+          `<rect x="0" y="0" width="${g.width}" height="${g.height}" fill="${bg}"/>`,
+          svgFrameCorners(frameColors),
+          svgHeaderFooter(index + 1, total, slide.series, slide.handle, palette, isDarkCta)
+        ];
+
+        if (slide.kind === "cover") {
+          const titleFit = fitFontSize(slide.headline, innerW, g.title_font_sizes, "serif", false, g.max_title_lines);
+          const titleStartY = 390;
+          const titleHeight = titleFit.lines.length * Math.round(titleFit.fontSize * g.title_line_height_ratio);
+          const accentBarY = 278;
+
+          parts.push(`<rect x="${g.margin_x}" y="${accentBarY}" width="112" height="8" fill="${palette.accent}"/>`);
+          parts.push(`<text x="${g.margin_x}" y="${accentBarY + 46}" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.tag_font_size}" letter-spacing="1.2">1080X1350 VECTOR DRAFT &#183; ${total} SLIDES</text>`);
+          parts.push(svgTextBlock(
+            titleFit.lines,
+            g.margin_x,
+            titleStartY,
+            titleFit.fontSize,
+            g.title_line_height_ratio,
+            `fill="${palette.ink}" font-family='Charter,Georgia,"Times New Roman",serif' font-size="${titleFit.fontSize}" font-weight="400"`
+          ));
+
+          if (slide.subtitle) {
+            const subY = Math.min(titleStartY + titleHeight + 36, 920);
+            const subLines = wrapLines(slide.subtitle, innerW, g.subtitle_font_size, "sans", false, g.max_subtitle_lines);
+            parts.push(`<line x1="${g.margin_x}" y1="${subY - 40}" x2="${g.margin_x + 240}" y2="${subY - 40}" stroke="${palette.rule}" stroke-width="${g.stroke_thin}"/>`);
+            parts.push(svgTextBlock(
+              subLines,
+              g.margin_x,
+              subY,
+              g.subtitle_font_size,
+              g.subtitle_line_height_ratio,
+              `fill="${palette.muted}" font-family='system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif' font-size="${g.subtitle_font_size}" font-weight="400"`
+            ));
+          }
+
+          parts.push(`<rect x="${g.margin_x}" y="1100" width="${innerW}" height="62" rx="6" fill="${palette.soft}" stroke="${palette.rule}" stroke-width="${g.stroke_thin}"/>`);
+          parts.push(`<text x="${g.margin_x + 24}" y="1139" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="20" letter-spacing="1.1">LOCAL DRAFT_ONLY &#183; ${slide.bulletTotal} POINTS &#183; NO AUTO-POST</text>`);
+        } else if (slide.kind === "bullets") {
+          const itemCount = slide.items.length;
+          const bSize = itemCount <= 2 ? g.bullet_font_sizes[0] : itemCount === 3 ? g.bullet_font_sizes[1] : g.bullet_font_sizes[2];
+          const textW = innerW - g.bullet_text_indent_px;
+
+          parts.push(`<text x="${g.margin_x}" y="236" fill="${palette.muted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.tag_font_size}" font-weight="600" letter-spacing="1.5">KEY POINTS &#183; PART ${pad2(slide.part)}</text>`);
+          parts.push(`<rect x="${g.margin_x}" y="256" width="84" height="5" fill="${palette.accent}"/>`);
+
+          let cursorY = 342;
+          const bottomLimit = g.footer_rule_y - 36;
+          for (let i = 0; i < slide.items.length; i += 1) {
+            const num = pad2(slide.startIndex + i);
+            const lines = wrapLines(slide.items[i], textW, bSize, "sans", false, g.max_bullet_lines);
+            const step = Math.round(bSize * g.bullet_line_height_ratio);
+            const blockH = lines.length * step;
+            if (cursorY + blockH > bottomLimit && i > 0) break;
+
+            parts.push(`<rect x="${g.margin_x}" y="${cursorY - 30}" width="54" height="44" rx="5" fill="${palette.soft}" stroke="${palette.rule}" stroke-width="${g.stroke_thin}"/>`);
+            parts.push(`<text x="${g.margin_x + 27}" y="${cursorY}" text-anchor="middle" fill="${palette.accent}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="22" font-weight="700">${num}</text>`);
+            parts.push(svgTextBlock(
+              lines,
+              g.margin_x + g.bullet_text_indent_px,
+              cursorY,
+              bSize,
+              g.bullet_line_height_ratio,
+              `fill="${palette.ink}" font-family='system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif' font-size="${bSize}" font-weight="400"`
+            ));
+
+            cursorY += blockH + g.bullet_gap_px;
+            if (i < slide.items.length - 1 && cursorY < bottomLimit - 24) {
+              parts.push(`<line x1="${g.margin_x}" y1="${cursorY - Math.round(g.bullet_gap_px / 2) - 8}" x2="${g.width - g.margin_x}" y2="${cursorY - Math.round(g.bullet_gap_px / 2) - 8}" stroke="${palette.rule}" stroke-width="1"/>`);
+            }
+          }
+        } else {
+          const ctaFit = fitFontSize(slide.cta, innerW, g.cta_font_sizes, "serif", false, g.max_cta_lines);
+          parts.push(`<rect x="${g.margin_x}" y="300" width="112" height="8" fill="${palette.ctaAccent}"/>`);
+          parts.push(`<text x="${g.margin_x}" y="352" fill="${palette.ctaAccent}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.tag_font_size}" font-weight="700" letter-spacing="1.6">NEXT STEP</text>`);
+          parts.push(svgTextBlock(
+            ctaFit.lines,
+            g.margin_x,
+            456,
+            ctaFit.fontSize,
+            g.cta_line_height_ratio,
+            `fill="${palette.ctaInk}" font-family='Charter,Georgia,"Times New Roman",serif' font-size="${ctaFit.fontSize}" font-weight="400"`
+          ));
+
+          if (slide.citation) {
+            const boxY = 920;
+            const cLines = wrapLines(slide.citation, innerW - 48, g.citation_font_size, "mono", false, g.max_citation_lines);
+            parts.push(`<rect x="${g.margin_x}" y="${boxY}" width="${innerW}" height="156" rx="6" fill="none" stroke="${palette.ctaRule}" stroke-width="${g.stroke_thin}"/>`);
+            parts.push(`<text x="${g.margin_x + 24}" y="${boxY + 42}" fill="${palette.ctaAccent}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="18" font-weight="700" letter-spacing="1.4">SOURCE &amp; PROVENANCE</text>`);
+            parts.push(svgTextBlock(
+              cLines,
+              g.margin_x + 24,
+              boxY + 80,
+              g.citation_font_size,
+              1.35,
+              `fill="${palette.ctaMuted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="${g.citation_font_size}"`
+            ));
+          } else {
+            parts.push(`<text x="${g.margin_x}" y="1020" fill="${palette.ctaMuted}" font-family='ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace' font-size="22">TIP: Add a primary source citation to ground claims.</text>`);
+          }
+        }
+
+        parts.push(`</svg>`);
+        return parts.join("");
+      }
+
+      function renderPaletteSwatches() {
+        const p = getPalette(el.paletteSel.value);
+        el.paletteSwatches.innerHTML = [
+          `<span class="swatch" style="background:${p.bg}" title="Background ${p.bg}"></span>`,
+          `<span class="swatch" style="background:${p.ink}" title="Ink ${p.ink}"></span>`,
+          `<span class="swatch" style="background:${p.accent}" title="Accent ${p.accent}"></span>`,
+          `<span class="swatch" style="background:${p.ctaBg}" title="Closing Slide ${p.ctaBg}"></span>`,
+          `<span class="mono">${escapeHtml(p.bg)} / ${escapeHtml(p.ink)} / ${escapeHtml(p.accent)}</span>`
+        ].join("");
+      }
+
+      function renderCarousel() {
+        const palette = getPalette(el.paletteSel.value);
+        state.slides = buildSlidesModel();
+        state.svgs = state.slides.map((s, i) => renderSlideSvg(s, i, state.slides.length, palette));
+        state.slideIndex = clamp(state.slideIndex, 0, Math.max(0, state.svgs.length - 1));
+
+        const currentSvg = state.svgs[state.slideIndex];
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(currentSvg, "image/svg+xml");
+        const hasError = doc.getElementsByTagName("parsererror").length > 0;
+        if (!hasError && doc.documentElement) {
+          el.svgFrame.innerHTML = "";
+          el.svgFrame.appendChild(document.importNode(doc.documentElement, true));
+        } else {
+          el.svgFrame.textContent = "Unable to parse SVG markup.";
+        }
+
+        const total = state.svgs.length;
+        el.slideCountBadge.textContent = `${state.slideIndex + 1} / ${total} slides`;
+        el.prevSlideBtn.disabled = state.slideIndex <= 0;
+        el.nextSlideBtn.disabled = state.slideIndex >= total - 1;
+
+        el.slideDots.innerHTML = state.svgs.map((_, idx) =>
+          `<button type="button" class="dot-btn${idx === state.slideIndex ? " active" : ""}" data-slide="${idx}" aria-label="Show slide ${idx + 1}">${idx + 1}</button>`
+        ).join("");
+
+        renderPaletteSwatches();
+      }
+
+      function splitParagraphIntoChunks(text, budget) {
+        const paragraphs = String(text || "")
+          .replace(/\r\n/g, "\n")
+          .split(/\n{2,}/)
+          .map(p => p.trim())
+          .filter(Boolean);
+
+        const chunks = [];
+        let current = "";
+
+        const flushCurrent = () => {
+          if (current.trim()) {
+            chunks.push(current.trim());
+            current = "";
+          }
+        };
+
+        for (const para of paragraphs) {
+          const pLen = charLen(para);
+          if (!current && pLen <= budget) {
+            current = para;
+            continue;
+          }
+          if (current && charLen(current) + 2 + pLen <= budget) {
+            current = current + "\n\n" + para;
+            continue;
+          }
+          flushCurrent();
+
+          const words = para.split(/\s+/).filter(Boolean);
+          for (const word of words) {
+            const wLen = charLen(word);
+            if (!current) {
+              if (wLen <= budget) {
+                current = word;
+              } else {
+                const chars = Array.from(word);
+                for (let i = 0; i < chars.length; i += budget) {
+                  chunks.push(chars.slice(i, i + budget).join(""));
+                }
+              }
+            } else if (charLen(current) + 1 + wLen <= budget) {
+              current = current + " " + word;
+            } else {
+              flushCurrent();
+              if (wLen <= budget) {
+                current = word;
+              } else {
+                const chars = Array.from(word);
+                for (let i = 0; i < chars.length; i += budget) {
+                  chunks.push(chars.slice(i, i + budget).join(""));
+                }
+              }
+            }
+          }
+        }
+        flushCurrent();
+        return chunks;
+      }
+
+      function splitThread(rawText, maxChars, useNumbering) {
+        const cleaned = String(rawText || "").trim();
+        if (!cleaned) return [];
+        if (!useNumbering) {
+          return splitParagraphIntoChunks(cleaned, maxChars);
+        }
+
+        let reserve = charLen(" 9/9");
+        let chunks = splitParagraphIntoChunks(cleaned, Math.max(1, maxChars - reserve));
+        if (chunks.length <= 1) return chunks;
+
+        while (true) {
+          const neededReserve = charLen(` ${chunks.length}/${chunks.length}`);
+          if (neededReserve <= reserve) break;
+          reserve = neededReserve;
+          chunks = splitParagraphIntoChunks(cleaned, Math.max(1, maxChars - reserve));
+          if (chunks.length <= 1) return chunks;
+        }
+        const total = chunks.length;
+        return chunks.map((chunk, idx) => `${chunk} ${idx + 1}/${total}`);
+      }
+
+      function counterClass(len, limit) {
+        if (len > limit) return "risk";
+        if (len >= Math.floor(limit * CONTENT_STUDIO_GRID.thread.warn_fraction)) return "warn";
+        return "ok";
+      }
+
+      function renderThread() {
+        const budget = parseInt(el.budgetSel.value, 10) || CONTENT_STUDIO_GRID.thread.bluesky_limit;
+        const useNumbering = el.numberPostsChk.checked;
+        const posts = splitThread(el.threadInput.value, budget, useNumbering);
+        state.threadPosts = posts;
+
+        const bskyMax = CONTENT_STUDIO_GRID.thread.bluesky_limit;
+        const xMax = CONTENT_STUDIO_GRID.thread.x_limit;
+
+        if (posts.length === 0) {
+          el.threadSummary.textContent = "No draft text yet. Add prose above or click Sync Carousel.";
+          el.postsList.innerHTML = "";
+          el.copyAllThreadBtn.disabled = true;
+          return;
+        }
+
+        const overBsky = posts.filter(p => charLen(p) > bskyMax).length;
+        const overX = posts.filter(p => charLen(p) > xMax).length;
+        el.threadSummary.textContent = `${posts.length} draft post${posts.length === 1 ? "" : "s"} (word-boundary split at ${budget} chars) | over 260: ${overBsky} | over 280: ${overX} | draft_only`;
+        el.copyAllThreadBtn.disabled = false;
+
+        el.postsList.innerHTML = posts.map((post, idx) => {
+          const len = charLen(post);
+          return `<article class="post-card">
+            <div class="post-head">
+              <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+                <strong class="mono" style="font-size:.84rem">Post ${idx + 1}/${posts.length}</strong>
+                <span class="badge warn">draft_only</span>
+              </div>
+              <div class="counters">
+                <span class="badge mono ${counterClass(len, bskyMax)}">BSKY ${len}/${bskyMax}</span>
+                <span class="badge mono ${counterClass(len, xMax)}">X ${len}/${xMax}</span>
+                <button type="button" class="btn sec sm copy-post-btn" data-post-idx="${idx}">Copy Draft</button>
+              </div>
+            </div>
+            <p class="post-body">${escapeHtml(post)}</p>
+          </article>`;
+        }).join("");
+      }
+
+      function countMatches(text, regex) {
+        const matches = text.match(regex);
+        return matches ? matches.length : 0;
+      }
+
+      function escapeRegex(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function collectScopeText(scope) {
+        const carouselParts = [
+          el.headlineInput.value.trim(),
+          el.subtitleInput.value.trim(),
+          el.bulletsInput.value.trim(),
+          el.ctaInput.value.trim(),
+          el.citationInput.value.trim()
+        ].filter(Boolean);
+        const threadText = el.threadInput.value.trim();
+
+        if (scope === "carousel") return { text: carouselParts.join("\n"), opening: el.headlineInput.value.trim() || carouselParts[0] || "" };
+        if (scope === "thread") {
+          const firstLine = threadText.split(/\n+/)[0] || "";
+          return { text: threadText, opening: firstLine };
+        }
+        const combined = carouselParts.concat(threadText ? [threadText] : []).join("\n");
+        const opening = el.headlineInput.value.trim() || (threadText.split(/\n+/)[0] || "");
+        return { text: combined, opening: opening };
+      }
+
+      function computeScores(text, opening) {
+        const cfg = CONTENT_STUDIO_GRID.scorer;
+        const raw = String(text || "").trim();
+        if (!raw) {
+          return {
+            empty: true,
+            words: 0,
+            hook: 0,
+            clarity: 0,
+            grounding: 0,
+            risk: 0,
+            overall: 0,
+            band: "empty_draft",
+            bandCls: "",
+            riskSignals: [],
+            groundSignals: [],
+            notes: ["Add a headline, bullet points, or thread text to compute modeled editorial signals."]
+          };
+        }
+
+        const lower = raw.toLowerCase();
+        const wordsArr = raw.match(/[A-Za-z0-9][A-Za-z0-9'’/-]*/g) || [];
+        const words = wordsArr.length;
+        const uniqueWords = new Set(wordsArr.map(w => w.toLowerCase())).size;
+        const sentences = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 0);
+        const avgSentenceWords = sentences.length > 0 ? words / sentences.length : words;
+        const longWords = wordsArr.filter(w => w.replace(/[^A-Za-z]/g, "").length >= cfg.clarity_long_word_threshold).length;
+
+        const hypeHits = [];
+        for (const term of CONTENT_STUDIO_GRID.hype_terms) {
+          const pat = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(term)}(?:$|[^a-z0-9])`, "i");
+          if (pat.test(lower)) hypeHits.push(term);
+        }
+
+        const absHits = [];
+        for (const term of CONTENT_STUDIO_GRID.absolute_terms) {
+          const pat = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(term)}(?:$|[^a-z0-9])`, "i");
+          if (pat.test(lower)) absHits.push(term);
+        }
+
+        const exclaimCount = countMatches(raw, /!/g);
+        const allCapsTokens = (raw.match(/\b[A-Z]{4,}\b/g) || []).filter(tok =>
+          ["JSON", "HTTP", "HTTPS", "HTML", "BSKY", "IEEE", "UTF8", "SHA2", "ARXIV", "NEXT", "DRAFT", "ONLY", "PART", "STEP", "RFC", "ISO", "NIST", "OECD"].indexOf(tok) < 0 &&
+          !/^[A-Z]+_[A-Z]+$/.test(tok)
+        );
+        const uniqueCaps = Array.from(new Set(allCapsTokens));
+
+        const urlCount = countMatches(raw, /https?:\/\/[^\s)]+/gi);
+        const specCount = countMatches(raw, /\b(?:RFC|ISO|IEC|IEEE|NIST|DOI|arXiv|FIPS|WCAG|W3C)[-:\s]?\d[\w./-]*/gi);
+        const citeParenCount = countMatches(raw, /\([A-Z][A-Za-z\s.&-]+,?\s+(?:19|20)\d{2}[a-z]?\)/g);
+        const ratioCount = countMatches(raw, /\b\d+\s*\/\s*\d+\b/g);
+        const quoteCount = countMatches(raw, /"[^"]{8,}"/g);
+        const sourceLabelCount = countMatches(raw, /\b(?:source|citation|ref|dataset|paper)\s*:/gi);
+        const caveatHits = CONTENT_STUDIO_GRID.caveat_terms.filter(term =>
+          new RegExp(`(?:^|[^a-z0-9])${escapeRegex(term)}(?:$|[^a-z0-9])`, "i").test(lower)
+        );
+
+        const groundSignals = [];
+        if (urlCount > 0) groundSignals.push(`${urlCount} URL citation${urlCount === 1 ? "" : "s"}`);
+        if (specCount > 0) groundSignals.push(`${specCount} standard/ID ref`);
+        if (citeParenCount > 0) groundSignals.push(`${citeParenCount} author-year cite`);
+        if (ratioCount > 0) groundSignals.push(`${ratioCount} exact ratio (n/N)`);
+        if (quoteCount > 0) groundSignals.push(`${quoteCount} quoted span`);
+        if (sourceLabelCount > 0) groundSignals.push(`explicit source label`);
+        if (caveatHits.length > 0) groundSignals.push(`caveats: ${caveatHits.slice(0, 4).join(", ")}`);
+
+        let grounding = cfg.grounding_base;
+        if (urlCount > 0) grounding += cfg.grounding_url_bonus;
+        if (specCount > 0) grounding += cfg.grounding_spec_bonus;
+        if (citeParenCount > 0) grounding += cfg.grounding_cite_bonus;
+        if (ratioCount > 0) grounding += cfg.grounding_ratio_bonus;
+        if (quoteCount > 0) grounding += cfg.grounding_quote_bonus;
+        if (caveatHits.length > 0) grounding += cfg.grounding_caveat_bonus;
+        if (sourceLabelCount > 0) grounding += cfg.grounding_source_label_bonus;
+        grounding = clamp(Math.round(grounding), cfg.scale_min, cfg.scale_max);
+
+        const numericClaims = countMatches(raw, /\b\d+(?:\.\d+)?%|\b\d+x\b/gi);
+        const ungroundedNumeric = numericClaims > 0 && urlCount === 0 && specCount === 0 && citeParenCount === 0 && ratioCount === 0;
+
+        const riskSignals = [];
+        if (hypeHits.length > 0) riskSignals.push(`hype: ${hypeHits.slice(0, 6).join(", ")}`);
+        if (absHits.length > 0) riskSignals.push(`absolutes: ${absHits.slice(0, 4).join(", ")}`);
+        if (exclaimCount > 1) riskSignals.push(`${exclaimCount} exclamation marks`);
+        if (uniqueCaps.length > 0) riskSignals.push(`caps: ${uniqueCaps.slice(0, 4).join(", ")}`);
+        if (ungroundedNumeric) riskSignals.push("ungrounded % / multiplier claim");
+        if (grounding < cfg.risk_low_grounding_threshold) riskSignals.push("missing source citation");
+
+        let risk = cfg.risk_base
+          + hypeHits.length * cfg.risk_hype_each
+          + absHits.length * cfg.risk_absolute_each
+          + Math.max(0, exclaimCount - 1) * cfg.risk_exclaim_each
+          + uniqueCaps.length * cfg.risk_allcaps_each
+          + (ungroundedNumeric ? cfg.risk_ungrounded_number_penalty : 0)
+          + (grounding < cfg.risk_low_grounding_threshold ? cfg.risk_low_grounding_penalty : 0);
+        risk = clamp(Math.round(risk), cfg.scale_min, cfg.scale_max);
+
+        const openText = String(opening || "").trim();
+        const openWords = (openText.match(/[A-Za-z0-9][A-Za-z0-9'’/-]*/g) || []).length;
+        const openLower = openText.toLowerCase();
+        let hook = cfg.hook_base;
+        if (openWords >= cfg.hook_ideal_min_words && openWords <= cfg.hook_ideal_max_words) hook += cfg.hook_length_bonus;
+        if (/\d/.test(openText)) hook += cfg.hook_number_bonus;
+        if (/\?/.test(openText)) hook += cfg.hook_question_bonus;
+        if (CONTENT_STUDIO_GRID.contrast_terms.some(t => openLower.indexOf(t) >= 0)) hook += cfg.hook_contrast_bonus;
+        if (CONTENT_STUDIO_GRID.action_terms.some(t => openLower.indexOf(t) >= 0)) hook += cfg.hook_action_bonus;
+        hook -= hypeHits.length * cfg.hook_hype_penalty_each;
+        hook = clamp(Math.round(hook), cfg.scale_min, cfg.scale_max);
+
+        let clarity = cfg.clarity_base;
+        if (avgSentenceWords >= cfg.clarity_ideal_sentence_min && avgSentenceWords <= cfg.clarity_ideal_sentence_max) {
+          clarity += cfg.clarity_sentence_bonus;
+        } else if (avgSentenceWords > cfg.clarity_ideal_sentence_max) {
+          clarity -= (avgSentenceWords - cfg.clarity_ideal_sentence_max) * cfg.clarity_sentence_penalty_per_word;
+        }
+        const longShare = words > 0 ? (longWords / words) * 100 : 0;
+        clarity -= Math.min(cfg.clarity_long_word_penalty_cap, longShare * 0.7);
+        if (raw.indexOf("\n") >= 0) clarity += cfg.clarity_structure_bonus;
+        const lexRatio = words > 0 ? uniqueWords / words : 0;
+        clarity += Math.min(cfg.clarity_lexical_bonus_max, lexRatio * cfg.clarity_lexical_bonus_max);
+        clarity = clamp(Math.round(clarity), cfg.scale_min, cfg.scale_max);
+
+        const w = cfg.fit_weights;
+        const safety = cfg.scale_max - risk;
+        const overall = clamp(
+          Math.round(hook * w.hook + clarity * w.clarity + grounding * w.grounding + safety * w.safety),
+          cfg.scale_min,
+          cfg.scale_max
+        );
+
+        let band = "revise_claims";
+        let bandCls = "warn";
+        if (risk >= cfg.risk_high_min) {
+          band = "high_risk_draft";
+          bandCls = "risk";
+        } else if (overall >= cfg.band_ready_min) {
+          band = "ready_for_review";
+          bandCls = "ok";
+        }
+
+        const notes = [];
+        if (hypeHits.length > 0) notes.push(`Replace hype phrasing (${hypeHits.slice(0, 3).join(", ")}) with observable evidence or scope.`);
+        if (ungroundedNumeric) notes.push("Add a primary source link, specification ID, or exact n/N denominator beside percentage/multiplier claims.");
+        if (grounding < cfg.risk_low_grounding_threshold) notes.push("Add at least one verifiable citation (URL, RFC/ISO/DOI, or dataset reference) to raise grounding.");
+        if (caveatHits.length === 0) notes.push("State one explicit scope limit or caveat (for example: modeled, pilot, or sample size).");
+        if (avgSentenceWords > cfg.clarity_ideal_sentence_max) notes.push(`Average sentence length is ${avgSentenceWords.toFixed(1)} words; split dense lines for mobile scanning.`);
+        if (openWords < cfg.hook_ideal_min_words) notes.push("Opening line is short; add concrete scope, contrast, or a testable question.");
+        if (notes.length === 0) notes.push("Zero heuristic red flags detected. Complete human factual check before publishing manually.");
+
+        return {
+          empty: false,
+          words: words,
+          hook: hook,
+          clarity: clarity,
+          grounding: grounding,
+          risk: risk,
+          overall: overall,
+          band: band,
+          bandCls: bandCls,
+          riskSignals: riskSignals,
+          groundSignals: groundSignals,
+          notes: notes
+        };
+      }
+
+      function renderScorer() {
+        const { text, opening } = collectScopeText(el.scoreScopeSel.value);
+        const s = computeScores(text, opening);
+
+        el.overallScore.textContent = `${s.overall}/100`;
+        el.wordCountVal.textContent = String(s.words);
+        el.overallBand.textContent = `${s.band} (modeled)`;
+        el.overallBand.className = "badge" + (s.bandCls ? " " + s.bandCls : "");
+
+        const cfg = CONTENT_STUDIO_GRID.scorer;
+        const rows = [
+          { label: "Hook (modeled)", val: s.hook, cls: s.hook >= 65 ? "" : s.hook >= 40 ? "warn" : "risk", note: "opening specificity & contrast" },
+          { label: "Clarity (modeled)", val: s.clarity, cls: s.clarity >= 65 ? "" : s.clarity >= 40 ? "warn" : "risk", note: "sentence length & scan structure" },
+          { label: "Grounding (modeled)", val: s.grounding, cls: s.grounding >= 60 ? "" : s.grounding >= 35 ? "warn" : "risk", note: "citations, IDs, ratios & caveats" },
+          { label: "Risk (modeled, lower=safer)", val: s.risk, cls: s.risk >= cfg.risk_high_min ? "risk" : s.risk >= cfg.risk_mid_min ? "warn" : "", note: "hype, absolutes & ungrounded stats" }
+        ];
+
+        el.metricBars.innerHTML = rows.map(r => `
+          <div class="metric-row">
+            <div class="metric-top">
+              <span><strong>${escapeHtml(r.label)}</strong> <span class="muted">(${escapeHtml(r.note)})</span></span>
+              <span class="mono"><strong>${r.val}/100</strong></span>
+            </div>
+            <div class="meter ${r.cls}"><span style="width:${r.val}%"></span></div>
+          </div>
+        `).join("");
+
+        el.riskChips.innerHTML = s.riskSignals.length > 0
+          ? s.riskSignals.map(sig => `<span class="badge risk">${escapeHtml(sig)}</span>`).join("")
+          : `<span class="badge ok">0 hype/risk triggers detected</span>`;
+
+        el.groundChips.innerHTML = s.groundSignals.length > 0
+          ? s.groundSignals.map(sig => `<span class="badge ok">${escapeHtml(sig)}</span>`).join("")
+          : `<span class="badge warn">0 citation/grounding markers detected</span>`;
+
+        el.revisionNotes.innerHTML = s.notes.map(n => `<li>${escapeHtml(n)}</li>`).join("");
+      }
+
+      function renderAll() {
+        renderCarousel();
+        renderThread();
+        renderScorer();
+      }
+
+      function copyText(text, triggerBtn, doneLabel) {
+        const prev = triggerBtn ? triggerBtn.textContent : "";
+        const finish = () => {
+          if (!triggerBtn) return;
+          triggerBtn.textContent = doneLabel || "Copied";
+          window.setTimeout(() => { triggerBtn.textContent = prev; }, 1300);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+        } else {
+          fallbackCopy(text, finish);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_err) {}
+        document.body.removeChild(ta);
+        if (cb) cb();
+      }
+
+      function loadSample(sample) {
+        el.seriesInput.value = sample.series;
+        el.handleInput.value = sample.handle;
+        el.headlineInput.value = sample.headline;
+        el.subtitleInput.value = sample.subtitle;
+        el.bulletsInput.value = sample.bullets.join("\n");
+        el.ctaInput.value = sample.cta;
+        el.citationInput.value = sample.citation;
+        el.paletteSel.value = sample.palette;
+        el.perSlideSel.value = sample.perSlide;
+        el.threadInput.value = sample.thread;
+        state.slideIndex = 0;
+        el.svgStatus.textContent = "";
+        renderAll();
+      }
+
+      function syncCarouselToThread() {
+        const parts = [];
+        const headline = el.headlineInput.value.trim();
+        const sub = el.subtitleInput.value.trim();
+        if (headline) parts.push(sub ? `${headline}\n\n${sub}` : headline);
+        const bullets = el.bulletsInput.value
+          .split(/\r?\n/)
+          .map(x => x.replace(/^[-*\u2022]\s+/, "").trim())
+          .filter(Boolean);
+        for (const b of bullets) parts.push(b);
+        const cta = el.ctaInput.value.trim();
+        const cite = el.citationInput.value.trim();
+        if (cta) parts.push(cite ? `${cta}\n\n${cite}` : cta);
+        else if (cite) parts.push(cite);
+        el.threadInput.value = parts.join("\n\n");
+        renderThread();
+        renderScorer();
+      }
+
+      function clearAll() {
+        el.seriesInput.value = "";
+        el.handleInput.value = "";
+        el.headlineInput.value = "";
+        el.subtitleInput.value = "";
+        el.bulletsInput.value = "";
+        el.ctaInput.value = "";
+        el.citationInput.value = "";
+        el.threadInput.value = "";
+        state.slideIndex = 0;
+        el.svgStatus.textContent = "Cleared all local draft fields.";
+        renderAll();
+      }
+
+      for (const p of CONTENT_STUDIO_GRID.palettes) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        el.paletteSel.appendChild(opt);
+      }
+
+      const carouselInputs = [
+        el.seriesInput, el.handleInput, el.headlineInput, el.subtitleInput,
+        el.bulletsInput, el.ctaInput, el.citationInput, el.paletteSel, el.perSlideSel
+      ];
+      for (const node of carouselInputs) {
+        node.addEventListener("input", () => { renderCarousel(); renderScorer(); });
+        node.addEventListener("change", () => { renderCarousel(); renderScorer(); });
+      }
+
+      el.threadInput.addEventListener("input", () => { renderThread(); renderScorer(); });
+      el.budgetSel.addEventListener("change", renderThread);
+      el.numberPostsChk.addEventListener("change", renderThread);
+      el.scoreScopeSel.addEventListener("change", renderScorer);
+
+      el.prevSlideBtn.addEventListener("click", () => {
+        if (state.slideIndex > 0) { state.slideIndex -= 1; renderCarousel(); }
+      });
+      el.nextSlideBtn.addEventListener("click", () => {
+        if (state.slideIndex < state.svgs.length - 1) { state.slideIndex += 1; renderCarousel(); }
+      });
+      el.slideDots.addEventListener("click", evt => {
+        const btn = evt.target.closest("[data-slide]");
+        if (!btn) return;
+        state.slideIndex = parseInt(btn.getAttribute("data-slide"), 10) || 0;
+        renderCarousel();
+      });
+      el.svgFrame.addEventListener("keydown", evt => {
+        if (evt.key === "ArrowLeft" && state.slideIndex > 0) {
+          evt.preventDefault();
+          state.slideIndex -= 1;
+          renderCarousel();
+        } else if (evt.key === "ArrowRight" && state.slideIndex < state.svgs.length - 1) {
+          evt.preventDefault();
+          state.slideIndex += 1;
+          renderCarousel();
+        }
+      });
+
+      el.downloadSvgBtn.addEventListener("click", () => {
+        const svg = state.svgs[state.slideIndex];
+        if (!svg) return;
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const name = `content-studio-slide-${pad2(state.slideIndex + 1)}-of-${pad2(state.svgs.length)}.svg`;
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        el.svgStatus.textContent = `Downloaded ${name} (${svg.length.toLocaleString()} bytes).`;
+      });
+
+      el.copySvgBtn.addEventListener("click", () => {
+        const svg = state.svgs[state.slideIndex];
+        if (!svg) return;
+        copyText(svg, el.copySvgBtn, "SVG Copied");
+        el.svgStatus.textContent = `Copied standalone 1080x1350 SVG XML for slide ${state.slideIndex + 1}.`;
+      });
+
+      el.postsList.addEventListener("click", evt => {
+        const btn = evt.target.closest(".copy-post-btn");
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute("data-post-idx"), 10);
+        const text = state.threadPosts[idx];
+        if (typeof text === "string") copyText(text, btn, "Copied");
+      });
+
+      el.copyAllThreadBtn.addEventListener("click", () => {
+        if (state.threadPosts.length === 0) return;
+        copyText(state.threadPosts.join("\n\n---\n\n"), el.copyAllThreadBtn, "Copied All");
+      });
+
+      el.loadGroundedBtn.addEventListener("click", () => loadSample(CONTENT_STUDIO_GRID.samples.grounded));
+      el.loadHypeBtn.addEventListener("click", () => loadSample(CONTENT_STUDIO_GRID.samples.hype));
+      el.syncThreadBtn.addEventListener("click", syncCarouselToThread);
+      el.clearAllBtn.addEventListener("click", clearAll);
+
+      loadSample(CONTENT_STUDIO_GRID.samples.grounded);
+    })();
+  </script>
+</body>
+</html>
