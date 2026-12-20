@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Org Brain Vector + Graph Explorer | Zero-Signup Playground | Teleion Labs</title>
+  <meta name="description" content="Client-side, zero-upload MIT Org Brain Vector + Graph Explorer: test semantic search, multi-hop knowledge-graph traversal, and export MCP workspace seeds.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/org-brain-graph-explorer/">
+  <meta property="og:title" content="Org Brain Vector + Graph Explorer | Teleion Labs">
+  <meta property="og:description" content="Zero-signup client-side Vector + Graph Org Brain explorer and starter pack generator.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/org-brain-graph-explorer/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--blue:#1d4ed8;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    main,header,footer{width:min(1040px,92%);margin:auto}
+    header{padding:1.1rem 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    header a{color:var(--green);text-decoration:none;font-weight:600}
+    h1{font:400 clamp(1.85rem,3.6vw,2.55rem)/1.12 Georgia,serif;margin:1.6rem 0 .45rem}
+    .lead{color:var(--muted);max-width:74ch;margin:0 0 1.2rem}
+    .bar{display:flex;flex-wrap:wrap;gap:.7rem;margin-bottom:1rem;align-items:center}
+    select,input[type=text]{background:var(--white);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:.55rem .75rem;font:inherit}
+    input[type=text]{flex:1;min-width:210px}
+    .btn{background:var(--green);color:#fff;border:none;border-radius:6px;padding:.58rem .95rem;font-weight:600;font-size:.9rem;cursor:pointer;text-decoration:none;display:inline-block}
+    .btn.out{background:var(--white);color:var(--green);border:1px solid var(--green)}
+    .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.1rem;margin-bottom:1.2rem}
+    @media(max-width:840px){.grid{grid-template-columns:1fr}}
+    .panel{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:1rem}
+    .panel h2{font:400 1.15rem/1.2 Georgia,serif;margin:0 0 .7rem}
+    svg#graphSvg{width:100%;height:340px;background:#f4f7f4;border:1px solid var(--rule);border-radius:6px;display:block}
+    .hit{border:1px solid var(--rule);border-radius:6px;padding:.65rem .75rem;margin-bottom:.6rem;background:var(--paper)}
+    .hit-top{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem;color:var(--green);font-weight:700}
+    .hit-title{font-weight:700;font-size:.95rem;margin:.15rem 0}
+    .hit-body{font-size:.86rem;color:var(--muted)}
+    pre{margin:0;background:#112f34;color:#ecfdf5;padding:.85rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.45}
+    .meta{font-size:.86rem;color:var(--muted);margin-bottom:.8rem;display:flex;flex-wrap:wrap;gap:1rem}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/">Playgrounds Hub</a>
+    <nav style="display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="https://app.teleionlabs.com/grokbot" target="_blank" rel="noopener">1-Click Free Org Brain</a>
+      <a href="https://huggingface.co/spaces/TaylorScottAmarel/teleion-org-brain-sandbox" target="_blank" rel="noopener">Live HF Space</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/medallion-org-brain-kit" target="_blank" rel="noopener">MIT Repo</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Org Brain Vector + Graph Explorer</h1>
+    <p class="lead">Zero signup, zero cookies, zero uploads. Test client-side lexical-vector scoring and multi-hop knowledge-graph traversal across 5 MIT Org Brain starter blueprints, then export JSON or Markdown seeds straight to Grok Bot, Cursor, Claude Code, or Codex.</p>
+
+    <div class="bar">
+      <select id="presetSel" aria-label="Choose Org Brain Blueprint"></select>
+      <input id="queryInput" type="text" value="handoff checklist workflow" placeholder="Search nodes & expand multi-hop edges..." aria-label="Search query">
+      <select id="hopSel" aria-label="Max graph hops">
+        <option value="1">1-Hop Graph</option>
+        <option value="2" selected>2-Hop Graph</option>
+        <option value="3">3-Hop Graph</option>
+      </select>
+      <button class="btn" id="runBtn" type="button">Run Traversal</button>
+    </div>
+
+    <div class="meta" id="metaLine"></div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Interactive Multi-Hop Knowledge Graph</h2>
+        <svg id="graphSvg" viewBox="0 0 600 340" role="img" aria-label="Org Brain Knowledge Graph"></svg>
+      </section>
+      <section class="panel">
+        <h2>Top Seed Matches &amp; Reachable Context</h2>
+        <div id="hitsBox"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-bottom:1.4rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.7rem">
+        <h2 style="margin:0">Export Blueprint &amp; Remote MCP Config</h2>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn out" id="dlJsonBtn" type="button">Download JSON Seed</button>
+          <button class="btn out" id="dlMdBtn" type="button">Download Markdown</button>
+          <a class="btn" href="https://app.teleionlabs.com/grokbot" target="_blank" rel="noopener">Create Free Org Brain</a>
+        </div>
+      </div>
+      <pre id="mcpBox">{
+  "mcpServers": {
+    "teleion-org-brain": {
+      "url": "https://app.teleionlabs.com/mcp/v1",
+      "transport": "streamable-http"
+    }
+  }
+}</pre>
+    </section>
+  </main>
+  <footer>Pure client-side MIT module from Teleion Labs. Zero cookies and zero uploads.</footer>
+
+  <script type="module">
+    import { STARTER_BLUEPRINTS, searchAndTraverse, exportBlueprintMarkdown } from "./graph-engine.mjs";
+
+    const presetSel = document.getElementById("presetSel");
+    const queryInput = document.getElementById("queryInput");
+    const hopSel = document.getElementById("hopSel");
+    const metaLine = document.getElementById("metaLine");
+    const graphSvg = document.getElementById("graphSvg");
+    const hitsBox = document.getElementById("hitsBox");
+
+    for (const [slug, bp] of Object.entries(STARTER_BLUEPRINTS)) {
+      const opt = document.createElement("option");
+      opt.value = slug;
+      opt.textContent = bp.title;
+      presetSel.appendChild(opt);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function render() {
+      const slug = presetSel.value;
+      const bp = STARTER_BLUEPRINTS[slug];
+      const maxHops = Number(hopSel.value || 2);
+      const res = searchAndTraverse(bp, queryInput.value, maxHops);
+      const seedIds = new Set(res.seedMatches.map((m) => m.id));
+      const reachIds = new Set(res.reachableNodes.map((n) => n.id));
+
+      metaLine.innerHTML =
+        `<span>Blueprint: <strong>${esc(bp.title)}</strong></span>` +
+        `<span>Seeds: <strong>${res.seedMatches.length}</strong></span>` +
+        `<span>Reachable Nodes: <strong>${res.reachableNodes.length}/${bp.nodes.length}</strong></span>` +
+        `<span>Edges Traversed: <strong>${res.traversedEdges.length}</strong></span>`;
+
+      const cx = 300, cy = 170, rx = 215, ry = 118;
+      const pos = {};
+      bp.nodes.forEach((n, idx) => {
+        const ang = (idx / Math.max(1, bp.nodes.length)) * Math.PI * 2 - Math.PI / 2;
+        pos[n.id] = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+      });
+
+      const activeKeys = new Set(res.traversedEdges.map((e) => `${e.source}|${e.relation}|${e.target}`));
+      let svg = "";
+      for (const e of bp.edges) {
+        const a = pos[e.source], b = pos[e.target];
+        if (!a || !b) continue;
+        const active = activeKeys.has(`${e.source}|${e.relation}|${e.target}`);
+        svg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${active ? "#006951" : "#cbd5e1"}" stroke-width="${active ? 2.4 : 1.2}"/>`;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        svg += `<text x="${mx.toFixed(1)}" y="${(my - 4).toFixed(1)}" fill="${active ? "#006951" : "#94a3b8"}" font-size="9" text-anchor="middle">${esc(e.relation)}</text>`;
+      }
+      for (const n of bp.nodes) {
+        const p = pos[n.id];
+        const isSeed = seedIds.has(n.id);
+        const isReach = reachIds.has(n.id);
+        const fill = isSeed ? "#006951" : isReach ? "#e6f4ef" : "#ffffff";
+        const stroke = isSeed ? "#112f34" : isReach ? "#006951" : "#94a3b8";
+        svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSeed ? 15 : 12}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+        svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 27).toFixed(1)}" fill="#112f34" font-size="10" font-weight="${isSeed ? 700 : 500}" text-anchor="middle">${esc(n.id)}</text>`;
+      }
+      graphSvg.innerHTML = svg;
+
+      hitsBox.innerHTML = res.seedMatches.map((m) =>
+        `<div class="hit"><div class="hit-top"><span>${esc(m.id)} (${esc(m.type)})</span><span>score ${m.score.toFixed(3)}</span></div>` +
+        `<div class="hit-title">${esc(m.title)}</div><div class="hit-body">${esc(m.summary)}</div></div>`
+      ).join("");
+    }
+
+    function downloadFile(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    }
+
+    document.getElementById("runBtn").addEventListener("click", render);
+    presetSel.addEventListener("change", render);
+    hopSel.addEventListener("change", render);
+    queryInput.addEventListener("keydown", (e) => { if (e.key === "Enter") render(); });
+    document.getElementById("dlJsonBtn").addEventListener("click", () => {
+      const slug = presetSel.value;
+      downloadFile(`${slug}.org-brain.json`, JSON.stringify(STARTER_BLUEPRINTS[slug], null, 2) + "\n", "application/json");
+    });
+    document.getElementById("dlMdBtn").addEventListener("click", () => {
+      const slug = presetSel.value;
+      downloadFile(`${slug}.md`, exportBlueprintMarkdown(STARTER_BLUEPRINTS[slug]), "text/markdown");
+    });
+
+    render();
+  </script>
+</body>
+</html>
