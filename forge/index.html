@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Game Forge | Taylor Amarel, Teleion Labs</title>
+<meta name="description" content="15 live playable WebGL2 and WebGPU games on Cloudflare Workers, Native C++17 SDF Raymarcher, Rust 1.55M shards/sec Fracture Physics, RTX 3060 60 FPS WebGPU Compute, Blender 4.3 PBR + 72 maps, 201-entry Ecosystem Atlas, and 6 MIT open-source repositories.">
+<link rel="canonical" href="https://amarel-taylor-scott.github.io/forge/">
+<meta property="og:title" content="Teleion Game Forge | 15 Live Games, Native Engines &amp; 201-Entry Atlas">
+<meta property="og:description" content="Play 15 live 3D, 2D, destructible, voxel, RTS, isometric, and arcade games in your browser, inspect RTX 3060 WebGPU and Rust 1.55M shards/sec benchmarks, and explore 6 MIT repositories.">
+<meta property="og:url" content="https://amarel-taylor-scott.github.io/forge/">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--rule:#ced8d1;--green:#006951;--tan:#f0eee4;--rust:#97431d;--white:#fff;--pass-bg:#e7f3ec;--pass-ink:#14532d}
+html{scroll-padding-top:1rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header,footer,main{width:min(1120px,90%);margin:auto}
+header,footer,.row,.flex{display:flex;align-items:center;justify-content:space-between;gap:1.4rem;flex-wrap:wrap}
+header{padding:1.25rem 0;border-bottom:1px solid var(--rule)}
+footer{padding:2rem 0 3rem;font-size:.88rem;color:var(--muted)}
+nav{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:.93rem}
+.logo{font:700 1.3rem Georgia,serif;letter-spacing:-.03em;color:inherit;text-decoration:none}
+.logo span{color:var(--green);margin-right:.4rem}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{color:var(--rust)}
+a:focus-visible,button:focus-visible{outline:3px solid #d36a1c;outline-offset:4px}
+h1,h2,h3,p{margin:0 0 1rem}
+h1,h2,h3{font:400 clamp(2.1rem,4.6vw,3.9rem)/1.06 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(1.7rem,3.2vw,2.5rem)}
+h3{font-size:1.3rem;line-height:1.25;letter-spacing:-.015em}
+p{max-width:72ch}
+.small,small,.row p{font-size:.92rem;color:var(--muted)}
+.tag,.seq{font:600 .75rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--green);display:block;margin-bottom:.55rem}
+.seq{color:var(--rust);margin:0}
+section{padding:2.8rem 0;border-bottom:1px solid var(--rule)}
+.hero{padding:3.6rem 0 3rem;display:grid;grid-template-columns:1.18fr .82fr;gap:3rem;align-items:start}
+.hero>div,.sheet{min-width:0}
+.hero>div p{font-size:1.1rem;color:var(--muted);max-width:56ch}
+.sheet{padding:1.5rem;background:var(--white);border:1px solid var(--rule);border-radius:9px}
+.sheet h2{font-size:1.45rem;margin-bottom:.75rem}
+.line{display:flex;gap:1rem;justify-content:space-between;border-bottom:1px solid var(--rule);padding:.62rem 0;font-size:.92rem;font-variant-numeric:tabular-nums}
+.line:last-of-type{border-bottom:0}
+.cta-row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
+.btn,button{border:1px solid #80958b;border-radius:7px;padding:.68rem 1rem;background:var(--white);color:var(--ink);font:600 .92rem/1.2 inherit;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.btn.primary,button[aria-pressed="true"]{color:#fff;background:var(--green);border-color:var(--green)}
+.btn.primary:hover{color:#fff;background:#154b45}
+.btn:hover,button:hover{border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.85rem;margin-top:1.8rem}
+.stat{background:var(--white);border:1px solid var(--rule);border-radius:9px;padding:1rem 1.1rem;min-width:0}
+.stat b{display:block;font:700 1.5rem/1.15 ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--ink);margin-bottom:.25rem}
+.stat span{font-size:.84rem;color:var(--muted);display:block}
+.options{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(315px,100%),1fr));gap:1rem;margin-top:1rem}
+.card{background:var(--white);border:1px solid var(--rule);border-radius:9px;padding:1.2rem;min-width:0;display:flex;flex-direction:column;gap:.45rem}
+.card p{font-size:.93rem;color:var(--muted);margin:0 0 .5rem}
+.card-links{margin-top:auto;padding-top:.55rem;border-top:1px solid var(--rule);font-size:.88rem;display:flex;gap:.85rem;flex-wrap:wrap}
+.badge{display:inline-block;padding:.18rem .5rem;border-radius:4px;font:600 .72rem/1.2 ui-monospace,monospace;background:var(--pass-bg);color:var(--pass-ink)}
+.badge.queue{background:var(--tan);color:var(--ink)}
+.table-wrap{overflow-x:auto;background:var(--white);border:1px solid var(--rule);border-radius:9px;margin-top:1rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.75rem .9rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:var(--tan);font:600 .78rem/1.3 ui-monospace,monospace;text-transform:uppercase;color:var(--muted)}
+.row{border-top:1px solid var(--rule);padding:1.15rem 0;flex-wrap:nowrap;align-items:flex-start}
+.row div:first-child{flex:1;min-width:0}
+.row h3{margin:.25rem 0 .35rem}
+.row p{margin:0}
+.callout{background:var(--white);border:1px solid var(--rule);border-radius:9px;padding:1.6rem;display:grid;grid-template-columns:1.3fr .7fr;gap:1.5rem;align-items:center}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-10000px}
+.skip:focus{top:1rem;left:1rem;padding:.5rem;background:#fff}
+@media(max-width:820px){.hero,.callout{grid-template-columns:100%;gap:1.5rem}.row{display:block}.row div+div{margin-top:.7rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <a class="logo" href="../"><span>&#9705;</span>Teleion Labs</a>
+  <nav aria-label="Primary">
+    <a href="../">Portfolio Home</a>
+    <a href="#games">15 Live Games</a>
+    <a href="#benchmarks">Native &amp; GPU Benchmarks</a>
+    <a href="#atlas">201-Entry Atlas</a>
+    <a href="#oss-queue">6 MIT Repos</a>
+    <a href="https://start.teleionlabs.com/?utm_source=partner&amp;utm_campaign=org_brain">Org Brain MCP</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div>
+      <span class="tag">Teleion Game Forge | Open-Source Game Engines, Shaders &amp; Playable Worlds</span>
+      <h1>15 Live Browser Games, Native Engines &amp; 201-Entry Atlas</h1>
+      <p>Zero-dependency WebGL2 and WebGPU worlds hosted live on Cloudflare Workers, backed by a zero-library C++17 SDF raymarcher, a Rust 1.55M shards/sec fracture core, RTX 3060 60 FPS WebGPU compute, Blender 4.3 PBR assets, and 6 MIT repositories.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://teleion-game-forge.ta-amps.workers.dev/" target="_blank" rel="noopener noreferrer">Launch Live 15-Game Arcade</a>
+        <a class="btn" href="https://start.teleionlabs.com/?utm_source=partner&amp;utm_campaign=org_brain" target="_blank" rel="noopener noreferrer">Try Teleion Org Brain (Free MCP)</a>
+      </div>
+    </div>
+    <aside class="sheet">
+      <span class="tag">Verified Hardware &amp; Live Receipts (2026-12-20)</span>
+      <h2>Forge Snapshot</h2>
+      <div class="line"><span>Live Playable Browser Games</span><b>15 / 15 HTTP 200</b></div>
+      <div class="line"><span>Rust FractureSolver3D Core</span><b>1.55M shards/sec</b></div>
+      <div class="line"><span>RTX 3060 WebGPU Compute</span><b>60 FPS (10K shards)</b></div>
+      <div class="line"><span>Native C++17 SDF Raymarcher</span><b>Mach 2.50 / 132,212 pts</b></div>
+      <div class="line"><span>Blender 4.3 PBR + Hero GLBs</span><b>72 maps / 4 GLBs</b></div>
+      <div class="line"><span>Stratified Ecosystem Atlas</span><b>201 entries / 6 skills</b></div>
+      <div class="line"><span>Staggered MIT GitHub Queue</span><b>6 repos (1/day)</b></div>
+    </aside>
+  </section>
+
+  <section id="games">
+    <span class="tag">Live Cloudflare Workers Static Arcade | https://teleion-game-forge.ta-amps.workers.dev/</span>
+    <h2>15 Playable Browser Games</h2>
+    <p>Every game below runs directly in WebGL2, WebGPU, or Canvas2D with zero install, deterministic seed support, procedural audio synthesis, and an autonomous AI autopilot mode (<code>?autopilot=1&amp;seed=42</code>).</p>
+    <div class="options" role="group" aria-label="Filter games by engine family">
+      <button type="button" data-filter="All" aria-pressed="true">All (15)</button>
+      <button type="button" data-filter="3D Worlds" aria-pressed="false">3D Worlds (7)</button>
+      <button type="button" data-filter="2D &amp; Destruction" aria-pressed="false">2D &amp; Destruction (4)</button>
+      <button type="button" data-filter="Arcade &amp; Tactical" aria-pressed="false">Arcade &amp; Tactical (4)</button>
+    </div>
+    <p id="game-tally" class="small" role="status">Showing 15 of 15 live playable games</p>
+    <div class="picks" id="games-grid"></div>
+  </section>
+
+  <section id="benchmarks">
+    <span class="tag">Empirical Native &amp; GPU Performance | NVIDIA GeForce RTX 3060 12 GB</span>
+    <h2>Native Engines, WebGPU Compute &amp; Blender 4.3 PBR</h2>
+    <p>Every benchmark below was executed locally with reproducible configuration grids and recorded SHA-256 receipts, including negative controls such as software SwiftShader WebGPU fallback detection.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>System</th><th>Stack &amp; Footprint</th><th>Measured Performance Receipt</th><th>Verification Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Rust FractureSolver3D</strong></td>
+            <td>Zero-crate native Rust 1.99 release binary (<code>546 KB</code>)</td>
+            <td><strong>1,552,471 shard updates/sec</strong> (<code>155.25 steps/s</code>, <code>2.59x</code> realtime at <code>60 Hz</code>)</td>
+            <td><code>10,000</code> active hex-to-triangle shards, <code>11,095,516</code> collisions resolved, <code>0</code> NaNs, checksum <code>ab2b3f07d6bb74fe</code></td>
+          </tr>
+          <tr>
+            <td><strong>RTX 3060 WebGPU Compute</strong></td>
+            <td>WGSL <code>@workgroup_size(64)</code> + instanced pipeline</td>
+            <td><strong>60 FPS sustained</strong> (<code>16.67 ms</code> avg / <code>16.70 ms</code> p95, <code>84,608</code> tris/frame, <code>2</code> draw calls)</td>
+            <td>Vulkan Ampere hardware backend (<code>4.29 GB</code> max buffer); auto-promotes to hardware WebGL2 if ANGLE-GL exposes software SwiftShader</td>
+          </tr>
+          <tr>
+            <td><strong>Solar Vortex C++17 SDF</strong></td>
+            <td>Zero-library C++17 (<code>g++ -O3 -pthread</code>, 16-core tiles)</td>
+            <td><strong>Score 132,212</strong> | <code>11</code> solar gates | <strong>Mach 2.50</strong> flight pilot</td>
+            <td>Analytical domain-repeated basalt canyons, tetrahedral normals, soft penumbra shadows, inline ACES tonemapping</td>
+          </tr>
+          <tr>
+            <td><strong>Blender 4.3 PBR &amp; GLBs</strong></td>
+            <td>Cycles OPTIX + EEVEE Next + toroidal Python synthesizer</td>
+            <td><strong>72 PBR texture maps</strong> (<code>12</code> procedural 5-map packs + <code>4</code> CC0 Poly Haven) + <strong>4 hero GLBs</strong></td>
+            <td><code>1024px</code> zero-seam toroidal noise + wrapped Sobel normals; 360-degree <code>16:9</code> &amp; <code>9:16</code> studio turntables</td>
+          </tr>
+          <tr>
+            <td><strong>Nocturnal Cinema Shorts</strong></td>
+            <td>Deterministic optical glass rain + AWS Polly Neural <code>en-GB</code></td>
+            <td><strong>2 mastered films</strong> (<em>Rain at Night</em> <code>36s</code>, <em>Night Work: George</em> <code>40s</code>), <code>11/11</code> FFprobe QA</td>
+            <td>Mute-readable arcs, <code>48 kHz</code> stereo AAC, <code>-1.9 dB</code> peak headroom, <code>-6.8 dB</code> voice sidechain ducking</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="atlas">
+    <span class="tag">201 Live-Verified Entries | 6 Strict-Linted SKILL.md Skills | 12 Original GDDs</span>
+    <h2>GameDev, Design &amp; Agent Skills Atlas</h2>
+    <p>Stratified discovery across Popular Flagships (<code>99</code>), Rising Medium repos (<code>48</code>), Hidden Gems (<code>34</code>), and Novel Experimental projects (<code>20</code>), backed by live hands-on RTX 3060 and Python integration benchmarks.</p>
+    <div class="stats">
+      <div class="stat"><b>201</b><span>Live-verified GitHub, Reddit, MCP &amp; CC0 entries</span></div>
+      <div class="stat"><b>5,373+</b><span>Live Poly Haven (2,403) + ambientCG (2,970) CC0 assets</span></div>
+      <div class="stat"><b>6</b><span>Strict-linted SKILL.md agent skills (WebGL2, 2D, C++, PBR, QA, MCP)</span></div>
+      <div class="stat"><b>12</b><span>Original Game &amp; World Design Documents (GDDs)</span></div>
+      <div class="stat"><b>1,236 FPS</b><span>Empirical ply2d 2.5D voxel sprite-stacking benchmark</span></div>
+      <div class="stat"><b>100.7K/s</b><span>Empirical fettepalette HSV ramp synthesis benchmark</span></div>
+    </div>
+  </section>
+
+  <section id="oss-queue">
+    <span class="tag">Disciplined MIT Open-Source Release Queue | Max 1 New Repo Per 24 Hours</span>
+    <h2>6 Open-Source MIT Repositories Queued</h2>
+    <p>All six repositories are locally built, CI-verified, and hygiene-audited (zero secrets, zero em/en dashes, MIT licensed), scheduled for steady staggered publication under <code>@Amarel-Taylor-Scott</code> starting after the <code>2026-12-21T03:01Z</code> cooldown window.</p>
+    <div class="row"><div><span class="seq">01 | 2026-12-21</span><h3>teleion-destructible-worlds-3d</h3><p>Six zero-dependency WebGL2 3D engines and seven playable 3D worlds including Hex-Shard World, Volume 02 Wildlands, Fox Valley, Velocity Worlds, Voxel Frontier, Neon Apex, and Aether Citadel.</p></div><div><span class="badge queue">Queued (MIT)</span></div></div>
+    <div class="row"><div><span class="seq">02 | 2026-12-22</span><h3>teleion-2d-lighting-and-destruction-kit</h3><p>Five zero-dependency 2D/2.5D engines and eight playable games: exact raycast shadow polygons, BFS structural skyscraper collapse, Chrono Drift bullet-time noir, 500-unit boid RTS, and isometric BSP roguelike.</p></div><div><span class="badge queue">Queued (MIT)</span></div></div>
+    <div class="row"><div><span class="seq">03 | 2026-12-23</span><h3>teleion-native-sdf-and-rust-fracture</h3><p>Zero-library C++17 16-core SDF raymarcher, zero-crate Rust 1.55M shards/sec fracture core, RTX 3060 60 FPS WebGPU WGSL compute stress lab, Godot 4.3+ MCP starter, and 13-engine benchmark report.</p></div><div><span class="badge queue">Queued (MIT)</span></div></div>
+    <div class="row"><div><span class="seq">04 | 2026-12-24</span><h3>teleion-pbr-texture-and-blender-forge</h3><p>Deterministic Python + Blender 4.3 studio pipeline: seamless 1024px 5-map PBR packs, hero GLB turntables, 48 kHz procedural stereo mixer, Playwright GPU playtest recorder, Colab GPU Studio, and Docker stack.</p></div><div><span class="badge queue">Queued (MIT)</span></div></div>
+    <div class="row"><div><span class="seq">05 | 2026-12-25</span><h3>teleion-awesome-gamedev-design-skills-atlas</h3><p>201-entry stratified ecosystem catalog, 6 strict-linted SKILL.md modules, empirical RTX 3060 Hidden-Gems report, 12 original GDDs, UI/shader recipes, and a zero-dependency searchable GitHub Pages app.</p></div><div><span class="badge queue">Queued (MIT)</span></div></div>
+    <div class="row"><div><span class="seq">06 | 2026-12-26</span><h3>teleion-world-ideas-and-series-bible</h3><p>Seven complete creative and studio bibles: Chrono Drift Ep 1-6, Night Work (George) Ep 1-6, Fox Valley &amp; Wildlands Vol 01-04, Hex-Shard &amp; Velocity Architecture, Nocturnal Cinema Directing, Multi-Cloud Studio, and OSS-to-SaaS GTM.</p></div><div><span class="badge queue">Queued (MIT)</span></div></div>
+  </section>
+
+  <section id="org-brain">
+    <div class="callout">
+      <div>
+        <span class="tag">Built With Persistent Multi-Agent Memory</span>
+        <h2>Teleion Labs Org Brain (Free Hosted Vector + Graph MCP)</h2>
+        <p>Keep architecture specs, shader recipes, PBR asset catalogs, and playtest receipts shared continuously across Cursor, Claude Code, Codex, Grok Bot, and Antigravity with zero credit card required.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://start.teleionlabs.com/?utm_source=partner&amp;utm_campaign=org_brain" target="_blank" rel="noopener noreferrer">Open Teleion Org Brain</a>
+        <a class="btn" href="https://teleion-game-forge.ta-amps.workers.dev/" target="_blank" rel="noopener noreferrer">Play Live Arcade</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Taylor Amarel &nbsp; / &nbsp; Teleion Labs Incorporated</span>
+  <a href="../">Back to Main Portfolio</a>
+  <a href="https://teleion-game-forge.ta-amps.workers.dev/">Live Game Forge Arcade</a>
+  <a href="https://start.teleionlabs.com/?utm_source=partner&amp;utm_campaign=org_brain">Teleion Org Brain</a>
+</footer>
+
+<script>
+(() => {
+  const BASE = "https://teleion-game-forge.ta-amps.workers.dev/";
+  const games = [
+    { id: "hex_shard_world_3d", title: "Hex-Shard World 3D", group: "3D Worlds", engine: "ENGINE HEX WORLD | MULTI-KM LOD + GLAZED CERAMIC PBR", desc: "4.2 km destructible ceramic-and-metal settlements with hex-to-triangle fracture physics." },
+    { id: "volume02_wildlands_3d", title: "Volume 02: Wildlands 3D", group: "3D Worlds", engine: "ENGINE WILDLANDS | WEATHER + FAUNA + PBR TERRAIN", desc: "3.6 km survival terrain with dynamic lightning tempests, wildlife, timber harvesting, and campfires." },
+    { id: "fox_valley_3d", title: "Fox Valley 3D", group: "3D Worlds", engine: "ENGINE FOX VALLEY | QUADRUPED RIG + SUNSET GOD-RAYS", desc: "Articulated 18-segment red fox galloping through sunlit meadows, rivers, and spirit lanterns." },
+    { id: "velocity_worlds_3d", title: "Velocity Worlds 3D", group: "3D Worlds", engine: "ENGINE VELOCITY | MULTI-BIOME PBR + AERO GLIDE", desc: "3-biome momentum parkour across Ceramic Sky-Sanctuary, Titanium Orbital Canyon, and Volcanic Spire." },
+    { id: "voxel_frontier_3d", title: "Voxel Frontier 3D", group: "3D Worlds", engine: "ENGINE VOXEL 3D | CHUNK MESH + BAKED AO", desc: "Chunked 3D voxel biomes with per-vertex corner ambient occlusion and glowing crystal veins." },
+    { id: "neon_apex_3d", title: "Neon Apex 3D", group: "3D Worlds", engine: "ENGINE 3D | CUSTOM WEBGL2 PBR + BLOOM", desc: "High-speed synthwave anti-gravity circuit racer with HDR bloom and dynamic boost ribbons." },
+    { id: "aether_citadel_3d", title: "Aether Citadel 3D", group: "3D Worlds", engine: "ENGINE 3D | PROCEDURAL PBR + WEBGL2", desc: "Celestial action arena and multi-phase boss gauntlet built on custom instanced WebGL2." },
+    { id: "teardown_tower_2d", title: "Teardown Tower 2D", group: "2D & Destruction", engine: "ENGINE DESTRUCTION 2D | BFS COLLAPSE + VOXEL CRATERS", desc: "Structural voxel skyscrapers and skybridges collapsing live via breadth-first load connectivity." },
+    { id: "emberfall_2d", title: "Emberfall 2D", group: "2D & Destruction", engine: "ENGINE 2D | DYNAMIC RAYCAST LIGHTING + PARTICLES", desc: "Kinetic 2D dungeon action platformer with exact visibility-polygon shadows and pooled sparks." },
+    { id: "swarm_protocol_2d", title: "Swarm Protocol 2D", group: "2D & Destruction", engine: "ENGINE 2D | SPATIAL HASH + BLOOM", desc: "Tactical bullet-hell cyber survival powered by uniform spatial hashing and trauma cameras." },
+    { id: "dungeon_delver_iso", title: "Dungeon Delver 2.5D", group: "2D & Destruction", engine: "ENGINE ISO 2.5D | BSP DUNGEON + LOOT BEAMS", desc: "Isometric BSP procedural roguelike with dynamic lantern fog-of-war and rarity light beams." },
+    { id: "chrono_drift_ep1", title: "Chrono Drift: Episode 1", group: "Arcade & Tactical", engine: "ENGINE ARCADE MULTI | TIME DILATION + COMIC CEL SHADER", desc: "Episodic noir bullet-time action in rain-slicked Sector 7 with glass breaches and 1.75x parries." },
+    { id: "orbital_command_rts", title: "Orbital Command RTS", group: "Arcade & Tactical", engine: "ENGINE RTS | WEBGL2 SWARM + SPATIAL HASH", desc: "500-unit boid fleet battles, energy relay capture, and hexagonal planetary shield sieges." },
+    { id: "gravity_breaker_arcade", title: "Gravity Breaker Arcade", group: "Arcade & Tactical", engine: "ENGINE ARCADE MULTI | HEX SHATTER + VORTEX PHYSICS", desc: "Destructible hex-fortress multi-ball physics with player-bent inverse-square gravity wells." },
+    { id: "neon_flap_3d", title: "Neon Flap 3D", group: "Arcade & Tactical", engine: "ENGINE ARCADE MULTI | PARALLAX 2.5D + GLASS SHATTER", desc: "2.5D cyberpunk arcade flyer smashing through translucent neon glass barriers." }
+  ];
+
+  const grid = document.getElementById("games-grid");
+  const tally = document.getElementById("game-tally");
+  const buttons = [...document.querySelectorAll("[data-filter]")];
+
+  function render(filterName) {
+    const shown = filterName === "All" ? games : games.filter((g) => g.group === filterName);
+    tally.textContent = "Showing " + shown.length + " of " + games.length + " live playable games";
+    grid.textContent = "";
+    const frag = document.createDocumentFragment();
+    for (const g of shown) {
+      const card = document.createElement("article");
+      card.className = "card";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = g.group;
+      const h3 = document.createElement("h3");
+      h3.textContent = g.title;
+      const p = document.createElement("p");
+      p.textContent = g.desc;
+      const eng = document.createElement("div");
+      eng.className = "small";
+      eng.textContent = g.engine;
+      const links = document.createElement("div");
+      links.className = "card-links";
+      const play = document.createElement("a");
+      play.href = BASE + "games/" + g.id + "/index.html";
+      play.target = "_blank";
+      play.rel = "noopener noreferrer";
+      play.textContent = "Play Live";
+      const pilot = document.createElement("a");
+      pilot.href = BASE + "games/" + g.id + "/index.html?autopilot=1&seed=42";
+      pilot.target = "_blank";
+      pilot.rel = "noopener noreferrer";
+      pilot.textContent = "Watch AI Autopilot";
+      links.append(play, pilot);
+      card.append(tag, h3, p, eng, links);
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+  }
+
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other === btn));
+      render(btn.dataset.filter);
+    });
+  }
+  render("All");
+})();
+</script>
+</body>
+</html>
