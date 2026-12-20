@@ -70,10 +70,10 @@
         <div class="toolbar">
           <label for="presetSelect" style="font-size:.85rem;font-weight:600">Preset:</label>
           <select id="presetSelect" aria-label="Choose industry policy preset">
-            <option value="hvac">HVAC &amp; Mechanical Dispatch (6 rules)</option>
-            <option value="prop">Property Management &amp; Leasing (6 rules)</option>
-            <option value="saas">B2B SaaS Support &amp; Refunds (6 rules)</option>
-            <option value="cnc">Precision CNC Shop &amp; Quoting (6 rules)</option>
+            <option value="hvac">HVAC &amp; Mechanical Dispatch (6 context signals)</option>
+            <option value="prop">Property Management &amp; Leasing (6 context signals)</option>
+            <option value="saas">B2B SaaS Support &amp; Refunds (6 context signals)</option>
+            <option value="cnc">Precision CNC Shop &amp; Quoting (6 context signals)</option>
           </select>
           <button type="button" class="primary" id="gradeBtn">Run Contradiction Scan</button>
         </div>
@@ -105,7 +105,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:.75rem">
         <div>
           <h2 id="jcsHeading" style="margin-bottom:.2rem">3. RFC 8785 JCS Hash-Chained Decision Receipts (WebCrypto SHA-256)</h2>
-          <p style="margin:0;font-size:.88rem;color:var(--muted)">Every verified <code>APPROVED_CURRENT</code> lookup or <code>HOLD_PENDING_DRAFT</code> contradiction block links cryptographically to <code>prev_receipt_sha256</code>.</p>
+          <p style="margin:0;font-size:.88rem;color:var(--muted)">Every verified <code>HIGH_CONFIDENCE_GROUNDED</code> lookup or <code>HOLD_PENDING_DRAFT</code> contradiction block links cryptographically to <code>prev_receipt_sha256</code>.</p>
         </div>
         <div style="display:flex;gap:.55rem;align-items:center;flex-wrap:wrap">
           <span class="badge green" id="chainStatusBadge">CHAIN VERIFIED</span>
@@ -274,7 +274,7 @@
           seq: 1,
           event_kind: "record_lookup",
           topic_key: "baseline_sop_rule_1",
-          verdict: "APPROVED_CURRENT",
+          verdict: "HIGH_CONFIDENCE_GROUNDED",
           hold_required: false,
           rule_excerpt: (lines[0] || "Empty rule").slice(0, 96)
         },
@@ -282,7 +282,7 @@
           seq: 2,
           event_kind: "contradiction_gate",
           topic_key: findings[0] ? findings[0].topic.toLowerCase().replace(/[^a-z0-9]+/g, "_") : "policy_scan",
-          verdict: findings.length > 0 ? "HOLD_PENDING_DRAFT" : "APPROVED_CURRENT",
+          verdict: findings.length > 0 ? "HOLD_PENDING_DRAFT" : "HIGH_CONFIDENCE_GROUNDED",
           hold_required: findings.length > 0,
           rule_excerpt: (findings[0] ? findings[0].detail : "Zero contradictions detected").slice(0, 96)
         },
@@ -290,9 +290,9 @@
           seq: 3,
           event_kind: "evidence_checkpoint",
           topic_key: "readiness_audit_summary",
-          verdict: latestScore >= 80 ? "APPROVED_CURRENT" : "HOLD_REVIEW_REQUIRED",
+          verdict: latestScore >= 80 ? "HIGH_CONFIDENCE_GROUNDED" : "HOLD_REVIEW_REQUIRED",
           hold_required: latestScore < 80,
-          rule_excerpt: "Readiness score " + latestScore + "/100 across " + lines.length + " evaluated rules"
+          rule_excerpt: "Readiness score " + latestScore + "/100 across " + lines.length + " evaluated context signals"
         }
       ];
 
@@ -307,7 +307,7 @@
       }
 
       if (tampered && built.length >= 2) {
-        built[1].payload = { ...built[1].payload, verdict: "APPROVED_CURRENT", hold_required: false };
+        built[1].payload = { ...built[1].payload, verdict: "HIGH_CONFIDENCE_GROUNDED", hold_required: false };
       }
 
       let verifyPrev = genesis;
