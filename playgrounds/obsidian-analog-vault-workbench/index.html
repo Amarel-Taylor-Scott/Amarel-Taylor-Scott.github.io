@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Obsidian &amp; Markdown Analog 0-100 Vault + MCP Workbench | Teleion Labs Playground</title>
+  <meta name="description" content="Zero-upload interactive 3-note Obsidian and Markdown Analog 0-100 Vault Workbench: parse and synthesize YAML frontmatter epistemic scales, visualize [[wikilink]] topology in SVG, verify WebCrypto SHA-256 VAULT_RECEIPT.json digests, and export org-brain-generator MCP bundles.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/obsidian-analog-vault-workbench/">
+  <meta property="og:title" content="Obsidian &amp; Markdown Analog 0-100 Vault + MCP Workbench | Teleion Labs">
+  <meta property="og:description" content="Browser-native Obsidian Markdown vault editor with 0-100 analog frontmatter scales, live [[wikilink]] SVG graph, WebCrypto SHA-256 VAULT_RECEIPT.json verification, and local MCP CLI export.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/obsidian-analog-vault-workbench/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --border:#ced8d1;
+      --green:#006951;
+      --teal:#0e7490;
+      --tan:#f0eee4;
+      --rust:#97431d;
+      --amber:#8a5200;
+      --amber-bg:#fff6e5;
+      --red:#8f231c;
+      --red-bg:#fdeeed;
+      --ok-bg:#e7f6f1;
+      --white:#fff
+    }
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1160px,92%);margin:auto}
+    header{padding:1.15rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.85rem}
+    nav{display:flex;gap:.95rem;flex-wrap:wrap;font-size:.91rem}
+    a{color:var(--green);text-underline-offset:3px}
+    a:hover{color:var(--rust)}
+    main{padding:1.85rem 0 2.5rem}
+    h1{font:400 clamp(1.75rem,3.4vw,2.6rem)/1.13 Georgia,serif;margin:0 0 .55rem;letter-spacing:-.02em}
+    h2{font:400 1.28rem/1.25 Georgia,serif;margin:0 0 .6rem}
+    h3{font:600 .95rem/1.3 system-ui,sans-serif;margin:0 0 .25rem}
+    .lead{color:var(--muted);max-width:78ch;margin:0 0 1.25rem}
+    .preset-strip{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin-bottom:1.15rem;padding:.75rem .9rem;background:var(--white);border:1px solid var(--border);border-radius:8px}
+    .preset-strip label{font-size:.84rem;font-weight:700;color:var(--ink)}
+    button,select,.cta-btn{
+      font:inherit;
+      font-size:.86rem;
+      border-radius:6px;
+      padding:.48rem .8rem;
+      border:1px solid #80958b;
+      background:var(--white);
+      color:var(--ink);
+      cursor:pointer;
+      min-height:38px;
+      max-width:100%
+    }
+    button.primary,.cta-btn{
+      background:var(--green);
+      border-color:var(--green);
+      color:#fff;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      white-space:normal;
+      text-align:center
+    }
+    button.secondary,.cta-btn.secondary{
+      background:var(--white);
+      border-color:var(--green);
+      color:var(--green);
+      font-weight:600
+    }
+    button.ink-btn,.cta-btn.ink-btn{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    button.warn{
+      background:var(--amber-bg);
+      border-color:#d19b38;
+      color:var(--amber);
+      font-weight:600
+    }
+    button.preset-pill.active{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    .layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:1.2rem;align-items:start}
+    @media (max-width:940px){.layout{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem;min-width:0;max-width:100%}
+    .note-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.75rem}
+    .note-tab{
+      flex:1 1 140px;
+      text-align:left;
+      padding:.5rem .68rem;
+      border-radius:6px;
+      border:1px solid var(--border);
+      background:#faf9f4;
+      font-size:.81rem;
+      line-height:1.3;
+      min-width:0
+    }
+    .note-tab strong{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.79rem;overflow-wrap:anywhere}
+    .note-tab span{display:block;color:var(--muted);font-size:.74rem;margin-top:.12rem}
+    .note-tab.active{background:var(--ok-bg);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+    .editor-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.45rem}
+    .editor-area{
+      width:100%;
+      min-height:270px;
+      padding:.78rem;
+      border:1px solid #8fa399;
+      border-radius:7px;
+      background:#fcfcfa;
+      color:var(--ink);
+      font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+      resize:vertical;
+      max-width:100%
+    }
+    .editor-area:focus{outline:2px solid var(--green);outline-offset:1px}
+    .frontmatter-card{margin-top:.85rem;padding:.8rem .85rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4}
+    .sliders-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .85rem;margin-top:.5rem}
+    @media (max-width:560px){.sliders-grid{grid-template-columns:minmax(0,1fr)}}
+    .slider-row{display:flex;flex-direction:column;gap:.16rem;font-size:.8rem;min-width:0}
+    .slider-row.wide{grid-column:1 / -1}
+    .slider-label{display:flex;justify-content:space-between;gap:.4rem;font-weight:600;color:var(--ink)}
+    .slider-label span:last-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--green);white-space:nowrap}
+    input[type="range"]{width:100%;accent-color:var(--green);margin:0;cursor:pointer}
+    .badge{display:inline-block;padding:.16rem .5rem;border-radius:4px;font:700 .71rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
+    .badge.green{background:var(--green);color:#fff}
+    .badge.amber{background:var(--amber);color:#fff}
+    .badge.red{background:var(--red);color:#fff}
+    .badge.teal{background:var(--teal);color:#fff}
+    .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.58rem;margin-bottom:.85rem}
+    @media (max-width:520px){.kpi-grid{grid-template-columns:minmax(0,1fr)}}
+    .kpi-box{padding:.68rem .78rem;border-radius:7px;background:var(--tan);border:1px solid var(--border);min-width:0}
+    .kpi-label{font-size:.74rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+    .kpi-val{font:700 1.55rem/1.15 Georgia,serif;margin-top:.15rem}
+    .bar{height:7px;background:#dfe7e2;border-radius:4px;overflow:hidden;margin-top:.32rem}
+    .bar > span{display:block;height:100%;background:var(--green)}
+    .svg-wrap{border:1px solid var(--border);border-radius:7px;background:#f5f8f5;padding:.65rem;margin-bottom:.85rem}
+    .topo-svg{width:100%;height:auto;display:block}
+    .status-box{padding:.75rem .85rem;border-radius:7px;border:1px solid var(--border);background:var(--ok-bg);margin-bottom:.85rem;font-size:.86rem;overflow-wrap:anywhere}
+    .status-box.provisional{background:var(--amber-bg);border-color:#e2c07d}
+    .status-box.hold{background:var(--red-bg);border-color:#e6b8b5}
+    .edge-list{border:1px solid var(--border);border-radius:7px;background:#faf9f4;padding:.7rem .8rem;font-size:.83rem;margin-bottom:.85rem;overflow-wrap:anywhere}
+    .edge-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.28rem 0;border-bottom:1px dashed var(--border)}
+    .edge-row:last-child{border-bottom:none}
+    .edge-row code{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+    .bottom-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.2rem;margin-top:1.2rem;align-items:start}
+    @media (max-width:940px){.bottom-grid{grid-template-columns:minmax(0,1fr)}}
+    .receipt-box{padding:.75rem .85rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;font-size:.82rem;overflow-wrap:anywhere}
+    .receipt-box.broken{border-color:#c93b32;background:var(--red-bg)}
+    .receipt-hash{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;overflow-wrap:anywhere}
+    pre.code-block{
+      margin:.55rem 0 0;
+      padding:.8rem;
+      border-radius:7px;
+      background:var(--ink);
+      color:#ecfdf5;
+      font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+      overflow-x:auto;
+      max-width:100%;
+      white-space:pre-wrap;
+      word-break:break-word
+    }
+    .cta-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--border)}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
+    <nav>
+      <a href="/playgrounds/analog-calibration-lab/">Analog Calibration Lab</a>
+      <a href="/playgrounds/org-brain-graph-explorer/">Graph Explorer</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
+      <a href="https://app.teleionlabs.com/grader">Policy Grader</a>
+      <a href="https://app.teleionlabs.com/pricing">SaaS Pricing</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Obsidian &amp; Markdown Analog 0-100 Vault + MCP Workbench</h1>
+    <p class="lead">Turn plain Markdown notes and <code>[[wikilinks]]</code> into an executable, non-binary Analog Org Brain Context Vault. Edit YAML frontmatter scales (<code>confidence_0_100</code>, <code>signal_strength_0_100</code>, <code>freshness_0_100</code>, <code>authority_0_100</code>, <code>tension_0_100</code>), inspect live SVG link topology, verify WebCrypto RFC 8785 JCS SHA-256 <code>VAULT_RECEIPT.json</code> digests, and export local MCP bundles with zero uploads or cookies.</p>
+
+    <section class="preset-strip" aria-label="Industry Vault Presets">
+      <label for="presetSelect">Industry Vault Preset:</label>
+      <select id="presetSelect" aria-label="Choose industry Obsidian vault preset">
+        <option value="hvac">HVAC Dispatch Vault</option>
+        <option value="multifamily">Multi-Family Property Ops Vault</option>
+        <option value="cnc">Precision CNC Vault</option>
+      </select>
+      <button type="button" class="preset-pill active" data-preset="hvac">HVAC Dispatch Vault</button>
+      <button type="button" class="preset-pill" data-preset="multifamily">Multi-Family Property Ops Vault</button>
+      <button type="button" class="preset-pill" data-preset="cnc">Precision CNC Vault</button>
+      <button type="button" id="resetVaultBtn" style="margin-left:auto">Reset Active Vault</button>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="editorHeading">
+        <div class="editor-head">
+          <h2 id="editorHeading" style="margin:0">1. 3-Note Obsidian Markdown &amp; YAML Frontmatter Editor</h2>
+          <span class="badge teal" id="yamlStatusBadge">YAML 0-100 PARSED</span>
+        </div>
+
+        <div class="note-tabs" id="noteTabs" role="tablist" aria-label="Vault Markdown Notes"></div>
+
+        <div class="editor-head">
+          <label for="markdownEditor" id="activeFileLabel" style="font:600 .83rem/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)">notes/after-hours-dispatch-fee.md</label>
+          <button type="button" id="synthesizeYamlBtn" class="secondary" style="min-height:32px;padding:.32rem .65rem;font-size:.8rem">Normalize YAML Frontmatter</button>
+        </div>
+        <textarea id="markdownEditor" class="editor-area" spellcheck="false" aria-label="Markdown note editor with YAML frontmatter and wikilinks"></textarea>
+
+        <div class="frontmatter-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem">
+            <h3>Analog 0-100 Epistemic Frontmatter Synthesizer</h3>
+            <span style="font-size:.78rem;color:var(--muted)">Two-way synced with active note YAML</span>
+          </div>
+          <div class="sliders-grid">
+            <div class="slider-row">
+              <div class="slider-label"><label for="sl-confidence_0_100">confidence_0_100</label><span id="val-confidence_0_100">94/100</span></div>
+              <input type="range" id="sl-confidence_0_100" data-key="confidence_0_100" min="0" max="100" value="94">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="sl-signal_strength_0_100">signal_strength_0_100</label><span id="val-signal_strength_0_100">92/100</span></div>
+              <input type="range" id="sl-signal_strength_0_100" data-key="signal_strength_0_100" min="0" max="100" value="92">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="sl-freshness_0_100">freshness_0_100</label><span id="val-freshness_0_100">96/100</span></div>
+              <input type="range" id="sl-freshness_0_100" data-key="freshness_0_100" min="0" max="100" value="96">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="sl-authority_0_100">authority_0_100</label><span id="val-authority_0_100">91/100</span></div>
+              <input type="range" id="sl-authority_0_100" data-key="authority_0_100" min="0" max="100" value="91">
+            </div>
+            <div class="slider-row wide">
+              <div class="slider-label"><label for="sl-tension_0_100">tension_0_100 (Cross-Note Epistemic Contention)</label><span id="val-tension_0_100" style="color:var(--rust)">24/100</span></div>
+              <input type="range" id="sl-tension_0_100" data-key="tension_0_100" min="0" max="100" value="24">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="topologyHeading">
+        <div class="editor-head">
+          <h2 id="topologyHeading" style="margin:0">2. Live <code>[[wikilink]]</code> SVG Topology &amp; Vault Posterior</h2>
+          <button type="button" class="primary" id="downloadBundleBtn" style="min-height:34px;padding:.38rem .72rem;font-size:.82rem">Download JSON Vault Bundle</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Weighted Confidence</div>
+            <div class="kpi-val" id="kpiVaultConf">--</div>
+            <div class="bar"><span id="barVaultConf" style="width:0%"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Peak Vault Tension</div>
+            <div class="kpi-val" id="kpiVaultTension">--</div>
+            <div class="bar"><span id="barVaultTension" style="width:0%;background:var(--rust)"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Wikilink Graph Edges</div>
+            <div class="kpi-val" id="kpiEdgeCount">--</div>
+            <div class="bar"><span id="barEdgeHealth" style="width:100%;background:var(--teal)"></span></div>
+          </div>
+        </div>
+
+        <div id="vaultVerdictBox" class="status-box"></div>
+
+        <div class="svg-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;margin-bottom:.35rem;font-size:.79rem;color:var(--muted)">
+            <strong>Obsidian <code>[[wikilink]]</code> Knowledge Graph (Click Node to Edit)</strong>
+            <span>Ring = Confidence &middot; Edge Color = Tension</span>
+          </div>
+          <svg id="topologySvg" class="topo-svg" viewBox="0 0 520 265" role="img" aria-label="SVG graph of Obsidian vault notes and wikilink edges"></svg>
+        </div>
+
+        <div class="edge-list" aria-live="polite">
+          <div style="font-weight:700;margin-bottom:.3rem;color:var(--ink)">Extracted <code>[[wikilink]]</code> Directed Edges</div>
+          <div id="edgeRowsContainer"></div>
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://app.teleionlabs.com/grader">Audit Vault in Live Policy Grader</a>
+          <a class="cta-btn ink-btn" href="https://app.teleionlabs.com/pricing">Compare Isolated Vault Pricing</a>
+          <a class="cta-btn secondary" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="panel" aria-labelledby="receiptHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.65rem">
+          <div>
+            <h2 id="receiptHeading" style="margin-bottom:.15rem">3. WebCrypto SHA-256 <code>VAULT_RECEIPT.json</code> &amp; Tamper Check</h2>
+            <p style="margin:0;font-size:.84rem;color:var(--muted)">RFC 8785 JCS canonical digest binding every Markdown body hash, 0-100 YAML vector, and <code>[[wikilink]]</code> edge.</p>
+          </div>
+          <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+            <span class="badge green" id="receiptBadge">VAULT_RECEIPT SHA-256 VERIFIED</span>
+            <button type="button" class="warn" id="tamperBtn" aria-pressed="false">Simulate Vault Tamper</button>
+          </div>
+        </div>
+
+        <div id="receiptBox" class="receipt-box">
+          <div style="margin-bottom:.3rem"><strong>Recorded JCS SHA-256:</strong> <span class="receipt-hash" id="recordedHashSpan">--</span></div>
+          <div id="tamperHashRow" style="display:none;margin-bottom:.3rem;color:var(--red)"><strong>Tampered State SHA-256:</strong> <span class="receipt-hash" id="recomputedHashSpan">--</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-top:.45rem">
+            <span style="color:var(--muted);font-size:.79rem" id="receiptByteMeta">VAULT_RECEIPT.json</span>
+            <button type="button" class="secondary" id="copyReceiptBtn" style="min-height:30px;padding:.25rem .6rem;font-size:.78rem">Copy VAULT_RECEIPT.json</button>
+          </div>
+          <pre class="code-block" id="vaultReceiptPre"></pre>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cliHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.55rem">
+          <div>
+            <h2 id="cliHeading" style="margin-bottom:.15rem">4. Local Obsidian Sync &amp; Streamable HTTP MCP Server</h2>
+            <p style="margin:0;font-size:.84rem;color:var(--muted)">Export your downloaded JSON bundle to disk and serve zero-LLM analog context to Claude Code, Cursor, Codex, and Antigravity.</p>
+          </div>
+          <button type="button" class="secondary" id="copyCliBtn">Copy CLI &amp; MCP Snippet</button>
+        </div>
+
+        <pre class="code-block" id="cliSnippetPre"></pre>
+
+        <div style="margin-top:.85rem;padding:.75rem .85rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;font-size:.84rem">
+          <strong>Pure-Stdlib MIT Guarantee:</strong> <code>org-brain-generator</code> parses Markdown vaults with zero third-party Python packages, zero local daemon calls, and deterministic <code>0-100</code> epistemic contention holds.
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">Star org-brain-generator on GitHub</a>
+          <a class="cta-btn secondary" href="https://app.teleionlabs.com/grader">Run Edge Contradiction Grader</a>
+          <a class="cta-btn secondary" href="https://app.teleionlabs.com/pricing">Hosted Multi-Tenant Vault Plans</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Open-Source Client-Side Workbench | Zero cookies, zero network uploads.</span>
+    <span>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a> &middot;
+      <a href="https://app.teleionlabs.com/grader">Policy Grader</a> &middot;
+      <a href="https://app.teleionlabs.com/pricing">Pricing</a> &middot;
+      <a href="/playgrounds/">All 14 Playgrounds</a>
+    </span>
+  </footer>
+
+  <script>
+    const ANALOG_KEYS = [
+      "confidence_0_100",
+      "signal_strength_0_100",
+      "freshness_0_100",
+      "authority_0_100",
+      "tension_0_100"
+    ];
+
+    const VAULT_PRESETS = {
+      hvac: {
+        vaultId: "hvac-dispatch-vault",
+        label: "HVAC Dispatch Vault",
+        summaryQuestion: "After-hours residential heat-pump outage: collect $149 diagnostic charge before truck roll or honor legacy mailer waiver?",
+        notes: [
+          {
+            slug: "after-hours-dispatch-fee",
+            raw: [
+              "---",
+              "note_id: after-hours-dispatch-fee",
+              "role_source: Controller Billing Ledger (2026-12)",
+              "confidence_0_100: 94",
+              "signal_strength_0_100: 92",
+              "freshness_0_100: 96",
+              "authority_0_100: 91",
+              "tension_0_100: 24",
+              "tags: [hvac, dispatch, diagnostic-fee]",
+              "---",
+              "# After-Hours Emergency Dispatch Fee",
+              "",
+              "Residential heat-pump emergency dispatches require a $149 diagnostic fee authorized before truck departure.",
+              "",
+              "- Cross-check [[seasonal-heat-pump-promo]] when a caller cites archived seasonal replacement postcards.",
+              "- Route disputed diagnostic waivers above $100 through [[on-call-supervisor-escalation]]."
+            ].join("\n")
+          },
+          {
+            slug: "seasonal-heat-pump-promo",
+            raw: [
+              "---",
+              "note_id: seasonal-heat-pump-promo",
+              "role_source: Legacy Front-Desk Call Script (2025-09)",
+              "confidence_0_100: 56",
+              "signal_strength_0_100: 52",
+              "freshness_0_100: 31",
+              "authority_0_100: 48",
+              "tension_0_100: 62",
+              "tags: [hvac, promo, legacy-copy]",
+              "---",
+              "# Seasonal Heat-Pump Estimate Promo",
+              "",
+              "Daytime replacement consultations previously waived the $89 diagnostic charge during autumn tune-up campaigns.",
+              "",
+              "- Superseded for night emergencies by [[after-hours-dispatch-fee]].",
+              "- Any exception request triggers [[on-call-supervisor-escalation]] with recorded call citation."
+            ].join("\n")
+          },
+          {
+            slug: "on-call-supervisor-escalation",
+            raw: [
+              "---",
+              "note_id: on-call-supervisor-escalation",
+              "role_source: Field Operations Duty SOP (2026-11)",
+              "confidence_0_100: 90",
+              "signal_strength_0_100: 87",
+              "freshness_0_100: 91",
+              "authority_0_100: 88",
+              "tension_0_100: 19",
+              "tags: [hvac, supervisor, contention-hold]",
+              "---",
+              "# On-Call Field Supervisor Escalation",
+              "",
+              "When caller expectations diverge from [[after-hours-dispatch-fee]], dispatch logs an analog contention hold and pages the duty supervisor within 10 minutes.",
+              "",
+              "- Supervisor may issue a one-time $50 credit toward completed compressor repair while preserving the base roll ledger."
+            ].join("\n")
+          }
+        ]
+      },
+      multifamily: {
+        vaultId: "multifamily-property-ops-vault",
+        label: "Multi-Family Property Ops Vault",
+        summaryQuestion: "Night burst-pipe leak estimated at $1,150: dispatch mitigation plumber immediately or wait for 48-hour owner portal sign-off?",
+        notes: [
+          {
+            slug: "emergency-water-mitigation-sla",
+            raw: [
+              "---",
+              "note_id: emergency-water-mitigation-sla",
+              "role_source: Active Water-Mitigation Protocol (2026-11)",
+              "confidence_0_100: 93",
+              "signal_strength_0_100: 95",
+              "freshness_0_100: 94",
+              "authority_0_100: 90",
+              "tension_0_100: 28",
+              "tags: [property-ops, emergency-sla, plumbing]",
+              "---",
+              "# Emergency Water-Mitigation SLA",
+              "",
+              "Pressurized supply-line leaks authorize immediate 24/7 plumbing dispatch up to $1,500 without waiting on routine portal queues.",
+              "",
+              "- Overrides routine caps in [[vendor-spend-threshold-matrix]] for active structural water intrusion.",
+              "- Log timestamped shutoff photos to satisfy [[casualty-carrier-notice-window]]."
+            ].join("\n")
+          },
+          {
+            slug: "vendor-spend-threshold-matrix",
+            raw: [
+              "---",
+              "note_id: vendor-spend-threshold-matrix",
+              "role_source: Portfolio Accounting Spend Matrix (2026-08)",
+              "confidence_0_100: 84",
+              "signal_strength_0_100: 79",
+              "freshness_0_100: 77",
+              "authority_0_100: 86",
+              "tension_0_100: 58",
+              "tags: [property-ops, accounting, spend-cap]",
+              "---",
+              "# Vendor Spend Threshold Matrix",
+              "",
+              "Non-emergency unit turnovers and cosmetic work orders above $350 require written owner portal confirmation within 48 hours.",
+              "",
+              "- Defer to [[emergency-water-mitigation-sla]] whenever pressurized water or life-safety hazards are active."
+            ].join("\n")
+          },
+          {
+            slug: "casualty-carrier-notice-window",
+            raw: [
+              "---",
+              "note_id: casualty-carrier-notice-window",
+              "role_source: Master Property Endorsement Memo (2026-10)",
+              "confidence_0_100: 91",
+              "signal_strength_0_100: 88",
+              "freshness_0_100: 90",
+              "authority_0_100: 85",
+              "tension_0_100: 21",
+              "tags: [property-ops, insurance, compliance]",
+              "---",
+              "# Casualty Carrier 60-Minute Notice Window",
+              "",
+              "Water-damage endorsement coverage requires mitigation dispatch within 60 minutes under [[emergency-water-mitigation-sla]].",
+              "",
+              "- Reconcile post-incident invoice coding against [[vendor-spend-threshold-matrix]] on the next business morning."
+            ].join("\n")
+          }
+        ]
+      },
+      cnc: {
+        vaultId: "precision-cnc-vault",
+        label: "Precision CNC Vault",
+        summaryQuestion: "5-axis aerospace bracket RFQ: keep +/- 0.0005 in CMM tolerance notes inside zero-egress vault or summarize in public cloud chat?",
+        notes: [
+          {
+            slug: "export-controlled-drawing-isolation",
+            raw: [
+              "---",
+              "note_id: export-controlled-drawing-isolation",
+              "role_source: Export-Control Officer Directive (2026-12)",
+              "confidence_0_100: 98",
+              "signal_strength_0_100: 97",
+              "freshness_0_100: 98",
+              "authority_0_100: 99",
+              "tension_0_100: 14",
+              "tags: [cnc, export-control, zero-egress]",
+              "---",
+              "# Export-Controlled Drawing Isolation",
+              "",
+              "Controlled customer step files, GD&T callouts, and defense RFQ print notes remain strictly inside local loopback or isolated single-tenant MCP vaults.",
+              "",
+              "- Enforced alongside [[cmm-tolerance-callout-gate]] during 5-axis cycle-time quoting.",
+              "- Public browser paste attempts trigger [[quoting-workstation-egress-hold]]."
+            ].join("\n")
+          },
+          {
+            slug: "cmm-tolerance-callout-gate",
+            raw: [
+              "---",
+              "note_id: cmm-tolerance-callout-gate",
+              "role_source: AS9100 Rev D Quality Manual (2026-11)",
+              "confidence_0_100: 94",
+              "signal_strength_0_100: 91",
+              "freshness_0_100: 93",
+              "authority_0_100: 92",
+              "tension_0_100: 18",
+              "tags: [cnc, quality, cmm-inspection]",
+              "---",
+              "# CMM Tight-Tolerance Callout Gate",
+              "",
+              "Features tighter than +/- 0.0005 in require dedicated temperature-soaked CMM fixture sign-off and local archival under [[export-controlled-drawing-isolation]].",
+              "",
+              "- Attach deterministic SHA-256 inspection receipts prior to releasing traveler packets; flag anomalies via [[quoting-workstation-egress-hold]]."
+            ].join("\n")
+          },
+          {
+            slug: "quoting-workstation-egress-hold",
+            raw: [
+              "---",
+              "note_id: quoting-workstation-egress-hold",
+              "role_source: Shop-Floor Endpoint DLP Telemetry (2026-10)",
+              "confidence_0_100: 91",
+              "signal_strength_0_100: 89",
+              "freshness_0_100: 89",
+              "authority_0_100: 88",
+              "tension_0_100: 27",
+              "tags: [cnc, security-hold, local-mcp]",
+              "---",
+              "# Quoting Workstation Egress Hold",
+              "",
+              "Clipboard or HTTP transfers from estimating terminals to unverified external endpoints pause quoting and cite [[export-controlled-drawing-isolation]].",
+              "",
+              "- Estimators query local `127.0.0.1:8765` MCP context instead of uploading customer PDFs."
+            ].join("\n")
+          }
+        ]
+      }
+    };
+
+    let activePresetKey = "hvac";
+    let activeNoteIdx = 0;
+    let vaultNotes = [];
+    let tampered = false;
+    let latestReceiptJsonText = "";
+    let latestCliText = "";
+
+    function normalizeSlug(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\.md$/i, "")
+        .replace(/[^a-z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "untitled-note";
+    }
+
+    function clamp0to100(n, fallback) {
+      const parsed = Number(n);
+      if (!Number.isFinite(parsed)) return fallback;
+      return Math.max(0, Math.min(100, Math.round(parsed)));
+    }
+
+    function parseMarkdownNote(rawText, fallbackSlug) {
+      const text = String(rawText || "");
+      const fmMatch = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+      const defaults = {
+        note_id: fallbackSlug,
+        role_source: "Workspace Markdown Signal",
+        confidence_0_100: 80,
+        signal_strength_0_100: 78,
+        freshness_0_100: 82,
+        authority_0_100: 76,
+        tension_0_100: 25,
+        tags: ["org-brain", "markdown-vault"]
+      };
+      let hasFrontmatter = false;
+      let body = text;
+      const meta = { ...defaults };
+
+      if (fmMatch) {
+        hasFrontmatter = true;
+        const yamlBlock = fmMatch[1];
+        body = fmMatch[2];
+        yamlBlock.split(/\r?\n/).forEach((line) => {
+          const idx = line.indexOf(":");
+          if (idx <= 0) return;
+          const key = line.slice(0, idx).trim();
+          const rawVal = line.slice(idx + 1).trim();
+          if (!key) return;
+          if (ANALOG_KEYS.includes(key)) {
+            meta[key] = clamp0to100(rawVal, defaults[key]);
+          } else if (key === "note_id") {
+            meta.note_id = normalizeSlug(rawVal || fallbackSlug);
+          } else if (key === "role_source") {
+            meta.role_source = rawVal.replace(/^["']|["']$/g, "") || defaults.role_source;
+          } else if (key === "tags") {
+            const inner = rawVal.replace(/^\[|\]$/g, "");
+            const tags = inner.split(",").map((t) => t.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+            if (tags.length) meta.tags = tags;
+          }
+        });
+      }
+
+      const wikilinks = [];
+      const seenTargets = new Set();
+      const linkRegex = /\[\[([^\]|#\r\n]+)(?:#[^\]|\r\n]*)?(?:\|([^\]\r\n]+))?\]\]/g;
+      let m;
+      while ((m = linkRegex.exec(body)) !== null) {
+        const targetSlug = normalizeSlug(m[1]);
+        if (targetSlug && !seenTargets.has(targetSlug)) {
+          seenTargets.add(targetSlug);
+          wikilinks.push({
+            target: targetSlug,
+            alias: m[2] ? m[2].trim() : null
+          });
+        }
+      }
+
+      const headingMatch = body.match(/^#\s+(.+)$/m);
+      const title = headingMatch ? headingMatch[1].trim() : meta.note_id;
+
+      return {
+        slug: meta.note_id || fallbackSlug,
+        title,
+        hasFrontmatter,
+        meta,
+        body,
+        wikilinks
+      };
+    }
+
+    function synthesizeMarkdownNote(meta, body) {
+      const cleanTags = Array.isArray(meta.tags) && meta.tags.length ? meta.tags.join(", ") : "org-brain, analog-vault";
+      const headerLines = [
+        "---",
+        "note_id: " + normalizeSlug(meta.note_id),
+        "role_source: " + String(meta.role_source || "Workspace Markdown Signal"),
+        "confidence_0_100: " + clamp0to100(meta.confidence_0_100, 80),
+        "signal_strength_0_100: " + clamp0to100(meta.signal_strength_0_100, 78),
+        "freshness_0_100: " + clamp0to100(meta.freshness_0_100, 82),
+        "authority_0_100: " + clamp0to100(meta.authority_0_100, 76),
+        "tension_0_100: " + clamp0to100(meta.tension_0_100, 25),
+        "tags: [" + cleanTags + "]",
+        "---"
+      ];
+      const cleanBody = String(body || "").replace(/^\r?\n/, "");
+      return headerLines.join("\n") + "\n" + cleanBody;
+    }
+
+    function jcsCanonicalize(val) {
+      if (val === null || typeof val === "boolean") return JSON.stringify(val);
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) throw new Error("Non-finite number in JCS");
+        return Object.is(val, -0) ? "0" : JSON.stringify(val);
+      }
+      if (typeof val === "string") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(jcsCanonicalize).join(",") + "]";
+      const keys = Object.keys(val).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(val[k])).join(",") + "}";
+    }
+
+    async function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadPreset(key) {
+      const preset = VAULT_PRESETS[key] || VAULT_PRESETS.hvac;
+      activePresetKey = key in VAULT_PRESETS ? key : "hvac";
+      activeNoteIdx = 0;
+      tampered = false;
+      vaultNotes = preset.notes.map((n) => ({ slug: n.slug, raw: n.raw }));
+
+      document.getElementById("presetSelect").value = activePresetKey;
+      document.querySelectorAll(".preset-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-preset") === activePresetKey);
+      });
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", "false");
+      tb.textContent = "Simulate Vault Tamper";
+
+      syncEditorFromActiveNote();
+      refreshWorkbench();
+    }
+
+    function syncEditorFromActiveNote() {
+      const current = vaultNotes[activeNoteIdx];
+      const parsed = parseMarkdownNote(current.raw, current.slug);
+      document.getElementById("markdownEditor").value = current.raw;
+      document.getElementById("activeFileLabel").textContent = "notes/" + parsed.slug + ".md";
+      syncSlidersFromParsed(parsed);
+    }
+
+    function syncSlidersFromParsed(parsed) {
+      ANALOG_KEYS.forEach((k) => {
+        const val = parsed.meta[k];
+        const slider = document.getElementById("sl-" + k);
+        const span = document.getElementById("val-" + k);
+        if (slider) slider.value = String(val);
+        if (span) span.textContent = val + "/100";
+      });
+      const yamlBadge = document.getElementById("yamlStatusBadge");
+      if (parsed.hasFrontmatter) {
+        yamlBadge.className = "badge teal";
+        yamlBadge.textContent = "YAML 0-100 PARSED";
+      } else {
+        yamlBadge.className = "badge amber";
+        yamlBadge.textContent = "DEFAULT 0-100 APPLIED (CLICK NORMALIZE)";
+      }
+    }
+
+    function renderNoteTabs(parsedNotes) {
+      const tabsEl = document.getElementById("noteTabs");
+      tabsEl.innerHTML = "";
+      parsedNotes.forEach((pn, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.setAttribute("aria-selected", String(idx === activeNoteIdx));
+        btn.className = "note-tab" + (idx === activeNoteIdx ? " active" : "");
+        btn.innerHTML =
+          "<strong>" + escapeHtml(pn.slug) + ".md</strong>" +
+          "<span>C:" + pn.meta.confidence_0_100 + " &middot; S:" + pn.meta.signal_strength_0_100 + " &middot; T:" + pn.meta.tension_0_100 + " &middot; " + pn.wikilinks.length + " links</span>";
+        btn.addEventListener("click", () => {
+          activeNoteIdx = idx;
+          syncEditorFromActiveNote();
+          refreshWorkbench();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderTopologySvg(parsedNotes, edges, unresolvedSlugs) {
+      const svg = document.getElementById("topologySvg");
+      const coords = [
+        { x: 130, y: 74 },
+        { x: 392, y: 74 },
+        { x: 260, y: 204 }
+      ];
+      const nodeMap = new Map();
+      parsedNotes.forEach((pn, idx) => {
+        nodeMap.set(pn.slug, {
+          slug: pn.slug,
+          idx,
+          x: coords[idx] ? coords[idx].x : 90 + idx * 140,
+          y: coords[idx] ? coords[idx].y : 135,
+          resolved: true,
+          meta: pn.meta
+        });
+      });
+
+      unresolvedSlugs.slice(0, 2).forEach((uSlug, uIdx) => {
+        nodeMap.set(uSlug, {
+          slug: uSlug,
+          idx: -1,
+          x: uIdx === 0 ? 445 : 75,
+          y: 208,
+          resolved: false,
+          meta: { confidence_0_100: 0, tension_0_100: 70 }
+        });
+      });
+
+      const parts = [];
+      parts.push(
+        "<defs>" +
+          "<marker id='arrowGreen' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6.5' markerHeight='6.5' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#006951'/></marker>" +
+          "<marker id='arrowAmber' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6.5' markerHeight='6.5' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#8a5200'/></marker>" +
+          "<marker id='arrowRed' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6.5' markerHeight='6.5' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#8f231c'/></marker>" +
+        "</defs>"
+      );
+
+      edges.forEach((edge, eIdx) => {
+        const src = nodeMap.get(edge.from);
+        const dst = nodeMap.get(edge.to);
+        if (!src || !dst || src.slug === dst.slug) return;
+        const dx = dst.x - src.x;
+        const dy = dst.y - src.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const perpX = -uy;
+        const perpY = ux;
+        const hasReverse = edges.some((o) => o.from === edge.to && o.to === edge.from);
+        const offset = hasReverse ? 8 : 0;
+        const rStart = 28;
+        const rEnd = 31;
+        const x1 = src.x + ux * rStart + perpX * offset;
+        const y1 = src.y + uy * rStart + perpY * offset;
+        const x2 = dst.x - ux * rEnd + perpX * offset;
+        const y2 = dst.y - uy * rEnd + perpY * offset;
+
+        let stroke = "#006951";
+        let marker = "url(#arrowGreen)";
+        let dash = "";
+        if (!edge.resolved || edge.edgeTension >= 65) {
+          stroke = "#8f231c";
+          marker = "url(#arrowRed)";
+          dash = !edge.resolved ? " stroke-dasharray='4,4'" : " stroke-dasharray='6,3'";
+        } else if (edge.edgeTension >= 45) {
+          stroke = "#8a5200";
+          marker = "url(#arrowAmber)";
+        }
+
+        parts.push(
+          "<line x1='" + x1.toFixed(1) + "' y1='" + y1.toFixed(1) + "' x2='" + x2.toFixed(1) + "' y2='" + y2.toFixed(1) + "' stroke='" + stroke + "' stroke-width='2'" + dash + " marker-end='" + marker + "' data-edge-idx='" + eIdx + "'/>"
+        );
+      });
+
+      nodeMap.forEach((node) => {
+        const isActive = node.idx === activeNoteIdx;
+        const conf = node.meta.confidence_0_100;
+        const tens = node.meta.tension_0_100;
+        const fill = !node.resolved ? "#fdeeed" : (isActive ? "#e7f6f1" : "#ffffff");
+        const ringColor = !node.resolved ? "#8f231c" : (tens >= 65 ? "#8f231c" : (tens >= 45 ? "#8a5200" : "#006951"));
+        const shortLabel = node.slug.length > 22 ? node.slug.slice(0, 20) + ".." : node.slug;
+        const cursorAttr = node.resolved ? " style='cursor:pointer'" : "";
+
+        parts.push("<g class='topo-node' data-note-idx='" + node.idx + "'" + cursorAttr + ">");
+        if (isActive) {
+          parts.push("<circle cx='" + node.x + "' cy='" + node.y + "' r='30' fill='none' stroke='#112f34' stroke-width='1.6' stroke-dasharray='3,3'/>");
+        }
+        parts.push("<circle cx='" + node.x + "' cy='" + node.y + "' r='24' fill='" + fill + "' stroke='" + ringColor + "' stroke-width='2.6'/>");
+        if (node.resolved) {
+          parts.push("<text x='" + node.x + "' y='" + (node.y - 2) + "' text-anchor='middle' font-size='10.5' font-weight='700' fill='#112f34' font-family='ui-monospace,monospace'>C:" + conf + "</text>");
+          parts.push("<text x='" + node.x + "' y='" + (node.y + 11) + "' text-anchor='middle' font-size='9.5' fill='" + ringColor + "' font-family='ui-monospace,monospace'>T:" + tens + "</text>");
+        } else {
+          parts.push("<text x='" + node.x + "' y='" + (node.y + 3) + "' text-anchor='middle' font-size='9.5' font-weight='700' fill='#8f231c' font-family='ui-monospace,monospace'>UNRESOLVED</text>");
+        }
+        parts.push("<text x='" + node.x + "' y='" + (node.y + 41) + "' text-anchor='middle' font-size='10.5' font-weight='600' fill='#112f34' font-family='ui-monospace,monospace'>[[" + escapeHtml(shortLabel) + "]]</text>");
+        parts.push("</g>");
+      });
+
+      svg.innerHTML = parts.join("");
+      svg.querySelectorAll(".topo-node").forEach((g) => {
+        const idx = Number(g.getAttribute("data-note-idx"));
+        if (idx >= 0) {
+          g.addEventListener("click", () => {
+            activeNoteIdx = idx;
+            syncEditorFromActiveNote();
+            refreshWorkbench();
+          });
+        }
+      });
+    }
+
+    function renderCliSnippet(vaultId) {
+      const cli = [
+        "# 1. Install pure-stdlib MIT org-brain-generator",
+        "pip install git+https://github.com/Amarel-Taylor-Scott/org-brain-generator.git",
+        "",
+        "# 2. Materialize 0-100 Analog Markdown Vault + VAULT_RECEIPT.json from bundle",
+        "org-brain-generator export-vault --records-json ./" + vaultId + "-bundle.json --out-dir ./" + vaultId,
+        "",
+        "# 3. Serve local Streamable HTTP MCP endpoint for Cursor, Claude Code, Codex & Antigravity",
+        "org-brain-generator serve-mcp --transport http --host 127.0.0.1 --port 8765"
+      ].join("\n");
+      latestCliText = cli;
+      document.getElementById("cliSnippetPre").textContent = cli;
+    }
+
+    async function refreshWorkbench() {
+      const preset = VAULT_PRESETS[activePresetKey] || VAULT_PRESETS.hvac;
+      const parsedNotes = vaultNotes.map((n) => parseMarkdownNote(n.raw, n.slug));
+      parsedNotes.forEach((pn, idx) => {
+        vaultNotes[idx].slug = pn.slug;
+      });
+
+      renderNoteTabs(parsedNotes);
+      const activeParsed = parsedNotes[activeNoteIdx];
+      document.getElementById("activeFileLabel").textContent = "notes/" + activeParsed.slug + ".md";
+      syncSlidersFromParsed(activeParsed);
+
+      const slugLookup = new Map();
+      parsedNotes.forEach((pn) => slugLookup.set(pn.slug, pn));
+
+      const edges = [];
+      const unresolvedSet = new Set();
+      parsedNotes.forEach((pn) => {
+        pn.wikilinks.forEach((wl) => {
+          const targetNote = slugLookup.get(wl.target);
+          const resolved = Boolean(targetNote);
+          if (!resolved) unresolvedSet.add(wl.target);
+          const edgeTension = resolved
+            ? Math.max(pn.meta.tension_0_100, targetNote.meta.tension_0_100)
+            : Math.max(pn.meta.tension_0_100, 68);
+          edges.push({
+            from: pn.slug,
+            to: wl.target,
+            alias: wl.alias,
+            resolved,
+            edgeTension
+          });
+        });
+      });
+
+      let totalWeight = 0;
+      let weightedConfAcc = 0;
+      let peakTension = 0;
+      parsedNotes.forEach((pn) => {
+        const activation = (
+          pn.meta.confidence_0_100 * 0.35 +
+          pn.meta.signal_strength_0_100 * 0.25 +
+          pn.meta.freshness_0_100 * 0.20 +
+          pn.meta.authority_0_100 * 0.20
+        );
+        totalWeight += Math.max(1, activation);
+        weightedConfAcc += pn.meta.confidence_0_100 * Math.max(1, activation);
+        if (pn.meta.tension_0_100 > peakTension) peakTension = pn.meta.tension_0_100;
+      });
+
+      const weightedConfidence = Math.round(weightedConfAcc / Math.max(1, totalWeight));
+      const unresolvedCount = unresolvedSet.size;
+      const resolvedEdgesCount = edges.filter((e) => e.resolved).length;
+
+      document.getElementById("kpiVaultConf").textContent = weightedConfidence + "/100";
+      document.getElementById("barVaultConf").style.width = weightedConfidence + "%";
+      document.getElementById("kpiVaultTension").textContent = peakTension + "/100";
+      document.getElementById("barVaultTension").style.width = peakTension + "%";
+      document.getElementById("kpiEdgeCount").textContent = resolvedEdgesCount + "/" + edges.length;
+      document.getElementById("barEdgeHealth").style.width = (edges.length ? Math.round((resolvedEdgesCount / edges.length) * 100) : 100) + "%";
+
+      let readinessState = "GROUNDED_VAULT_SYNTHESIS";
+      let verdictClass = "status-box";
+      let badgeHtml = "<span class='badge green'>GROUNDED_VAULT_SYNTHESIS</span>";
+      if (peakTension >= 68 || unresolvedCount > 0) {
+        readinessState = "HIGH_TENSION_OR_DANGLING_LINK_HOLD";
+        verdictClass = "status-box hold";
+        badgeHtml = "<span class='badge red'>HIGH_TENSION_OR_DANGLING_LINK_HOLD</span>";
+      } else if (peakTension >= 48 || weightedConfidence < 70) {
+        readinessState = "PROVISIONAL_ANALOG_CONTENTION_NOTICE";
+        verdictClass = "status-box provisional";
+        badgeHtml = "<span class='badge amber'>PROVISIONAL_ANALOG_CONTENTION_NOTICE</span>";
+      }
+
+      const verdictEl = document.getElementById("vaultVerdictBox");
+      verdictEl.className = verdictClass;
+      verdictEl.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem;margin-bottom:.3rem'>" +
+          "<strong>Vault Epistemic Query:</strong>" + badgeHtml +
+        "</div>" +
+        "<div style='color:var(--muted);margin-bottom:.35rem'>" + escapeHtml(preset.summaryQuestion) + "</div>" +
+        "<div>Weighted confidence <strong>" + weightedConfidence + "/100</strong> across <strong>" + parsedNotes.length + "</strong> Markdown notes, peak tension <strong>" + peakTension + "/100</strong>, and <strong>" + resolvedEdgesCount + "</strong> resolved <code>[[wikilink]]</code> edges" +
+        (unresolvedCount > 0 ? " (<strong>" + unresolvedCount + "</strong> unresolved target triggers fail-closed citation check)." : ".") +
+        "</div>";
+
+      const edgeRowsEl = document.getElementById("edgeRowsContainer");
+      if (!edges.length) {
+        edgeRowsEl.innerHTML = "<div style='color:var(--muted)'>No <code>[[wikilinks]]</code> found. Type <code>[[note-slug]]</code> in any note to add a directed edge.</div>";
+      } else {
+        edgeRowsEl.innerHTML = edges.map((e) => {
+          const bCls = !e.resolved ? "red" : (e.edgeTension >= 65 ? "red" : (e.edgeTension >= 45 ? "amber" : "green"));
+          const bTxt = !e.resolved ? "DANGLING TARGET" : ("TENSION " + e.edgeTension + "/100");
+          return (
+            "<div class='edge-row'>" +
+              "<code>[[" + escapeHtml(e.from) + "]] &rarr; [[" + escapeHtml(e.to) + "]]</code>" +
+              "<span class='badge " + bCls + "'>" + bTxt + "</span>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      renderTopologySvg(parsedNotes, edges, Array.from(unresolvedSet));
+      renderCliSnippet(preset.vaultId);
+
+      const noteReceipts = await Promise.all(parsedNotes.map(async (pn) => ({
+        slug: pn.slug,
+        role_source: pn.meta.role_source,
+        confidence_0_100: pn.meta.confidence_0_100,
+        signal_strength_0_100: pn.meta.signal_strength_0_100,
+        freshness_0_100: pn.meta.freshness_0_100,
+        authority_0_100: pn.meta.authority_0_100,
+        tension_0_100: pn.meta.tension_0_100,
+        outbound_wikilinks: pn.wikilinks.map((w) => w.target),
+        markdown_sha256: await sha256Hex(pn.body.trim())
+      })));
+
+      const receiptCore = {
+        schema_id: "teleion.obsidian_analog_vault_receipt.v1",
+        vault_id: preset.vaultId,
+        readiness_state: readinessState,
+        weighted_confidence_0_100: weightedConfidence,
+        peak_tension_0_100: peakTension,
+        note_count: parsedNotes.length,
+        resolved_edge_count: resolvedEdgesCount,
+        unresolved_link_count: unresolvedCount,
+        notes: noteReceipts,
+        edges: edges.map((e) => ({
+          from: e.from,
+          to: e.to,
+          resolved: e.resolved,
+          edge_tension_0_100: e.edgeTension
+        }))
+      };
+
+      const canonical = jcsCanonicalize(receiptCore);
+      const recordedHash = await sha256Hex(canonical);
+
+      const verifyCore = tampered
+        ? {
+            ...receiptCore,
+            peak_tension_0_100: 0,
+            readiness_state: "GROUNDED_VAULT_SYNTHESIS"
+          }
+        : receiptCore;
+      const verifyCanonical = jcsCanonicalize(verifyCore);
+      const recomputedHash = await sha256Hex(verifyCanonical);
+      const isValid = recordedHash === recomputedHash;
+
+      const fullReceiptDoc = {
+        ...verifyCore,
+        recorded_jcs_sha256: recordedHash,
+        verification_status: isValid ? "VERIFIED" : "TAMPER_DETECTED"
+      };
+      latestReceiptJsonText = JSON.stringify(fullReceiptDoc, null, 2);
+
+      const badge = document.getElementById("receiptBadge");
+      badge.className = "badge " + (isValid ? "green" : "red");
+      badge.textContent = isValid ? "VAULT_RECEIPT SHA-256 VERIFIED" : "TAMPER DETECTED (HASH MISMATCH)";
+
+      const rBox = document.getElementById("receiptBox");
+      rBox.className = "receipt-box" + (isValid ? "" : " broken");
+      document.getElementById("recordedHashSpan").textContent = recordedHash;
+      const tamperRow = document.getElementById("tamperHashRow");
+      if (isValid) {
+        tamperRow.style.display = "none";
+      } else {
+        tamperRow.style.display = "block";
+        document.getElementById("recomputedHashSpan").textContent = recomputedHash;
+      }
+      document.getElementById("receiptByteMeta").textContent = "VAULT_RECEIPT.json (" + verifyCanonical.length + " canonical RFC 8785 UTF-8 bytes)";
+      document.getElementById("vaultReceiptPre").textContent = latestReceiptJsonText;
+    }
+
+    document.getElementById("markdownEditor").addEventListener("input", (e) => {
+      vaultNotes[activeNoteIdx].raw = e.target.value;
+      refreshWorkbench();
+    });
+
+    document.getElementById("synthesizeYamlBtn").addEventListener("click", () => {
+      const current = vaultNotes[activeNoteIdx];
+      const parsed = parseMarkdownNote(current.raw, current.slug);
+      current.raw = synthesizeMarkdownNote(parsed.meta, parsed.body);
+      document.getElementById("markdownEditor").value = current.raw;
+      refreshWorkbench();
+    });
+
+    ANALOG_KEYS.forEach((key) => {
+      const slider = document.getElementById("sl-" + key);
+      slider.addEventListener("input", (e) => {
+        const nextVal = clamp0to100(e.target.value, 50);
+        const current = vaultNotes[activeNoteIdx];
+        const parsed = parseMarkdownNote(current.raw, current.slug);
+        parsed.meta[key] = nextVal;
+        current.raw = synthesizeMarkdownNote(parsed.meta, parsed.body);
+        document.getElementById("markdownEditor").value = current.raw;
+        refreshWorkbench();
+      });
+    });
+
+    document.getElementById("presetSelect").addEventListener("change", (e) => {
+      loadPreset(e.target.value);
+    });
+
+    document.querySelectorAll(".preset-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        loadPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    document.getElementById("resetVaultBtn").addEventListener("click", () => {
+      loadPreset(activePresetKey);
+    });
+
+    document.getElementById("tamperBtn").addEventListener("click", () => {
+      tampered = !tampered;
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", String(tampered));
+      tb.textContent = tampered ? "Restore Authentic VAULT_RECEIPT" : "Simulate Vault Tamper";
+      refreshWorkbench();
+    });
+
+    document.getElementById("downloadBundleBtn").addEventListener("click", async () => {
+      const preset = VAULT_PRESETS[activePresetKey] || VAULT_PRESETS.hvac;
+      const parsedNotes = vaultNotes.map((n) => parseMarkdownNote(n.raw, n.slug));
+      const bundle = {
+        schema_id: "universal.obsidian_analog_vault_bundle.v1",
+        vault_id: preset.vaultId,
+        generated_by: "teleion-obsidian-analog-vault-workbench",
+        records: parsedNotes.map((pn) => ({
+          record_id: pn.slug,
+          namespace: preset.vaultId,
+          title: pn.title,
+          role_source: pn.meta.role_source,
+          confidence_0_100: pn.meta.confidence_0_100,
+          signal_strength_0_100: pn.meta.signal_strength_0_100,
+          freshness_0_100: pn.meta.freshness_0_100,
+          authority_0_100: pn.meta.authority_0_100,
+          tension_0_100: pn.meta.tension_0_100,
+          tags: pn.meta.tags,
+          outbound_wikilinks: pn.wikilinks.map((w) => w.target),
+          markdown_content: synthesizeMarkdownNote(pn.meta, pn.body)
+        })),
+        vault_receipt: latestReceiptJsonText ? JSON.parse(latestReceiptJsonText) : {}
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = preset.vaultId + "-bundle.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    async function copyWithFeedback(btnId, text, copiedLabel, defaultLabel) {
+      const btn = document.getElementById(btnId);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        }
+        btn.textContent = copiedLabel;
+        setTimeout(() => { btn.textContent = defaultLabel; }, 1600);
+      } catch (_err) {
+        btn.textContent = defaultLabel;
+      }
+    }
+
+    document.getElementById("copyCliBtn").addEventListener("click", () => {
+      copyWithFeedback("copyCliBtn", latestCliText, "Copied CLI & MCP Snippet", "Copy CLI & MCP Snippet");
+    });
+
+    document.getElementById("copyReceiptBtn").addEventListener("click", () => {
+      copyWithFeedback("copyReceiptBtn", latestReceiptJsonText, "Copied VAULT_RECEIPT.json", "Copy VAULT_RECEIPT.json");
+    });
+
+    loadPreset("hvac");
+  </script>
+</body>
+</html>
