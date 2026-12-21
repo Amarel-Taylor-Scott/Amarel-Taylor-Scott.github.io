@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONO-CAD 3D: Epicyclic Involute Gearbox &amp; Torque Stress Lab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060b14;
+      color: #eef6ff;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #viewport-shell {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      max-width: 1280px;
+      max-height: 720px;
+      aspect-ratio: 16 / 9;
+      background: #081120;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 178, 68, 0.38);
+      overflow: hidden;
+      user-select: none;
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #stage-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #stage-canvas:active {
+      cursor: grabbing;
+    }
+    #controls-dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 8px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: rgba(7, 15, 28, 0.89);
+      border: 1px solid rgba(255, 178, 68, 0.36);
+      backdrop-filter: blur(6px);
+      z-index: 6;
+      font-size: 11px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .ctrl-group label {
+      font-family: "Consolas", "Courier New", monospace;
+      color: #ffd089;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+    .ctrl-group input[type="range"] {
+      width: 72px;
+      accent-color: #ffb244;
+      cursor: pointer;
+    }
+    .dock-btn {
+      cursor: pointer;
+      border: 1px solid rgba(88, 224, 255, 0.42);
+      background: rgba(14, 32, 58, 0.88);
+      color: #ddf4ff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .dock-btn:hover {
+      background: rgba(88, 224, 255, 0.22);
+    }
+    .dock-btn.gold {
+      border-color: rgba(255, 178, 68, 0.65);
+      color: #ffd794;
+    }
+    .dock-btn.active {
+      background: linear-gradient(135deg, #ffb244, #ff841f);
+      color: #1c0e02;
+      border-color: #ffe3a8;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport-shell">
+    <canvas id="gl-canvas" width="1280" height="720"></canvas>
+    <canvas id="stage-canvas" width="1280" height="720"></canvas>
+    <div id="controls-dock">
+      <div class="ctrl-group">
+        <label for="sl-rpm">RPM</label>
+        <input id="sl-rpm" type="range" min="300" max="4200" step="50" value="1850" />
+      </div>
+      <div class="ctrl-group">
+        <label for="sl-torque">TORQUE Nm</label>
+        <input id="sl-torque" type="range" min="80" max="1450" step="20" value="620" />
+      </div>
+      <div class="ctrl-group">
+        <label for="sl-oil">OIL COOL</label>
+        <input id="sl-oil" type="range" min="0.05" max="1.0" step="0.05" value="0.78" />
+      </div>
+      <button id="btn-clutch" class="dock-btn gold" type="button">CLUTCH: 3.5:1 [C]</button>
+      <button id="btn-cutaway" class="dock-btn active" type="button">CUTAWAY [H]</button>
+      <button id="btn-wire" class="dock-btn active" type="button">CAD WIRE [W]</button>
+      <button id="btn-oil" class="dock-btn" type="button">EHL FLUSH [SPACE]</button>
+      <button id="btn-auto" class="dock-btn" type="button">AI CAD PILOT [P]</button>
+      <button id="btn-audio" class="dock-btn" type="button">AUDIO [M]</button>
+    </div>
+  </div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

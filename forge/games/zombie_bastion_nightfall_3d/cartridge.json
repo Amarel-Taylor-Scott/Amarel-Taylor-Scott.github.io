@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:zombie_bastion_nightfall_3d_grid.v1",
+  "gameId": "zombie_bastion_nightfall_3d",
+  "title": "NIGHTFALL BASTION 3D: Searchlight Barricade & Horde Survival",
+  "subtitle": "WEBGL2 VOLUMETRIC SEARCHLIGHTS + SENTRY TURRETS + REPAIRABLE BARRICADES & DAWN SURVIVAL CLOCK",
+  "engine": "ENGINE NIGHTFALL BASTION 3D | WEBGL2 VOLUMETRIC SEARCHLIGHTS + HORDE PHYSICS",
+  "genre": "webgl2_3d_nocturnal_fortress_survival",
+  "accentColor": "#5cf2a8",
+  "activeCell": "rtx_60fps_midnight_bastion",
+  "axes": {
+    "bastionProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_midnight_bastion", "storm_siege_ultra", "compact_60fps"]
+    },
+    "rainStreaks": {
+      "kind": "integer_range",
+      "low": 80,
+      "high": 480
+    },
+    "maxHordeActive": {
+      "kind": "integer_range",
+      "low": 8,
+      "high": 42
+    }
+  },
+  "constraints": [
+    "bastion.barricadeCount == 4",
+    "turrets.sentryCount >= 2",
+    "horde.maxActive >= 10",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "rainStreaks": { "min": 80, "max": 480 },
+    "maxHordeActive": { "min": 8, "max": 42 }
+  },
+  "cells": {
+    "rtx_60fps_midnight_bastion": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 47.0,
+        "nearClip": 0.4,
+        "farClip": 220.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "orbitRadius": 23.5,
+        "orbitHeight": 15.6
+      },
+      "bastion": {
+        "courtyardRadius": 8.4,
+        "outerPerimeter": 21.0,
+        "barricadeCount": 4,
+        "barricadeMaxHp": 180,
+        "repairAmount": 75,
+        "repairCooldownSec": 1.1,
+        "dawnDurationSec": 26.0,
+        "rainStreaks": 230
+      },
+      "searchlight": {
+        "towerHeight": 6.2,
+        "coneHalfAngleDeg": 16.5,
+        "beamLength": 24.0,
+        "vulnerabilityMult": 1.85
+      },
+      "turrets": {
+        "sentryCount": 3,
+        "range": 19.5,
+        "fireIntervalSec": 0.22,
+        "bulletDamage": 26,
+        "knockbackImpulse": 6.4,
+        "overdriveDurationSec": 3.2,
+        "overdriveCooldownSec": 4.8
+      },
+      "horde": {
+        "maxActive": 18,
+        "spawnIntervalSec": 0.68,
+        "baseHp": 64,
+        "walkSpeed": 2.85,
+        "bruteChance": 0.24,
+        "eliminateScore": 320,
+        "repairScore": 240,
+        "dawnBonusScore": 3200
+      },
+      "audio": {
+        "masterGain": 0.21,
+        "minEventIntervalSec": 0.12,
+        "eventCapacity": 512,
+        "rainCutoffHz": 1150.0
+      }
+    }
+  }
+}

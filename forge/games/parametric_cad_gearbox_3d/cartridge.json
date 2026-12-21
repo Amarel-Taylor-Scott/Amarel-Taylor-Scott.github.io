@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:parametric_cad_gearbox_3d_grid.v1",
+  "gameId": "parametric_cad_gearbox_3d",
+  "title": "CHRONO-CAD 3D: Epicyclic Involute Gearbox & Torque Stress Lab",
+  "subtitle": "TRUE-INVOLUTE 3D SUN/PLANET/RING GEARBOX + 3-STAGE CLUTCH + EHL OIL COOLING & HERTZIAN STRESS FEA",
+  "engine": "ENGINE CHRONO-CAD 3D | WEBGL2 INVOLUTE GEARBOX + HERTZIAN STRESS FEA",
+  "genre": "webgl2_3d_mechanical_cad_fea",
+  "accentColor": "#ffb244",
+  "activeCell": "rtx_60fps_iso6336_epicyclic",
+  "axes": {
+    "cadProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_iso6336_epicyclic", "high_torque_endurance", "compact_60fps"]
+    },
+    "planetCount": {
+      "kind": "integer_range",
+      "low": 3,
+      "high": 4
+    },
+    "oilDropletCount": {
+      "kind": "integer_range",
+      "low": 40,
+      "high": 280
+    }
+  },
+  "constraints": [
+    "gears.ringTeeth == gears.sunTeeth + 2 * gears.planetTeeth",
+    "(gears.sunTeeth + gears.ringTeeth) % gears.planetCount == 0",
+    "fea.allowableHertzMpa > 900",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "oilDropletCount": { "min": 40, "max": 280 },
+    "pressureAngleDeg": { "min": 14.5, "max": 25.0 }
+  },
+  "cells": {
+    "rtx_60fps_iso6336_epicyclic": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 42.0,
+        "nearClip": 0.3,
+        "farClip": 180.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "radius": 14.2,
+        "defaultAzimuth": 0.54,
+        "defaultElevation": 0.34
+      },
+      "gears": {
+        "moduleScale": 0.125,
+        "pressureAngleDeg": 20.0,
+        "sunTeeth": 18,
+        "planetTeeth": 15,
+        "ringTeeth": 48,
+        "planetCount": 3,
+        "faceWidth": 1.25,
+        "ringOuterRadius": 3.72,
+        "visualSpeedScale": 0.042
+      },
+      "clutchStages": [
+        { "id": "direct_1_to_1", "label": "1:1 Direct", "ratio": 1.0, "stressFactor": 0.68 },
+        { "id": "reduction_3_5_to_1", "label": "3.5:1 Reduction", "ratio": 3.5, "stressFactor": 1.18 },
+        { "id": "overdrive_0_73", "label": "Overdrive", "ratio": 0.73, "stressFactor": 0.92 }
+      ],
+      "fea": {
+        "defaultRpm": 1850,
+        "defaultTorqueNm": 620,
+        "defaultOilFlow": 0.78,
+        "allowableHertzMpa": 1480.0,
+        "baseTempC": 46.0,
+        "maxSafeTempC": 102.0,
+        "minSafetyFactor": 1.18,
+        "oilDropletCount": 140,
+        "certifyHoldSec": 1.8,
+        "certifyBonusScore": 2400
+      },
+      "audio": {
+        "masterGain": 0.20,
+        "minEventIntervalSec": 0.15,
+        "eventCapacity": 512,
+        "whineGain": 0.025
+      }
+    }
+  }
+}

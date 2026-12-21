@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:stickman_duel_arena_2d_grid.v1",
+  "gameId": "stickman_duel_arena_2d",
+  "title": "KINETIC STICKMAN 2D: Inverse-Kinematics Duel & Contrast Arena",
+  "subtitle": "2-BONE INVERSE KINEMATICS + GOLDEN EMBER VS SILVER ARC TRAILS + PARRY BULLET-TIME & SLAT BRIDGES",
+  "engine": "ENGINE KINETIC IK 2D | 2-BONE INVERSE KINEMATICS + PARRY BULLET-TIME",
+  "genre": "ik_martial_duel_arena_2d",
+  "accentColor": "#ffbe48",
+  "activeCell": "hd_60fps_obsidian_dojo",
+  "axes": {
+    "arenaProfile": {
+      "kind": "choice",
+      "values": ["hd_60fps_obsidian_dojo", "dense_spark_duel", "compact_60fps"]
+    },
+    "bridgeSlatCount": {
+      "kind": "integer_range",
+      "low": 6,
+      "high": 18
+    },
+    "maxSparks": {
+      "kind": "integer_range",
+      "low": 60,
+      "high": 420
+    },
+    "scarfNodes": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 12
+    }
+  },
+  "constraints": [
+    "ik.thighLen + ik.shinLen > ik.hipHeightRest",
+    "combat.parryWindowSec > 0.08 and combat.parrySlowMoScale < 0.6",
+    "arena.bridgeSlatCount >= 6",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "gravity": { "min": 900, "max": 2600 },
+    "bridgeSlatCount": { "min": 6, "max": 18 },
+    "maxSparks": { "min": 60, "max": 420 }
+  },
+  "cells": {
+    "hd_60fps_obsidian_dojo": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "arena": {
+        "floorAbyssY": 690,
+        "leftWallX": 64,
+        "rightWallX": 1216,
+        "bridgeSlatCount": 11,
+        "slatMaxHp": 45,
+        "slatRespawnSec": 5.2,
+        "ambientMotes": 64,
+        "maxSparks": 260,
+        "maxShockwaves": 14
+      },
+      "ik": {
+        "torsoLen": 42,
+        "headRadius": 11.5,
+        "thighLen": 27,
+        "shinLen": 27,
+        "upperArmLen": 22,
+        "foreArmLen": 22,
+        "bladeLen": 54,
+        "hipHeightRest": 46,
+        "strideFreq": 10.5,
+        "strideAmpX": 22,
+        "strideLiftY": 15,
+        "scarfNodes": 8,
+        "scarfSegLen": 7.5
+      },
+      "physics": {
+        "gravity": 1720,
+        "moveSpeed": 395,
+        "groundAccel": 3400,
+        "airAccel": 2300,
+        "friction": 2800,
+        "jumpSpeed": 695,
+        "doubleJumpSpeed": 625,
+        "wallKickVx": 440,
+        "wallKickVy": 650,
+        "dashSpeed": 860,
+        "dashDurationSec": 0.16,
+        "dashCooldownSec": 0.62
+      },
+      "combat": {
+        "heroMaxHp": 180,
+        "rivalBaseHp": 150,
+        "acolyteHp": 68,
+        "strikeCooldownSec": 0.23,
+        "strikeActiveSec": 0.17,
+        "strikeReach": 94,
+        "strikeDamages": [24, 30, 44],
+        "slamSpeed": 1060,
+        "slamRadius": 138,
+        "slamDamage": 46,
+        "slamCooldownSec": 1.65,
+        "parryWindowSec": 0.34,
+        "parryCooldownSec": 0.72,
+        "parrySlowMoSec": 0.42,
+        "parrySlowMoScale": 0.26,
+        "parryCounterDamage": 38,
+        "momentumShiftAttack": 0.065,
+        "momentumShiftParry": 0.18,
+        "koBonusScore": 1800,
+        "parryBonusScore": 650,
+        "slatBreakScore": 180
+      },
+      "audio": {
+        "masterGain": 0.24,
+        "minEventIntervalSec": 0.11,
+        "eventCapacity": 512,
+        "taikoBaseHz": 92.0,
+        "clashBaseHz": 940.0
+      }
+    }
+  }
+}

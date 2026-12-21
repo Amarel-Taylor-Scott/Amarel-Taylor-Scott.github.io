@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:orbital_mech_foundry_3d_grid.v1",
+  "gameId": "orbital_mech_foundry_3d",
+  "title": "TITAN FOUNDRY 3D: Zero-G Hard-Surface Mech & Asteroid Fracture",
+  "subtitle": "WEBGL2 PBR HARD-SURFACE BIPEDAL MECH + THERMAL PLASMA ASTEROID FRACTURE + POINT-DEFENSE & SMELTER",
+  "engine": "ENGINE TITAN FOUNDRY 3D | WEBGL2 HARD-SURFACE MECH + ASTEROID FRACTURE",
+  "genre": "webgl2_3d_mech_asteroid_foundry",
+  "accentColor": "#40e2ff",
+  "activeCell": "rtx_60fps_orbital_foundry",
+  "axes": {
+    "renderProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_orbital_foundry", "dense_asteroid_belt", "compact_60fps"]
+    },
+    "maxAsteroids": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 18
+    },
+    "pointDefenseDrones": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 6
+    },
+    "starCount": {
+      "kind": "integer_range",
+      "low": 80,
+      "high": 420
+    }
+  },
+  "constraints": [
+    "mech.plasmaRange > mech.tractorRadius",
+    "foundry.maxAsteroids >= 5",
+    "drones.count >= 2",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "maxAsteroids": { "min": 4, "max": 18 },
+    "starCount": { "min": 80, "max": 420 }
+  },
+  "cells": {
+    "rtx_60fps_orbital_foundry": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 48.0,
+        "nearClip": 0.4,
+        "farClip": 260.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "orbitDist": 24.5,
+        "orbitHeight": 11.8,
+        "followLag": 0.12
+      },
+      "mech": {
+        "thrustAccel": 22.0,
+        "maxSpeed": 12.5,
+        "boostSpeed": 21.0,
+        "boostCooldownSec": 2.2,
+        "drag": 2.1,
+        "arenaRadius": 22.0,
+        "plasmaRange": 16.5,
+        "plasmaDps": 78.0,
+        "tractorRadius": 9.2,
+        "tractorPullSpeed": 15.5,
+        "maxCargoOre": 8,
+        "maxHull": 200
+      },
+      "foundry": {
+        "smelterX": 0.0,
+        "smelterY": 0.0,
+        "smelterZ": -4.5,
+        "smelterDepositRadius": 6.2,
+        "maxAsteroids": 8,
+        "asteroidBaseHp": 85,
+        "shardsPerFracture": 5,
+        "fractureScore": 750,
+        "shardCollectScore": 220,
+        "smeltBonusPerShard": 420,
+        "starCount": 210
+      },
+      "drones": {
+        "count": 3,
+        "orbitRadius": 3.4,
+        "orbitSpeed": 1.85,
+        "interceptRange": 15.5,
+        "fireCooldownSec": 0.52,
+        "maxHostiles": 3,
+        "hostileSpawnSec": 3.6,
+        "interceptScore": 480
+      },
+      "audio": {
+        "masterGain": 0.22,
+        "minEventIntervalSec": 0.13,
+        "eventCapacity": 512,
+        "thrusterCutoffHz": 240.0
+      }
+    }
+  }
+}
