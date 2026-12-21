@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Analog 0-100 Confidence, Signal Strength &amp; Contention Calibration Lab | Teleion Labs Playground</title>
+  <meta name="description" content="Zero-upload interactive multi-source epistemic weighting lab: calibrate 0-100 Confidence, Signal Strength, Temporal Freshness, and Role Authority across competing organizational context signals with live WebCrypto RFC 8785 JCS SHA-256 receipts.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/analog-calibration-lab/">
+  <style>
+    *{box-sizing:border-box}
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--border:#ced8d1;--green:#006951;--teal:#0e7490;--tan:#f0eee4;--rust:#97431d;--amber:#8a5200;--amber-bg:#fff6e5;--red:#8f231c;--red-bg:#fdeeed;--ok-bg:#e7f6f1;--white:#fff}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1140px,92%);margin:auto}
+    header{padding:1.15rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.92rem}
+    a{color:var(--green);text-underline-offset:3px}
+    a:hover{color:var(--rust)}
+    main{padding:1.9rem 0 2.6rem}
+    h1{font:400 clamp(1.8rem,3.5vw,2.65rem)/1.12 Georgia,serif;margin:0 0 .55rem;letter-spacing:-.02em}
+    h2{font:400 1.32rem/1.25 Georgia,serif;margin:0 0 .65rem}
+    h3{font:600 .98rem/1.3 system-ui,sans-serif;margin:0 0 .25rem}
+    .lead{color:var(--muted);max-width:76ch;margin:0 0 1.35rem}
+    .layout{display:grid;grid-template-columns:1.12fr .88fr;gap:1.25rem;align-items:start}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}}
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.15rem;min-width:0;max-width:100%}
+    .toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.9rem}
+    button,select,.cta-btn{font:inherit;font-size:.87rem;border-radius:6px;padding:.5rem .82rem;border:1px solid #80958b;background:var(--white);color:var(--ink);cursor:pointer;min-height:40px;max-width:100%}
+    button.primary,.cta-btn{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:normal;text-align:center}
+    button.warn{background:var(--amber-bg);border-color:#d19b38;color:var(--amber);font-weight:600}
+    .signal-card{border:1px solid var(--border);border-radius:7px;padding:.85rem;background:#faf9f4;margin-bottom:.75rem;min-width:0}
+    .signal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin-bottom:.35rem}
+    .signal-statement{font-size:.87rem;color:var(--muted);margin:0 0 .6rem;overflow-wrap:anywhere}
+    .sliders-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .8rem}
+    @media (max-width:560px){.sliders-grid{grid-template-columns:1fr}}
+    .slider-row{display:flex;flex-direction:column;gap:.18rem;font-size:.8rem}
+    .slider-label{display:flex;justify-content:space-between;font-weight:600;color:var(--ink)}
+    .slider-label span:last-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--green)}
+    input[type="range"]{width:100%;accent-color:var(--green);margin:0;cursor:pointer}
+    .badge{display:inline-block;padding:.15rem .48rem;border-radius:4px;font:700 .71rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
+    .badge.green{background:var(--green);color:#fff}
+    .badge.amber{background:var(--amber);color:#fff}
+    .badge.red{background:var(--red);color:#fff}
+    .badge.teal{background:var(--teal);color:#fff}
+    .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-bottom:.95rem}
+    @media (max-width:520px){.kpi-grid{grid-template-columns:1fr}}
+    .kpi-box{padding:.7rem .8rem;border-radius:7px;background:var(--tan);border:1px solid var(--border);min-width:0}
+    .kpi-label{font-size:.76rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+    .kpi-val{font:700 1.65rem/1.15 Georgia,serif;margin-top:.15rem}
+    .bar{height:8px;background:#dfe7e2;border-radius:4px;overflow:hidden;margin-top:.35rem}
+    .bar > span{display:block;height:100%;background:var(--green)}
+    .phase-wrap{border:1px solid var(--border);border-radius:7px;background:#fcfcfa;padding:.65rem;margin-bottom:.95rem}
+    .phase-svg{width:100%;height:auto;display:block}
+    .synthesis-box{padding:.8rem .9rem;border-radius:7px;border:1px solid var(--border);background:var(--ok-bg);margin-bottom:.9rem;font-size:.88rem;overflow-wrap:anywhere}
+    .synthesis-box.hold{background:var(--red-bg);border-color:#e6b8b5}
+    .synthesis-box.provisional{background:var(--amber-bg);border-color:#e2c07d}
+    .threshold-box{padding:.7rem .85rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;margin-bottom:.9rem}
+    .chain-section{margin-top:1.3rem}
+    .chain-box{padding:.75rem .85rem;border:1px solid var(--border);border-radius:6px;background:#faf9f4;font-size:.83rem;overflow-wrap:anywhere}
+    .chain-box.broken{border-color:#c93b32;background:var(--red-bg)}
+    .chain-box code{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;overflow-wrap:anywhere}
+    .cta-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.95rem;padding-top:.95rem;border-top:1px solid var(--border)}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
+    <nav>
+      <a href="/playgrounds/policy-contradiction-shield/">Contradiction Shield</a>
+      <a href="/playgrounds/situation-prioritizer/">120.8B Prioritizer</a>
+      <a href="https://app.teleionlabs.com/grader">Live Edge Grader</a>
+      <a href="https://app.teleionlabs.com/pricing">SaaS Pricing</a>
+      <a href="https://app.teleionlabs.com/start">Free Sandbox</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Analog 0-100 Confidence, Signal Strength &amp; Contention Lab</h1>
+    <p class="lead">Real organizations never operate on flat yes-or-no toggles. Adjust 0-100 Source Confidence, Signal Strength, Temporal Freshness, and Role Authority across competing operational context signals to watch continuous posterior synthesis, epistemic contention escalation, and WebCrypto RFC 8785 JCS SHA-256 receipts respond in real time.</p>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="signalsHeading">
+        <div class="toolbar">
+          <h2 id="signalsHeading" style="margin:0;margin-right:auto">1. Competing Context Signals (0-100 Scales)</h2>
+          <label for="scenarioSelect" style="font-size:.84rem;font-weight:600">Scenario:</label>
+          <select id="scenarioSelect" aria-label="Select organizational calibration scenario">
+            <option value="hvac">HVAC Emergency Dispatch &amp; Diagnostic Fee</option>
+            <option value="prop">Multi-Family Maintenance Spend Authority</option>
+            <option value="saas">Enterprise SaaS Renewal &amp; Refund Window</option>
+            <option value="cnc">5-Axis CNC Defense Drawing &amp; Tolerance Gate</option>
+          </select>
+          <button type="button" id="resetBtn">Reset Weights</button>
+        </div>
+        <div id="signalsContainer"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="posteriorHeading">
+        <h2 id="posteriorHeading">2. Continuous Posterior Synthesis &amp; Contention</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Posterior Confidence</div>
+            <div class="kpi-val" id="kpiConfidence">--</div>
+            <div class="bar"><span id="barConfidence" style="width:0%"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Dominant Strength</div>
+            <div class="kpi-val" id="kpiStrength">--</div>
+            <div class="bar"><span id="barStrength" style="width:0%;background:var(--teal)"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Epistemic Contention</div>
+            <div class="kpi-val" id="kpiContention">--</div>
+            <div class="bar"><span id="barContention" style="width:0%;background:var(--rust)"></span></div>
+          </div>
+        </div>
+
+        <div class="threshold-box">
+          <div class="slider-label" style="font-size:.84rem;margin-bottom:.25rem">
+            <label for="thresholdSlider">Contention Escalation Ceiling (Hold Trigger)</label>
+            <span id="thresholdVal">38 / 100</span>
+          </div>
+          <input type="range" id="thresholdSlider" min="10" max="90" value="38">
+          <div style="font-size:.78rem;color:var(--muted);margin-top:.25rem">When multi-source contention rises above this analog ceiling, the Org Brain emits a fail-closed hold receipt instead of guessing.</div>
+        </div>
+
+        <div id="synthesisVerdict" class="synthesis-box"></div>
+
+        <div class="phase-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.35rem;font-size:.8rem;color:var(--muted)">
+            <strong>2D Epistemic Phase Space (Confidence vs. Contention)</strong>
+            <span>Circles = Context Signals &middot; Diamond = Posterior Centroid</span>
+          </div>
+          <svg id="phaseSvg" class="phase-svg" viewBox="0 0 420 220" role="img" aria-label="2D phase plot of signal confidence versus epistemic contention"></svg>
+        </div>
+
+        <div id="clusterShareList" style="font-size:.84rem"></div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://app.teleionlabs.com/grader">Run Live Contradiction Grader</a>
+          <a class="cta-btn" style="background:var(--ink);border-color:var(--ink)" href="https://app.teleionlabs.com/pricing">Compare Isolated Vault Plans ($0 / $49 / $199)</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel chain-section" aria-labelledby="receiptHeading">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:.7rem">
+        <div>
+          <h2 id="receiptHeading" style="margin-bottom:.2rem">3. WebCrypto RFC 8785 JCS Analog Calibration Receipt</h2>
+          <p style="margin:0;font-size:.87rem;color:var(--muted)">Cryptographically binds every 0-100 analog signal weight, cluster share, contention score, and escalation state into a deterministic SHA-256 digest.</p>
+        </div>
+        <div style="display:flex;gap:.55rem;align-items:center;flex-wrap:wrap">
+          <span class="badge green" id="jcsBadge">JCS SHA-256 VERIFIED</span>
+          <button type="button" class="warn" id="tamperBtn" aria-pressed="false">Simulate Weight Tamper</button>
+        </div>
+      </div>
+      <div id="jcsReceiptBox" class="chain-box"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>MIT Open-Source Client-Side Demo | Zero cookies, zero network uploads.</span>
+    <span>
+      <a href="https://teleionlabs.com/">Teleion Labs</a> &middot;
+      <a href="https://app.teleionlabs.com/pricing">Pricing</a> &middot;
+      <a href="https://app.teleionlabs.com/partners">Agency Partners</a> &middot;
+      <a href="/playgrounds/">All 12 Playgrounds</a>
+    </span>
+  </footer>
+
+  <script>
+    const SCENARIOS = {
+      hvac: {
+        question: "Should dispatch collect an upfront diagnostic fee on an after-hours residential heat-pump outage?",
+        clusterALabel: "Collect $149 Upfront Diagnostic Fee",
+        clusterBLabel: "Waive Fee Under Legacy Seasonal Promo",
+        signals: [
+          {
+            id: "SIG-ACCT-09",
+            role: "Controller & Billing Ledger (2026-12)",
+            cluster: "A",
+            statement: "Residential emergency dispatches require a $149 diagnostic fee collected prior to truck roll.",
+            confidence: 94,
+            strength: 92,
+            freshness: 96,
+            authority: 91
+          },
+          {
+            id: "SIG-SUP-04",
+            role: "On-Call Field Supervisor SOP (2026-11)",
+            cluster: "A",
+            statement: "After-hours technicians verify card authorization for the $149 dispatch charge before departing depot.",
+            confidence: 88,
+            strength: 86,
+            freshness: 89,
+            authority: 84
+          },
+          {
+            id: "SIG-CSR-02",
+            role: "Front-Desk Call Script (2025-09)",
+            cluster: "B",
+            statement: "Mention the $89 diagnostic waiver whenever a homeowner requests a seasonal replacement estimate.",
+            confidence: 64,
+            strength: 58,
+            freshness: 34,
+            authority: 52
+          },
+          {
+            id: "SIG-MKT-11",
+            role: "Archived Fall Postcard Copy (2025-04)",
+            cluster: "B",
+            statement: "Zero dispatch charge on qualifying residential furnace and heat-pump consultations.",
+            confidence: 48,
+            strength: 45,
+            freshness: 21,
+            authority: 38
+          }
+        ]
+      },
+      prop: {
+        question: "Can the night maintenance coordinator dispatch a $1,150 emergency burst-pipe plumber immediately?",
+        clusterALabel: "Immediate Dispatch Under $1,500 Emergency SLA",
+        clusterBLabel: "Hold 48 Hours for Written Owner Sign-Off",
+        signals: [
+          {
+            id: "SIG-SLA-01",
+            role: "Active Water-Mitigation Protocol (2026-11)",
+            cluster: "A",
+            statement: "Active pressurized water leaks authorize immediate vendor dispatch up to $1,500 to prevent structural loss.",
+            confidence: 91,
+            strength: 93,
+            freshness: 94,
+            authority: 88
+          },
+          {
+            id: "SIG-FIN-05",
+            role: "General Vendor Spend Matrix (2026-08)",
+            cluster: "B",
+            statement: "Routine maintenance work orders above $300 require 48-hour written property-owner sign-off.",
+            confidence: 86,
+            strength: 81,
+            freshness: 79,
+            authority: 87
+          },
+          {
+            id: "SIG-INS-03",
+            role: "Carrier Casualty Endorsement (2026-10)",
+            cluster: "A",
+            statement: "Mitigation response must start within 60 minutes of tenant leak report to preserve water-damage coverage.",
+            confidence: 89,
+            strength: 85,
+            freshness: 90,
+            authority: 82
+          },
+          {
+            id: "SIG-PORT-08",
+            role: "Owner Onboarding Summary Slide (2025-06)",
+            cluster: "B",
+            statement: "Owners review all contractor estimates above $500 in the monthly portal queue.",
+            confidence: 59,
+            strength: 52,
+            freshness: 39,
+            authority: 55
+          }
+        ]
+      },
+      saas: {
+        question: "How should an account agent handle a refund request 18 days after an annual self-serve subscription charge?",
+        clusterALabel: "Honor 30-Day Annual Refund Guarantee",
+        clusterBLabel: "Decline Refund Under Tier-1 Macro",
+        signals: [
+          {
+            id: "SIG-TOS-01",
+            role: "Published Billing Terms of Service (2026-12)",
+            cluster: "A",
+            statement: "First-time self-serve annual subscriptions qualify for a full refund within 30 calendar days of charge.",
+            confidence: 95,
+            strength: 94,
+            freshness: 97,
+            authority: 96
+          },
+          {
+            id: "SIG-MAC-14",
+            role: "Legacy Support Canned Macro (2025-07)",
+            cluster: "B",
+            statement: "Inform the requester that annual plan commitments are non-refundable once provisioned.",
+            confidence: 71,
+            strength: 76,
+            freshness: 36,
+            authority: 54
+          },
+          {
+            id: "SIG-REV-03",
+            role: "RevOps Chargeback Prevention Memo (2026-11)",
+            cluster: "A",
+            statement: "Process eligible 30-day self-serve refund requests within 1 business day to avoid dispute fees.",
+            confidence: 88,
+            strength: 84,
+            freshness: 91,
+            authority: 85
+          },
+          {
+            id: "SIG-ENT-07",
+            role: "Custom MSA Procurement Template (2026-05)",
+            cluster: "B",
+            statement: "Negotiated multi-year enterprise order forms are non-cancellable mid-term except for uncured SLA breach.",
+            confidence: 79,
+            strength: 68,
+            freshness: 74,
+            authority: 72
+          }
+        ]
+      },
+      cnc: {
+        question: "May an estimator paste a defense bracket PDF tolerance note into an external cloud chat assistant?",
+        clusterALabel: "Block External Upload (Export-Control Isolation)",
+        clusterBLabel: "Permit Public Chat Summarization Shortcut",
+        signals: [
+          {
+            id: "SIG-EXP-01",
+            role: "Export-Control Officer Directive (2026-12)",
+            cluster: "A",
+            statement: "Controlled technical drawings and print notes must remain strictly inside isolated zero-egress vaults.",
+            confidence: 98,
+            strength: 97,
+            freshness: 98,
+            authority: 99
+          },
+          {
+            id: "SIG-QA-08",
+            role: "Aerospace Quality Manual (2026-11)",
+            cluster: "A",
+            statement: "Customer CAD metadata and +/- 0.0005 in CMM callouts prohibit third-party cloud transmission.",
+            confidence: 93,
+            strength: 90,
+            freshness: 92,
+            authority: 91
+          },
+          {
+            id: "SIG-EST-09",
+            role: "Informal Estimator Wiki Tip (2025-03)",
+            cluster: "B",
+            statement: "Paste long commercial PDF notes into a browser assistant to extract hole-count summaries faster.",
+            confidence: 51,
+            strength: 49,
+            freshness: 25,
+            authority: 34
+          },
+          {
+            id: "SIG-IT-04",
+            role: "Endpoint DLP Policy Telemetry (2026-10)",
+            cluster: "A",
+            statement: "Outbound clipboard transfers from controlled quoting workstations trigger immediate security hold.",
+            confidence: 90,
+            strength: 88,
+            freshness: 89,
+            authority: 87
+          }
+        ]
+      }
+    };
+
+    let activeKey = "hvac";
+    let stateSignals = [];
+    let tampered = false;
+
+    function cloneScenarioSignals(key) {
+      const scen = SCENARIOS[key] || SCENARIOS.hvac;
+      return scen.signals.map((s) => ({ ...s }));
+    }
+
+    function jcsCanonicalize(val) {
+      if (val === null || typeof val === "boolean") return JSON.stringify(val);
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) throw new Error("Non-finite number in JCS");
+        return Object.is(val, -0) ? "0" : JSON.stringify(val);
+      }
+      if (typeof val === "string") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(jcsCanonicalize).join(",") + "]";
+      const keys = Object.keys(val).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(val[k])).join(",") + "}";
+    }
+
+    async function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function computeAnalogActivation(sig) {
+      return (sig.confidence * 0.34 + sig.strength * 0.28 + sig.freshness * 0.20 + sig.authority * 0.18);
+    }
+
+    function renderSignalControls() {
+      const container = document.getElementById("signalsContainer");
+      const scen = SCENARIOS[activeKey];
+      container.innerHTML = "";
+      stateSignals.forEach((sig, idx) => {
+        const card = document.createElement("div");
+        card.className = "signal-card";
+        const clusterName = sig.cluster === "A" ? scen.clusterALabel : scen.clusterBLabel;
+        const badgeCls = sig.cluster === "A" ? "green" : "amber";
+        card.innerHTML =
+          "<div class='signal-head'>" +
+            "<div><h3>" + sig.id + " &middot; " + sig.role + "</h3></div>" +
+            "<span class='badge " + badgeCls + "'>Cluster " + sig.cluster + ": " + clusterName + "</span>" +
+          "</div>" +
+          "<p class='signal-statement'>" + sig.statement + "</p>" +
+          "<div class='sliders-grid'>" +
+            buildSliderHtml(idx, "confidence", "Confidence", sig.confidence) +
+            buildSliderHtml(idx, "strength", "Signal Strength", sig.strength) +
+            buildSliderHtml(idx, "freshness", "Temporal Freshness", sig.freshness) +
+            buildSliderHtml(idx, "authority", "Role Authority", sig.authority) +
+          "</div>";
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("input[type='range']").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-idx"));
+          const axis = e.target.getAttribute("data-axis");
+          const val = Number(e.target.value);
+          stateSignals[idx][axis] = val;
+          const outSpan = document.getElementById("val-" + idx + "-" + axis);
+          if (outSpan) outSpan.textContent = val + "/100";
+          recalculatePosterior();
+        });
+      });
+    }
+
+    function buildSliderHtml(idx, axis, label, val) {
+      const inputId = "slider-" + idx + "-" + axis;
+      return (
+        "<div class='slider-row'>" +
+          "<div class='slider-label'><label for='" + inputId + "'>" + label + "</label><span id='val-" + idx + "-" + axis + "'>" + val + "/100</span></div>" +
+          "<input type='range' id='" + inputId + "' data-idx='" + idx + "' data-axis='" + axis + "' min='0' max='100' value='" + val + "'>" +
+        "</div>"
+      );
+    }
+
+    function renderPhasePlot(enriched, posteriorConf, contention, ceiling) {
+      const svg = document.getElementById("phaseSvg");
+      const w = 420;
+      const h = 220;
+      const padL = 38;
+      const padR = 16;
+      const padT = 14;
+      const padB = 28;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const xOf = (c) => padL + (Math.max(0, Math.min(100, c)) / 100) * pw;
+      const yOf = (ct) => padT + ph - (Math.max(0, Math.min(100, ct)) / 100) * ph;
+      const yCeil = yOf(ceiling);
+
+      let parts = [];
+      parts.push("<rect x='" + padL + "' y='" + padT + "' width='" + pw + "' height='" + Math.max(0, yCeil - padT) + "' fill='#fdeeed' opacity='0.75'/>");
+      parts.push("<rect x='" + padL + "' y='" + yCeil + "' width='" + pw + "' height='" + Math.max(0, padT + ph - yCeil) + "' fill='#e7f6f1' opacity='0.7'/>");
+      parts.push("<line x1='" + padL + "' y1='" + yCeil + "' x2='" + (padL + pw) + "' y2='" + yCeil + "' stroke='#8f231c' stroke-dasharray='5,4' stroke-width='1.4'/>");
+      parts.push("<text x='" + (padL + 6) + "' y='" + Math.max(padT + 12, yCeil - 5) + "' font-size='10' fill='#8f231c' font-family='ui-monospace,monospace'>HOLD CEILING (" + ceiling + "/100)</text>");
+      parts.push("<rect x='" + padL + "' y='" + padT + "' width='" + pw + "' height='" + ph + "' fill='none' stroke='#80958b' stroke-width='1'/>");
+
+      parts.push("<text x='" + (padL + pw / 2) + "' y='" + (h - 6) + "' text-anchor='middle' font-size='10.5' fill='#475f61'>Confidence (0 to 100)</text>");
+      parts.push("<text x='12' y='" + (padT + ph / 2) + "' text-anchor='middle' font-size='10.5' fill='#475f61' transform='rotate(-90 12 " + (padT + ph / 2) + ")'>Contention</text>");
+
+      enriched.forEach((s) => {
+        const cx = xOf(s.activation);
+        const cy = yOf(s.localDivergence);
+        const fill = s.cluster === "A" ? "#006951" : "#8a5200";
+        parts.push("<circle cx='" + cx.toFixed(1) + "' cy='" + cy.toFixed(1) + "' r='6' fill='" + fill + "' opacity='0.88' stroke='#fff' stroke-width='1.4'/>");
+        parts.push("<text x='" + (cx + 8).toFixed(1) + "' y='" + (cy + 3).toFixed(1) + "' font-size='9.5' fill='#112f34' font-family='ui-monospace,monospace'>" + s.id.replace("SIG-", "") + "</text>");
+      });
+
+      const px = xOf(posteriorConf);
+      const py = yOf(contention);
+      const dPts = [
+        px.toFixed(1) + "," + (py - 8).toFixed(1),
+        (px + 8).toFixed(1) + "," + py.toFixed(1),
+        px.toFixed(1) + "," + (py + 8).toFixed(1),
+        (px - 8).toFixed(1) + "," + py.toFixed(1)
+      ].join(" ");
+      parts.push("<polygon points='" + dPts + "' fill='#112f34' stroke='#fff' stroke-width='1.6'/>");
+      svg.innerHTML = parts.join("");
+    }
+
+    async function recalculatePosterior() {
+      const scen = SCENARIOS[activeKey];
+      const ceiling = Number(document.getElementById("thresholdSlider").value);
+      document.getElementById("thresholdVal").textContent = ceiling + " / 100";
+
+      let massA = 0;
+      let massB = 0;
+      const acts = stateSignals.map((s) => {
+        const act = computeAnalogActivation(s);
+        if (s.cluster === "A") massA += act;
+        else massB += act;
+        return { ...s, activation: act };
+      });
+
+      const totalMass = Math.max(0.0001, massA + massB);
+      const shareA = massA / totalMass;
+      const shareB = massB / totalMass;
+      const dominantCluster = shareA >= shareB ? "A" : "B";
+      const dominantShare = Math.max(shareA, shareB);
+
+      const activePoolIntensity = Math.min(1, (massA + massB) / 220);
+      const contention = Math.min(100, Math.round(4 * shareA * shareB * 100 * (0.35 + 0.65 * activePoolIntensity)));
+
+      const weightedStrength = Math.round(
+        acts.reduce((acc, s) => acc + s.strength * (s.activation / totalMass), 0)
+      );
+      const rawWeightedConf = acts.reduce((acc, s) => acc + s.confidence * (s.activation / totalMass), 0);
+      const posteriorConf = Math.max(5, Math.min(99, Math.round(rawWeightedConf * (1 - contention / 220))));
+
+      const enriched = acts.map((s) => {
+        const opposingShare = s.cluster === "A" ? shareB : shareA;
+        return { ...s, share: s.activation / totalMass, localDivergence: Math.min(100, Math.round(opposingShare * 100)) };
+      });
+
+      document.getElementById("kpiConfidence").textContent = posteriorConf + "/100";
+      document.getElementById("barConfidence").style.width = posteriorConf + "%";
+      document.getElementById("kpiStrength").textContent = weightedStrength + "/100";
+      document.getElementById("barStrength").style.width = weightedStrength + "%";
+      document.getElementById("kpiContention").textContent = contention + "/100";
+      document.getElementById("barContention").style.width = contention + "%";
+
+      let escalationState = "WEIGHTED_SYNTHESIS_GROUNDED";
+      let boxClass = "synthesis-box";
+      let badgeHtml = "<span class='badge green'>WEIGHTED_SYNTHESIS_GROUNDED</span>";
+      const winningLabel = dominantCluster === "A" ? scen.clusterALabel : scen.clusterBLabel;
+
+      if (contention >= ceiling) {
+        escalationState = "HOLD_HIGH_CONTENTION_ESCALATION";
+        boxClass = "synthesis-box hold";
+        badgeHtml = "<span class='badge red'>HOLD_HIGH_CONTENTION_ESCALATION</span>";
+      } else if (posteriorConf < 68) {
+        escalationState = "PROVISIONAL_ANALOG_GUIDANCE";
+        boxClass = "synthesis-box provisional";
+        badgeHtml = "<span class='badge amber'>PROVISIONAL_ANALOG_GUIDANCE</span>";
+      }
+
+      const verdictEl = document.getElementById("synthesisVerdict");
+      verdictEl.className = boxClass;
+      verdictEl.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.35rem'>" +
+          "<strong>Decision Query:</strong>" + badgeHtml +
+        "</div>" +
+        "<div style='margin-bottom:.4rem;color:var(--muted)'>" + scen.question + "</div>" +
+        (escalationState === "HOLD_HIGH_CONTENTION_ESCALATION"
+          ? "<div><strong>Fail-Closed Contention Hold:</strong> Competing clusters hold <strong>" + (shareA * 100).toFixed(1) + "%</strong> vs. <strong>" + (shareB * 100).toFixed(1) + "%</strong> epistemic mass (contention <strong>" + contention + "/100</strong> &ge; ceiling <strong>" + ceiling + "/100</strong>). Agent execution pauses and routes both source citations for human resolution.</div>"
+          : "<div><strong>Dominant Analog Trajectory (" + (dominantShare * 100).toFixed(1) + "% posterior weight):</strong> " + winningLabel + " (posterior confidence <strong>" + posteriorConf + "/100</strong>, contention <strong>" + contention + "/100</strong> below ceiling <strong>" + ceiling + "/100</strong>).</div>");
+
+      document.getElementById("clusterShareList").innerHTML =
+        "<div style='display:flex;justify-content:space-between;margin-bottom:.25rem'><span><strong>Cluster A:</strong> " + scen.clusterALabel + "</span><span><strong>" + (shareA * 100).toFixed(1) + "%</strong> mass</span></div>" +
+        "<div style='display:flex;justify-content:space-between'><span><strong>Cluster B:</strong> " + scen.clusterBLabel + "</span><span><strong>" + (shareB * 100).toFixed(1) + "%</strong> mass</span></div>";
+
+      renderPhasePlot(enriched, posteriorConf, contention, ceiling);
+      await renderJcsCalibrationReceipt(enriched, posteriorConf, weightedStrength, contention, ceiling, escalationState, shareA, shareB);
+    }
+
+    async function renderJcsCalibrationReceipt(enriched, posteriorConf, weightedStrength, contention, ceiling, escalationState, shareA, shareB) {
+      const genesis = "0".repeat(64);
+      const receiptPayload = {
+        schema_id: "teleion.analog_epistemic_receipt.v1",
+        scenario_id: activeKey,
+        contention_ceiling: ceiling,
+        escalation_state: escalationState,
+        posterior_confidence: posteriorConf,
+        dominant_signal_strength: weightedStrength,
+        epistemic_contention_index: contention,
+        cluster_mass_share: {
+          cluster_a_pct: Number((shareA * 100).toFixed(2)),
+          cluster_b_pct: Number((shareB * 100).toFixed(2))
+        },
+        signals: enriched.map((s) => ({
+          signal_id: s.id,
+          cluster: s.cluster,
+          confidence: s.confidence,
+          strength: s.strength,
+          freshness: s.freshness,
+          authority: s.authority,
+          posterior_share_pct: Number((s.share * 100).toFixed(2))
+        })),
+        prev_receipt_sha256: genesis
+      };
+
+      const canonical = jcsCanonicalize(receiptPayload);
+      const recordedHash = await sha256Hex(canonical);
+
+      const verifyPayload = tampered
+        ? { ...receiptPayload, epistemic_contention_index: 0, escalation_state: "WEIGHTED_SYNTHESIS_GROUNDED" }
+        : receiptPayload;
+      const verifyCanonical = jcsCanonicalize(verifyPayload);
+      const recomputedHash = await sha256Hex(verifyCanonical);
+      const valid = recomputedHash === recordedHash;
+
+      const badge = document.getElementById("jcsBadge");
+      badge.className = "badge " + (valid ? "green" : "red");
+      badge.textContent = valid ? "JCS SHA-256 VERIFIED" : "TAMPER DETECTED (HASH MISMATCH)";
+
+      const box = document.getElementById("jcsReceiptBox");
+      box.className = "chain-box" + (valid ? "" : " broken");
+      box.innerHTML =
+        "<div style='margin-bottom:.35rem'><strong>Recorded JCS SHA-256:</strong> <code>" + recordedHash + "</code></div>" +
+        (valid ? "" : "<div style='margin-bottom:.35rem;color:var(--red)'><strong>Tampered Payload SHA-256:</strong> <code>" + recomputedHash + "</code></div>") +
+        "<div style='color:var(--muted);margin-bottom:.25rem'>Canonical RFC 8785 Payload (" + verifyCanonical.length + " UTF-8 bytes):</div>" +
+        "<code>" + verifyCanonical.replace(/</g, "&lt;") + "</code>";
+    }
+
+    document.getElementById("scenarioSelect").addEventListener("change", (e) => {
+      activeKey = e.target.value;
+      stateSignals = cloneScenarioSignals(activeKey);
+      tampered = false;
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", "false");
+      tb.textContent = "Simulate Weight Tamper";
+      renderSignalControls();
+      recalculatePosterior();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stateSignals = cloneScenarioSignals(activeKey);
+      document.getElementById("thresholdSlider").value = "38";
+      tampered = false;
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", "false");
+      tb.textContent = "Simulate Weight Tamper";
+      renderSignalControls();
+      recalculatePosterior();
+    });
+
+    document.getElementById("thresholdSlider").addEventListener("input", () => recalculatePosterior());
+
+    document.getElementById("tamperBtn").addEventListener("click", () => {
+      tampered = !tampered;
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", String(tampered));
+      tb.textContent = tampered ? "Restore Authentic JCS Receipt" : "Simulate Weight Tamper";
+      recalculatePosterior();
+    });
+
+    stateSignals = cloneScenarioSignals(activeKey);
+    renderSignalControls();
+    recalculatePosterior();
+  </script>
+</body>
+</html>
