@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:gravity_bell_sanctum_3d_grid.v1",
+  "gameId": "gravity_bell_sanctum_3d",
+  "title": "UNWOUND SANCTUM 3D: Gravity-Flip Bell Vault & Acoustic Sentinel",
+  "subtitle": "4-PLANE CARDINAL GRAVITY VAULT + 6 BRONZE RESONANCE BELLS + 3D ACOUSTIC RINGS & PORCELAIN SENTINEL",
+  "engine": "ENGINE UNWOUND SANCTUM 3D | WEBGL2 4-PLANE GRAVITY VAULT + ACOUSTIC RINGS",
+  "genre": "webgl2_3d_gravity_puzzle_survival",
+  "accentColor": "#58eeff",
+  "activeCell": "rtx_60fps_astral_bell_vault",
+  "axes": {
+    "vaultProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_astral_bell_vault", "dense_resonance_choir", "compact_60fps"]
+    },
+    "bellCount": {
+      "kind": "integer_range",
+      "low": 6,
+      "high": 8
+    },
+    "maxAcousticRings": {
+      "kind": "integer_range",
+      "low": 8,
+      "high": 36
+    },
+    "moteCount": {
+      "kind": "integer_range",
+      "low": 40,
+      "high": 220
+    }
+  },
+  "constraints": [
+    "vault.bellCount == 6",
+    "vault.halfExtentXY >= 7.5",
+    "sentinel.stunDurationSec > 2.0",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "gravityMag": { "min": 14.0, "max": 42.0 },
+    "cameraRollLerp": { "min": 2.0, "max": 14.0 },
+    "moteCount": { "min": 40, "max": 220 }
+  },
+  "cells": {
+    "rtx_60fps_astral_bell_vault": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 54.0,
+        "nearClip": 0.25,
+        "farClip": 180.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "vault": {
+        "halfExtentXY": 8.6,
+        "halfLengthZ": 17.5,
+        "bellCount": 6,
+        "archRibCount": 7,
+        "choirGateZ": -16.4,
+        "choirGateRadius": 3.4,
+        "moteCount": 120,
+        "maxAcousticRings": 24,
+        "maxSparks": 220
+      },
+      "physics": {
+        "gravityMag": 26.0,
+        "moveSpeed": 10.6,
+        "jumpSpeed": 12.2,
+        "flipCooldownSec": 0.34,
+        "cameraRollLerp": 6.8,
+        "cameraBackDist": 7.6,
+        "cameraHeightOffset": 3.1,
+        "playerRadius": 0.65
+      },
+      "resonance": {
+        "strikeRange": 3.6,
+        "strikeCooldownSec": 0.42,
+        "waveExpandSpeed": 16.5,
+        "waveMaxRadius": 19.0,
+        "waveLifeSec": 1.35,
+        "runeGlowDecay": 0.22,
+        "bellHarmonizeBonus": 1450,
+        "choirGateUnlockBonus": 4200,
+        "bellModalFreqsHz": [293.66, 329.63, 392.00, 440.00, 523.25, 659.25],
+        "bellModalPartials": [1.0, 2.0, 2.41, 3.01, 4.18]
+      },
+      "sentinel": {
+        "stalkSpeed": 5.6,
+        "enragedSpeed": 7.2,
+        "stunDurationSec": 3.8,
+        "hitRadius": 1.35,
+        "repelImpulse": 11.5,
+        "stunBonusScore": 950,
+        "playerMaxIntegrity": 100
+      },
+      "audio": {
+        "masterGain": 0.22,
+        "minEventIntervalSec": 0.11,
+        "eventCapacity": 512
+      }
+    }
+  }
+}

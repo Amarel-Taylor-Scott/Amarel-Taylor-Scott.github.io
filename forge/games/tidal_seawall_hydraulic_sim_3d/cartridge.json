@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:tidal_seawall_hydraulic_sim_3d_grid.v1",
+  "gameId": "tidal_seawall_hydraulic_sim_3d",
+  "title": "TIDAL SEAWALL 3D: Storm-Surge Floodgate & Hydro-Turbine Lab",
+  "subtitle": "MULTI-HARMONIC 3D STORM WAVES + 4 SLUICE GATES + 4 KAPLAN HYDRO-TURBINES + HYDROSTATIC FEA & DRONES",
+  "engine": "ENGINE TIDAL SEAWALL 3D | WEBGL2 GERSTNER STORM SURGE + KAPLAN HYDRO FEA",
+  "genre": "webgl2_3d_coastal_civil_hydraulic_sim",
+  "accentColor": "#46e6ff",
+  "activeCell": "rtx_60fps_brutalist_kaplan_seawall",
+  "axes": {
+    "seawallProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_brutalist_kaplan_seawall", "cat5_typhoon_surge", "compact_60fps"]
+    },
+    "sluiceBayCount": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 4
+    },
+    "repairDroneCount": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 6
+    },
+    "sprayParticleCount": {
+      "kind": "integer_range",
+      "low": 60,
+      "high": 280
+    }
+  },
+  "constraints": [
+    "hydraulics.sluiceCount == 4 and hydraulics.turbineCount == 4",
+    "fea.allowableStressMpa > 24.0",
+    "ocean.gridCols >= 28 and ocean.gridRows >= 18",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "repairDroneCount": { "min": 2, "max": 6 },
+    "sprayParticleCount": { "min": 60, "max": 280 }
+  },
+  "cells": {
+    "rtx_60fps_brutalist_kaplan_seawall": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 46.0,
+        "nearClip": 0.3,
+        "farClip": 220.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "radius": 24.5,
+        "defaultAzimuth": -0.68,
+        "defaultElevation": 0.48
+      },
+      "ocean": {
+        "gridCols": 36,
+        "gridRows": 22,
+        "seaWidth": 26.0,
+        "seaDepth": 16.5,
+        "baseSeaLevel": 1.35,
+        "stormAmpScale": 1.15,
+        "roguePeriodSec": 6.4,
+        "sprayParticleCount": 160
+      },
+      "hydraulics": {
+        "sluiceCount": 4,
+        "turbineCount": 4,
+        "baySpacingX": 4.8,
+        "wallHeight": 5.4,
+        "wallThickness": 2.1,
+        "defaultGateOpen": 0.56,
+        "gateActuateSpeed": 1.45,
+        "turbineMaxMwEach": 58.0,
+        "harborDemandMw": 156.0,
+        "harborSafeLevelM": 1.95
+      },
+      "fea": {
+        "allowableStressMpa": 32.0,
+        "initialIntegrityPct": 96.0,
+        "repairDroneCount": 3,
+        "droneRepairPerSec": 3.8,
+        "overdriveDurationSec": 3.2,
+        "gridStableBonusScore": 1950
+      },
+      "audio": {
+        "masterGain": 0.20,
+        "minEventIntervalSec": 0.14,
+        "eventCapacity": 512,
+        "turbineBaseHz": 110.0
+      }
+    }
+  }
+}

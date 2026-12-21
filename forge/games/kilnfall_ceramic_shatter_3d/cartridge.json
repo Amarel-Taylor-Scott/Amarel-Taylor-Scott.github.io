@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:kilnfall_ceramic_shatter_3d_grid.v1",
+  "gameId": "kilnfall_ceramic_shatter_3d",
+  "title": "KILNFALL 3D: Glazed Ceramic Hex-to-Triangle Thermal Fracture",
+  "subtitle": "GGX CLEARCOAT COBALT & TERRACOTTA CERAMIC DOMES + 6-SHARD TRIANGLE FRACTURE + KILN EMBERS & 4 BEACONS",
+  "engine": "ENGINE KILNFALL 3D | WEBGL2 GGX CLEARCOAT CERAMIC + HEX-TO-6-TRI SHATTER",
+  "genre": "webgl2_3d_destructible_storm_survival",
+  "accentColor": "#ff9848",
+  "activeCell": "rtx_60fps_ggx_ceramic_caldera",
+  "axes": {
+    "kilnProfile": {
+      "kind": "choice",
+      "values": ["rtx_60fps_ggx_ceramic_caldera", "blizzard_surge_endurance", "compact_60fps"]
+    },
+    "hexGridRadius": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 7
+    },
+    "maxCeramicShards": {
+      "kind": "integer_range",
+      "low": 96,
+      "high": 420
+    },
+    "snowFlakeCount": {
+      "kind": "integer_range",
+      "low": 60,
+      "high": 280
+    }
+  },
+  "constraints": [
+    "ceramic.shardsPerHex == 6",
+    "beacons.beaconCount == 4",
+    "ceramic.clearcoatRoughness < ceramic.baseRoughness",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "maxCeramicShards": { "min": 96, "max": 420 },
+    "snowFlakeCount": { "min": 60, "max": 280 }
+  },
+  "cells": {
+    "rtx_60fps_ggx_ceramic_caldera": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "fovDeg": 48.0,
+        "nearClip": 0.3,
+        "farClip": 200.0
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "camera": {
+        "distance": 21.5,
+        "elevation": 0.68,
+        "azimuthSpeed": 0.14
+      },
+      "ceramic": {
+        "hexGridRadius": 5,
+        "hexOuterRadius": 1.34,
+        "tileThickness": 0.44,
+        "domeExtraHeight": 1.05,
+        "shardsPerHex": 6,
+        "maxCeramicShards": 288,
+        "regrowSec": 7.5,
+        "baseRoughness": 0.34,
+        "clearcoatRoughness": 0.065,
+        "shardGravity": 21.0
+      },
+      "lance": {
+        "cooldownSec": 0.38,
+        "range": 10.5,
+        "beamLifeSec": 0.24,
+        "shatterScore": 260
+      },
+      "embers": {
+        "pickupRadius": 2.35,
+        "maxCarried": 6,
+        "harvestScore": 320
+      },
+      "beacons": {
+        "beaconCount": 4,
+        "beaconRingRadius": 10.4,
+        "depositRadius": 2.6,
+        "initialHeat": 0.58,
+        "freezeDecayPerSec": 0.036,
+        "emberHeatRestore": 0.42,
+        "reigniteBonusScore": 1650
+      },
+      "storm": {
+        "meteorIntervalSec": 1.65,
+        "meteorFallSpeed": 15.5,
+        "blizzardRisePerSec": 0.032,
+        "blizzardReliefPerBeacon": 0.18,
+        "snowFlakeCount": 160,
+        "runnerSpeed": 9.4
+      },
+      "audio": {
+        "masterGain": 0.22,
+        "minEventIntervalSec": 0.10,
+        "eventCapacity": 512,
+        "chimeBaseHz": 784.0
+      }
+    }
+  }
+}

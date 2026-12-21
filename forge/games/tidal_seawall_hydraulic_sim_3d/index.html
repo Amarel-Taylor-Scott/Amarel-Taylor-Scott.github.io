@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIDAL SEAWALL 3D: Storm-Surge Floodgate &amp; Hydro-Turbine Lab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060b14;
+      color: #eef6ff;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #viewport-shell {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      max-width: 1280px;
+      max-height: 720px;
+      aspect-ratio: 16 / 9;
+      background: #081324;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(70, 230, 255, 0.38);
+      overflow: hidden;
+      user-select: none;
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #stage-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #stage-canvas:active {
+      cursor: grabbing;
+    }
+    #controls-dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 8px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: rgba(7, 15, 28, 0.90);
+      border: 1px solid rgba(70, 230, 255, 0.36);
+      backdrop-filter: blur(6px);
+      z-index: 6;
+      font-size: 11px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .ctrl-group label {
+      font-family: "Consolas", "Courier New", monospace;
+      color: #8eeeff;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+    .ctrl-group input[type="range"] {
+      width: 74px;
+      accent-color: #46e6ff;
+      cursor: pointer;
+    }
+    .dock-btn {
+      cursor: pointer;
+      border: 1px solid rgba(70, 230, 255, 0.44);
+      background: rgba(14, 30, 54, 0.90);
+      color: #dbf6ff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .dock-btn:hover {
+      background: rgba(70, 230, 255, 0.22);
+    }
+    .dock-btn.gold {
+      border-color: rgba(255, 194, 78, 0.62);
+      color: #ffe1a2;
+    }
+    .dock-btn.active {
+      background: linear-gradient(135deg, #46e6ff, #44f2a8);
+      color: #061520;
+      border-color: #b8fff0;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport-shell">
+    <canvas id="gl-canvas" width="1280" height="720"></canvas>
+    <canvas id="stage-canvas" width="1280" height="720"></canvas>
+    <div id="controls-dock">
+      <div class="ctrl-group">
+        <label for="sl-gates">SLUICES 1-4</label>
+        <input id="sl-gates" type="range" min="0.05" max="1.0" step="0.05" value="0.56" />
+      </div>
+      <div class="ctrl-group">
+        <label for="sl-surge">STORM SURGE</label>
+        <input id="sl-surge" type="range" min="0.5" max="1.8" step="0.05" value="1.15" />
+      </div>
+      <button id="btn-g1" class="dock-btn" type="button">G1 [1]</button>
+      <button id="btn-g2" class="dock-btn" type="button">G2 [2]</button>
+      <button id="btn-g3" class="dock-btn" type="button">G3 [3]</button>
+      <button id="btn-g4" class="dock-btn" type="button">G4 [4]</button>
+      <button id="btn-heat" class="dock-btn active" type="button">FEA STRESS [H]</button>
+      <button id="btn-drones" class="dock-btn gold" type="button">REPAIR DRONES [SPACE]</button>
+      <button id="btn-auto" class="dock-btn" type="button">AI HYDRAULIC [P]</button>
+      <button id="btn-audio" class="dock-btn" type="button">AUDIO [M]</button>
+    </div>
+  </div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

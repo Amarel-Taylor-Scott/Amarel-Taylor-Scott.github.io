@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0.0",
+  "gridId": "urn:teleion:grid:stickman_parkour_climb_2d_grid.v1",
+  "gameId": "stickman_parkour_climb_2d",
+  "title": "DISCIPLINE TOWER 2D: 2-Bone IK Vertical Parkour & Momentum Race",
+  "subtitle": "ANALYTICAL 2-BONE IK VERTICAL PARKOUR + SYSTEMS DISCIPLINE GOLD VS IMPULSE EGO SILVER + CRUMBLING BASALT & GEARS",
+  "engine": "ENGINE DISCIPLINE IK 2D | 2-BONE INVERSE KINEMATICS + VERTICAL PARKOUR RACE",
+  "genre": "ik_vertical_parkour_race_2d",
+  "accentColor": "#ffbe48",
+  "activeCell": "hd_60fps_obsidian_basalt_spire",
+  "axes": {
+    "towerProfile": {
+      "kind": "choice",
+      "values": ["hd_60fps_obsidian_basalt_spire", "gale_shear_gauntlet", "compact_60fps"]
+    },
+    "ledgePoolSize": {
+      "kind": "integer_range",
+      "low": 24,
+      "high": 64
+    },
+    "gearToothCount": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 8
+    },
+    "maxSparks": {
+      "kind": "integer_range",
+      "low": 60,
+      "high": 360
+    }
+  },
+  "constraints": [
+    "ik.thighLen + ik.shinLen > ik.hipHeightRest",
+    "tower.rightShaftX - tower.leftShaftX >= 680",
+    "race.checkpointStepMeters >= 60",
+    "timing.fixedStepHz == 60"
+  ],
+  "parameterBounds": {
+    "canvasWidth": { "min": 640, "max": 2560 },
+    "canvasHeight": { "min": 360, "max": 1440 },
+    "gravity": { "min": 900, "max": 2400 },
+    "ledgePoolSize": { "min": 24, "max": 64 },
+    "maxSparks": { "min": 60, "max": 360 }
+  },
+  "cells": {
+    "hd_60fps_obsidian_basalt_spire": {
+      "state": "promoted",
+      "display": {
+        "canvasWidth": 1280,
+        "canvasHeight": 720
+      },
+      "timing": {
+        "fixedStepHz": 60,
+        "maxFrameDeltaSec": 0.05,
+        "maxSubSteps": 4,
+        "fpsSmoothingAlpha": 0.14,
+        "defaultSeed": 42
+      },
+      "tower": {
+        "leftShaftX": 180,
+        "rightShaftX": 1100,
+        "baseFloorY": 620,
+        "pixelsPerMeter": 18.0,
+        "tierSpacingPx": 98,
+        "ledgePoolSize": 42,
+        "crumbleDelaySec": 0.85,
+        "crumbleRespawnSec": 3.4,
+        "gearEveryTiers": 4,
+        "gearRadiusPx": 68,
+        "gearPlatformCount": 4,
+        "gearOmegaRadSec": 1.15,
+        "windEveryTiers": 5,
+        "windBandHeightPx": 136,
+        "windAccelPx": 460,
+        "ambientMotes": 76,
+        "maxSparks": 260,
+        "maxDebris": 120
+      },
+      "ik": {
+        "torsoLen": 40,
+        "headRadius": 11.0,
+        "thighLen": 26,
+        "shinLen": 26,
+        "upperArmLen": 22,
+        "foreArmLen": 22,
+        "hipHeightRest": 44,
+        "strideFreq": 11.2,
+        "strideAmpX": 21,
+        "strideLiftY": 16,
+        "scarfNodes": 8,
+        "scarfSegLen": 7.5,
+        "trailHistoryLen": 18
+      },
+      "physics": {
+        "gravity": 1560,
+        "wallSlideMaxVy": 175,
+        "moveSpeed": 385,
+        "groundAccel": 3200,
+        "airAccel": 2350,
+        "friction": 2600,
+        "jumpSpeed": 690,
+        "doubleJumpSpeed": 635,
+        "wallKickVx": 435,
+        "wallKickVy": 720,
+        "dashSpeed": 820,
+        "dashLiftVy": -410,
+        "dashDurationSec": 0.16,
+        "dashCooldownSec": 0.68,
+        "grappleRangePx": 270,
+        "grapplePullSpeed": 860,
+        "grappleCooldownSec": 0.92,
+        "cameraFollowLerp": 6.8,
+        "cameraScreenAnchorY": 465,
+        "rescueDropPx": 560
+      },
+      "race": {
+        "checkpointStepMeters": 35,
+        "checkpointBonusScore": 1450,
+        "wallKickScore": 140,
+        "gearVaultScore": 240,
+        "altitudeScorePerMeter": 58,
+        "overtakeBonusScore": 850,
+        "egoSprintBurstSec": 2.4,
+        "egoFatigueSec": 1.35,
+        "egoSprintMult": 1.18,
+        "egoFatigueMult": 0.78
+      },
+      "audio": {
+        "masterGain": 0.23,
+        "minEventIntervalSec": 0.10,
+        "eventCapacity": 512,
+        "drumBaseHz": 98.0,
+        "marimbaBaseHz": 440.0
+      }
+    }
+  }
+}
