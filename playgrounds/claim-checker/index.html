@@ -30,8 +30,11 @@
     .card{margin:2rem 0;padding:1.2rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
     footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
   </style>
+  <link rel="stylesheet" href="/assets/baseline.css">
+  <meta name="theme-color" content="#fbfaf6">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a href="/playgrounds/">Playgrounds</a>
     <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
@@ -40,7 +43,7 @@
       <a href="https://teleionlabs.com/">Teleion Labs</a>
     </nav>
   </header>
-  <main>
+  <main id="main">
     <h1>Deterministic Claim &amp; Stealth-Injection Checker</h1>
     <p>Zero-LLM, zero-upload browser checker modeled on Teleion Labs <code>claim-consistency-auditor</code>. Checks whether numbers and quoted spans in a claim appear verbatim in the source, flags polarity flips, and catches invisible zero-width or bidi override characters.</p>
     <div class="grid">

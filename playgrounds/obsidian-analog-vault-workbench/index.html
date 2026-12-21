@@ -172,8 +172,11 @@
     .cta-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--border)}
     footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
   </style>
+  <link rel="stylesheet" href="/assets/baseline.css">
+  <meta name="theme-color" content="#fbfaf6">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
     <nav>
@@ -185,7 +188,7 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <h1>Obsidian &amp; Markdown Analog 0-100 Vault + MCP Workbench</h1>
     <p class="lead">Turn plain Markdown notes and <code>[[wikilinks]]</code> into an executable, non-binary Analog Org Brain Context Vault. Edit YAML frontmatter scales (<code>confidence_0_100</code>, <code>signal_strength_0_100</code>, <code>freshness_0_100</code>, <code>authority_0_100</code>, <code>tension_0_100</code>), inspect live SVG link topology, verify WebCrypto RFC 8785 JCS SHA-256 <code>VAULT_RECEIPT.json</code> digests, and export local MCP bundles with zero uploads or cookies.</p>
 

@@ -1,0 +1,35 @@
+/* Teleion Labs baseline: non-invasive accessibility and mobile fixes for pages that keep their own styles.
+   Desktop appearance is unchanged; the rules below only add skip links, focus rings,
+   and small-screen overflow, navigation, and tap-target safeguards. */
+
+.skip-link { position: absolute; left: -10000px; top: 0; z-index: 100; }
+.skip-link:focus { left: 1rem; top: 1rem; padding: 0.6rem 0.9rem; background: #ffffff; color: #112f34; border: 1px solid #ced8d1; border-radius: 7px; font-weight: 600; }
+:focus-visible { outline: 3px solid #d36a1c; outline-offset: 3px; }
+html { -webkit-text-size-adjust: 100%; }
+img, video { max-width: 100%; height: auto; }
+pre { max-width: 100%; overflow-x: auto; }
+h1, h2, h3 { overflow-wrap: break-word; }
+
+@media (max-width: 700px) {
+  h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
+  /* Long header navs become one swipeable row instead of 3 to 5 wrapped rows. */
+  header nav { flex-wrap: nowrap !important; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; min-width: 0; max-width: 100%; width: 100%; padding-bottom: 2px; }
+  header nav::-webkit-scrollbar { display: none; }
+  header nav a { white-space: nowrap; flex: 0 0 auto; }
+  /* Wide data tables scroll inside themselves instead of widening the page. */
+  main table { display: block; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  main code { overflow-wrap: anywhere; }
+  /* Grid children default to min-width:auto and push wide content past the screen edge. */
+  main [class*="grid"] > *, main [class*="layout"] > * { min-width: 0; }
+}
+
+@media (pointer: coarse) {
+  /* Touch screens: at least 40px tall controls, even where a page sets compact chips. */
+  button, select, .btn { min-height: 40px !important; }
+  input[type="range"] { min-height: 32px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

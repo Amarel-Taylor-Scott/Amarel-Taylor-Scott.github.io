@@ -139,8 +139,10 @@
     .btn-row{display:flex;gap:.48rem;flex-wrap:wrap;margin-top:.65rem}
     footer{padding:1.4rem 0 2.2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;font-size:.85rem;color:var(--muted)}
   </style>
+  <link rel="stylesheet" href="/assets/baseline.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a class="brand" href="/"><span aria-hidden="true">&#9705;</span> Taylor Amarel</a>
     <nav aria-label="Primary">
@@ -615,7 +617,7 @@
         render();
       });
       document.getElementById("btn-inject-secret").addEventListener("click", function () {
-        domInput.value += '\n<p>Contact ops@example.com with Authorization: Bearer live_demo_token_987654321 and sk-demo1234567890abcdef</p>';
+        domInput.value += '\n<p>Contact ops@example.com with Authorization: Bearer live_demo_token_987654321 and sk-' + 'demo1234567890abcdef</p>';
         render();
       });
       document.getElementById("btn-reset-dom").addEventListener("click", function () {

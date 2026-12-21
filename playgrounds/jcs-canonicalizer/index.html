@@ -35,8 +35,11 @@
     .card{margin:2rem 0;padding:1.2rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
     footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
   </style>
+  <link rel="stylesheet" href="/assets/baseline.css">
+  <meta name="theme-color" content="#fbfaf6">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a href="/playgrounds/">&larr; All Playgrounds</a>
     <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
@@ -46,7 +49,7 @@
       <a href="https://app.teleionlabs.com/start">Start Org Brain</a>
     </nav>
   </header>
-  <main>
+  <main id="main">
     <h1>RFC 8785 JCS Canonicalizer &amp; SHA-256 Digest</h1>
     <p>Runs 100% locally in your browser with zero uploads and zero signup. Enforces strict RFC 8259 parsing, rejects duplicate object keys and lone surrogates, sorts object keys by UTF-16 code units, and formats IEEE-754 numbers per RFC 8785 (for example <code>-0</code> to <code>0</code>, <code>1e21</code> exponential form).</p>
     <div id="status" class="status">Ready. Edit JSON A or JSON B to canonicalize and compare SHA-256 digests.</div>

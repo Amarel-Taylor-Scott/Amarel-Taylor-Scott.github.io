@@ -1,40 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page not found | Taylor Amarel</title>
-  <meta name="description" content="Return to Taylor Amarel's ranked AI benchmark and research portfolio.">
-  <style>
-    body {
-      margin: 0;
-      padding: 64px 24px;
-      background: #F7F6F3;
-      color: #18181B;
-      font-family: "SF Pro Display", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    main {
-      max-width: 620px;
-      margin: 0 auto;
-      background: #FFFFFF;
-      border: 1px solid #E4E2DA;
-      border-radius: 9px;
-      padding: 28px;
-    }
-    h1 {
-      font-family: Charter, Georgia, serif;
-      margin: 0 0 10px;
-      font-size: 1.5rem;
-    }
-    p { color: #57534E; line-height: 1.6; }
-    a { color: #1B365D; font-weight: 600; }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Page Not Found | Taylor Amarel</title>
+  <meta name="description" content="This page does not exist. Jump to the portfolio, interactive playgrounds, Cinema Lab, Game Forge, or Systems Lineage.">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Page not found</h1>
-    <p>The page you requested does not exist on this portfolio. Visit the portfolio hub, developer playgrounds, or 3D Game Forge below.</p>
-    <p><a href="/">Portfolio Hub</a> · <a href="/playgrounds/">Interactive Playgrounds</a> · <a href="/forge/">3D Game Forge</a> · <a href="https://teleionlabs.com/">Teleion Labs</a> · <a href="https://github.com/Amarel-Taylor-Scott/matrixbench-5axis-harbor">MatrixBench Harbor</a></p>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span aria-hidden="true">◩</span>Taylor Amarel</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/playgrounds/">Playgrounds</a>
+        <a href="/cinema-lab/">Cinema Lab</a>
+        <a href="/forge/">Game Forge</a>
+        <a href="/systems-lineage/">Systems Lineage</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://teleionlabs.com/">Teleion Labs</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Error 404</p>
+      <h1>This Page Has Moved or Never Existed</h1>
+      <p class="lede">The address <code id="missing-path"></code> doesn't match anything on this site. Try one of these instead, or search the project directory.</p>
+    </div>
+    <div class="grid">
+      <article class="card"><h2><a href="/">Portfolio Home</a></h2><p>Research, PIU-Bench, and red-teaming work.</p></article>
+      <article class="card"><h2><a href="/playgrounds/">Interactive Playgrounds</a></h2><p>Browser tools that run locally with nothing uploaded.</p></article>
+      <article class="card"><h2><a href="/cinema-lab/">Cinema Lab</a></h2><p>Six procedural 3D studios, each in a single HTML file.</p></article>
+      <article class="card"><h2><a href="/forge/">Game Forge</a></h2><p>Playable browser games and engineering simulations.</p></article>
+      <article class="card"><h2><a href="/systems-lineage/">Systems Lineage</a></h2><p>Twelve months of systems on one searchable timeline.</p></article>
+      <article class="card"><h2><a href="/projects/">Find a Project</a></h2><p>Search every public repository by topic.</p></article>
+    </div>
   </main>
+  <footer class="site-footer">
+    <div class="wrap"><span>Taylor Amarel / Teleion Labs</span><nav aria-label="Footer"><a href="https://github.com/Amarel-Taylor-Scott">GitHub</a><a href="https://teleionlabs.com/">Teleion Labs</a></nav></div>
+  </footer>
+  <script>document.getElementById("missing-path").textContent = location.pathname;</script>
 </body>
 </html>

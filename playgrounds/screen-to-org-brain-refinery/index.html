@@ -77,8 +77,11 @@
     input[type="range"]{flex:1 1 220px;accent-color:var(--green);padding:0;min-height:28px}
     footer{padding:1.3rem 0 2.2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;font-size:.88rem;color:var(--muted)}
   </style>
+  <link rel="stylesheet" href="/assets/baseline.css">
+  <meta name="theme-color" content="#fbfaf6">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div><strong><a href="/playgrounds/" style="text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a></strong></div>
     <nav aria-label="Playground links">
@@ -90,7 +93,7 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section>
       <h1>Zero-API Legacy Screen-to-Org-Brain Refinery &amp; Pre-Click 70% Co-Pilot</h1>
       <p class="lead">Browser-native companion to <code>org-brain-generator v0.10.0</code> (<code>harvest-screen-episode</code>) and <a href="https://teleionlabs.com/computer-use">teleionlabs.com/computer-use</a>. Paste noisy desktop, spreadsheet, CRM, or OCR screen dumps locally (zero server upload), strip OS/browser chrome, scrub OS-14 credentials &amp; Luhn payment cards, partition continuous <code>0-100%</code> analog signals around the <strong>70% Default Usable Confidence</strong> floor, and mint WebCrypto RFC 8785 JCS SHA-256 receipts.</p>

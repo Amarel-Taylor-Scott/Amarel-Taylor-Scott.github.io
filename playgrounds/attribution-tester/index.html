@@ -29,8 +29,11 @@
     .card{margin:2rem 0;padding:1.2rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
     footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
   </style>
+  <link rel="stylesheet" href="/assets/baseline.css">
+  <meta name="theme-color" content="#fbfaf6">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a href="/playgrounds/">&larr; All Playgrounds</a>
     <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
@@ -41,7 +44,7 @@
       <a href="https://app.teleionlabs.com/start">Start Org Brain</a>
     </nav>
   </header>
-  <main>
+  <main id="main">
     <h1>Zero-PII First-Touch Attribution Tester</h1>
     <p>Runs 100% locally in memory. Simulate Visit 1 and Visit 2 to confirm immutable first-touch preservation, allowlist checking, explicit <code>direct_or_unknown</code> fallback, and hidden form payload generation.</p>
     <label for="allowInput">Allowed <code>ref</code> codes (comma-separated)</label>
