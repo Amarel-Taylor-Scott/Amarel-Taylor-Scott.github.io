@@ -1,0 +1,18 @@
+{
+  "fracture_hash": "a982559f06bb1307",
+  "gltf_path": "/home/username/agent-coordination/gamedev_forge_2026-12-20/models/hex_fracture_chunk_gltf/hex_fracture.gltf",
+  "gltf_sha256": "d9925db217b328e7570270f0b1ee71810a0dba1ca973979180f4183af86ccbcc",
+  "gltf_validation": {
+    "buffer_bytes": 480,
+    "errors": [],
+    "shard_nodes": 6,
+    "valid": true
+  },
+  "material_style": "glazed_ceramic",
+  "passed_lod_budget": true,
+  "schema_id": "universal.hex_fracture_bundle_receipt.v1",
+  "shard_count": 6,
+  "total_triangles": 48,
+  "tscn_path": "/home/username/agent-coordination/gamedev_forge_2026-12-20/models/hex_fracture_chunk_gltf/hex_fracture.tscn",
+  "tscn_sha256": "0e576e22bd1150db875d691e39a6b6a4cea41e1638985971fd784acbfe29ef67"
+}

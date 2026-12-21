@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HEX FRACTURE CITADEL 3D | Living Destructible Hex-to-Triangle World | Teleion Game Forge</title>
+  <style>
+    :root{--bg:#070d16;--panel:rgba(10,18,30,.86);--line:rgba(116,184,214,.28);--ink:#ebf5fb;--muted:#8eb0c4;--accent:#38d9c0;--amber:#f5b041;--rose:#fb7185}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,-apple-system,sans-serif;user-select:none}
+    canvas#view{display:block;width:100vw;height:100vh;cursor:crosshair}
+    .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;flex-wrap:wrap}
+    .card{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+    .title{font:700 15px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#fff;margin:0 0 3px}
+    .sub{color:var(--muted);font-size:11.5px;margin:0}
+    .stats{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+    .stat b{display:block;font-size:15px;color:var(--accent);font-variant-numeric:tabular-nums}
+    .stat span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .hud-bot{position:fixed;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;flex-wrap:wrap}
+    .controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    button,select{background:#112236;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+    button:hover,select:hover{border-color:var(--accent)}
+    button.active{background:var(--accent);color:#06131a;border-color:var(--accent)}
+    button.warn{border-color:var(--amber);color:var(--amber)}
+    a.back{color:var(--accent);text-decoration:none;font-weight:700;font-size:12px;margin-right:8px}
+    .badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:700;background:rgba(56,217,192,.14);color:var(--accent);border:1px solid rgba(56,217,192,.35)}
+  </style>
+</head>
+<body>
+  <canvas id="view" aria-label="Hex Fracture Citadel 3D World"></canvas>
+
+  <div class="hud-top">
+    <div class="card">
+      <div class="title">HEX FRACTURE CITADEL 3D <span class="badge" id="lodBadge">LOD 1 · 1.2 KM VISTA</span></div>
+      <p class="sub"><a class="back" href="../../ARCADE_HUB.html">&larr; Forge Hub</a>Click hexes to shatter into 6 triangular shards &middot; Drag orbit &middot; Wheel zoom &middot; Zero CDN</p>
+    </div>
+    <div class="card stats">
+      <div class="stat"><b id="sHex">0</b><span>Hexes Fractured</span></div>
+      <div class="stat"><b id="sShards">0</b><span>Triangle Shards</span></div>
+      <div class="stat"><b id="sTowns">0</b><span>Town Spires</span></div>
+      <div class="stat"><b id="sDist">1.20 km</b><span>View Horizon</span></div>
+      <div class="stat"><b id="sScore">0</b><span>Citadel Score</span></div>
+    </div>
+  </div>
+
+  <div class="hud-bot">
+    <div class="card controls">
+      <button id="modeStrike" class="active" type="button">Fracture Strike (Click)</button>
+      <button id="modeBuild" type="button">Build Town Spire (B)</button>
+      <select id="matSelect" aria-label="PBR Surface Style">
+        <option value="glazed_ceramic">PBR: Glazed Ceramic Celadon</option>
+        <option value="brushed_metal">PBR: Brushed Anisotropic Metal</option>
+        <option value="fractured_basalt">PBR: Fractured Basalt Hex-Slate</option>
+      </select>
+      <button id="zoomOutBtn" type="button">Macro 4.2 km</button>
+      <button id="zoomMidBtn" type="button">District 850 m</button>
+      <button id="zoomInBtn" type="button">Close PBR 90 m</button>
+    </div>
+    <div class="card controls">
+      <button id="aiBtn" class="warn" type="button">AI Playtest: OFF (A)</button>
+      <button id="muteBtn" type="button">Audio: ON (M)</button>
+      <button id="resetBtn" type="button">New Seed (R)</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const canvas = document.getElementById("view");
+    const ctx = canvas.getContext("2d");
+
+    // Deterministic Mulberry32 PRNG
+    function makeRng(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const MATERIALS = {
+      glazed_ceramic: {
+        name: "Glazed Ceramic Celadon",
+        skyTop: "#081421", skyBot: "#123146",
+        topBase: [58, 162, 186], topAlt: [108, 198, 184], sideBase: [24, 78, 108],
+        townCap: [232, 244, 240], townBody: [42, 134, 174],
+        specular: "rgba(230,255,252,0.58)", sheen: "ceramic", crack: "#a5f3fc"
+      },
+      brushed_metal: {
+        name: "Brushed Anisotropic Metal",
+        skyTop: "#0b0f17", skyBot: "#242c3c",
+        topBase: [164, 156, 144], topAlt: [204, 152, 118], sideBase: [78, 84, 96],
+        townCap: [244, 228, 196], townBody: [132, 140, 156],
+        specular: "rgba(255,244,218,0.64)", sheen: "metal", crack: "#fde68a"
+      },
+      fractured_basalt: {
+        name: "Fractured Basalt Hex-Slate",
+        skyTop: "#060810", skyBot: "#171d2e",
+        topBase: [54, 62, 78], topAlt: [78, 86, 106], sideBase: [24, 28, 38],
+        townCap: [98, 240, 224], townBody: [40, 48, 66],
+        specular: "rgba(128,242,232,0.45)", sheen: "basalt", crack: "#38d9c0"
+      }
+    };
+
+    // Procedural WebAudio shatter & spire synth (zero audio assets)
+    let audioCtx = null;
+    let audioMuted = false;
+    function playShatterSound(style) {
+      if (audioMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = style === "brushed_metal" ? "triangle" : (style === "glazed_ceramic" ? "sine" : "sawtooth");
+        const baseFreq = style === "glazed_ceramic" ? 780 : (style === "brushed_metal" ? 520 : 190);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.24, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } catch (_) {}
+    }
+
+    const HEX_R = 1.15;
+    const SQRT3 = Math.sqrt(3);
+    const HEX_CORNERS = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      HEX_CORNERS.push([Math.cos(a) * HEX_R, Math.sin(a) * HEX_R]);
+    }
+
+    let state = null;
+
+    function initWorld(seed = 2026) {
+      const rng = makeRng(seed);
+      const tiles = [];
+      const radius = 8;
+      let towns = 0;
+      for (let q = -radius; q <= radius; q++) {
+        const r1 = Math.max(-radius, -q - radius);
+        const r2 = Math.min(radius, -q + radius);
+        for (let r = r1; r <= r2; r++) {
+          const wx = HEX_R * SQRT3 * (q + r * 0.5);
+          const wz = HEX_R * 1.5 * r;
+          const dist = Math.hypot(wx, wz);
+          const ridge = Math.sin(wx * 0.26 + seed) * Math.cos(wz * 0.24) * 1.1;
+          const h = Math.max(0.35, 1.35 + ridge - dist * 0.045 + rng() * 0.45);
+          const isTown = dist < 8.5 && rng() < 0.17;
+          const spireHeight = isTown ? (1.2 + rng() * 1.9) : 0;
+          if (isTown) towns++;
+          tiles.push({
+            id: `hex_${q}_${r}`, q, r, wx, wz, h,
+            baseH: h, intact: true, isTown, spireHeight,
+            tone: rng() > 0.5 ? 1 : 0,
+            cracks: 0
+          });
+        }
+      }
+      state = {
+        seed,
+        rng,
+        tiles,
+        shards: [],
+        sparks: [],
+        camYaw: 0.62,
+        camPitch: 0.68,
+        camZoom: 1.0, // 0.35 macro 4.2km -> 1.0 district -> 2.4 close PBR
+        targetZoom: 1.0,
+        panX: 0, panZ: 0,
+        material: "glazed_ceramic",
+        toolMode: "strike",
+        aiActive: false,
+        aiTimer: 0,
+        hexesFractured: 0,
+        totalShardsSpawned: 0,
+        townSpiresBuilt: towns,
+        score: 0,
+        frameCount: 0,
+        lodVisited: new Set(["DISTRICT_850M"]),
+        matsVisited: new Set(["glazed_ceramic"]),
+        projectedCache: []
+      };
+      syncHud();
+    }
+
+    function currentLodInfo() {
+      const z = state.camZoom;
+      if (z < 0.62) return { id: "MACRO_4_2KM", label: "LOD 0 · 4.2 KM CONTINENT", km: (4.2 / Math.max(0.3, z * 1.4)).toFixed(2) + " km" };
+      if (z < 1.55) return { id: "DISTRICT_850M", label: "LOD 1 · 850 M TOWN DISTRICT", km: (0.85 / Math.max(0.6, z)).toFixed(2) + " km" };
+      return { id: "CLOSE_PBR_90M", label: "LOD 2 · 90 M CLOSE PBR HEX", km: Math.round(140 / z) + " m" };
+    }
+
+    function syncHud() {
+      const lod = currentLodInfo();
+      state.lodVisited.add(lod.id);
+      document.getElementById("lodBadge").textContent = lod.label;
+      document.getElementById("sHex").textContent = String(state.hexesFractured);
+      document.getElementById("sShards").textContent = String(state.totalShardsSpawned);
+      document.getElementById("sTowns").textContent = String(state.townSpiresBuilt);
+      document.getElementById("sDist").textContent = lod.km;
+      document.getElementById("sScore").textContent = String(state.score);
+    }
+
+    // Fracture a single hexagon cleanly into 6 3D spinning triangular shards!
+    function fractureTile(tile) {
+      if (!tile || !tile.intact) return false;
+      tile.intact = false;
+      const hadTown = tile.isTown;
+      if (hadTown) {
+        tile.isTown = false;
+        tile.spireHeight = 0;
+        state.townSpiresBuilt = Math.max(0, state.townSpiresBuilt - 1);
+      }
+      state.hexesFractured += 1;
+      state.score += hadTown ? 180 : 95;
+      playShatterSound(state.material);
+
+      const rng = state.rng;
+      for (let i = 0; i < 6; i++) {
+        const c1 = HEX_CORNERS[i];
+        const c2 = HEX_CORNERS[(i + 1) % 6];
+        const cx = (c1[0] + c2[0]) / 3;
+        const cz = (c1[1] + c2[1]) / 3;
+        const dist = Math.hypot(cx, cz) || 1;
+        const speed = 2.4 + rng() * 2.8;
+        state.shards.push({
+          x: tile.wx + cx,
+          y: tile.h,
+          z: tile.wz + cz,
+          vx: (cx / dist) * speed + (rng() - 0.5) * 0.8,
+          vy: 3.1 + rng() * 2.6,
+          vz: (cz / dist) * speed + (rng() - 0.5) * 0.8,
+          rot: rng() * Math.PI * 2,
+          vrot: (rng() - 0.5) * 8.5,
+          p1: [0 - cx, 0 - cz],
+          p2: [c1[0] - cx, c1[1] - cz],
+          p3: [c2[0] - cx, c2[1] - cz],
+          life: 1.0,
+          tone: tile.tone,
+          mat: state.material
+        });
+        state.totalShardsSpawned += 1;
+      }
+      for (let k = 0; k < 10; k++) {
+        const ang = rng() * Math.PI * 2;
+        state.sparks.push({
+          x: tile.wx, y: tile.h + 0.2, z: tile.wz,
+          vx: Math.cos(ang) * (2 + rng() * 3),
+          vy: 2.5 + rng() * 3.5,
+          vz: Math.sin(ang) * (2 + rng() * 3),
+          life: 0.75 + rng() * 0.4
+        });
+      }
+      syncHud();
+      return true;
+    }
+
+    function buildSpireOnTile(tile) {
+      if (!tile) return false;
+      tile.intact = true;
+      tile.h = Math.max(tile.baseH, 1.0);
+      if (!tile.isTown) {
+        tile.isTown = true;
+        tile.spireHeight = 1.6 + state.rng() * 1.4;
+        state.townSpiresBuilt += 1;
+        state.score += 120;
+        syncHud();
+        return true;
+      }
+      tile.spireHeight = Math.min(4.2, tile.spireHeight + 0.55);
+      state.score += 45;
+      syncHud();
+      return true;
+    }
+
+    function project(wx, wy, wz, w, h) {
+      const cosY = Math.cos(state.camYaw), sinY = Math.sin(state.camYaw);
+      const rx = (wx - state.panX) * cosY - (wz - state.panZ) * sinY;
+      const rz = (wx - state.panX) * sinY + (wz - state.panZ) * cosY;
+      const cosP = Math.cos(state.camPitch), sinP = Math.sin(state.camPitch);
+      const ry = wy * cosP - rz * sinP;
+      const depth = wy * sinP + rz * cosP + 36;
+      const scale = (Math.min(w, h) * 0.88 * state.camZoom) / Math.max(8, depth);
+      return { sx: w * 0.5 + rx * scale, sy: h * 0.54 - ry * scale, depth, scale };
+    }
+
+    function rgbStr(arr, mul = 1.0) {
+      return `rgb(${Math.min(255, Math.round(arr[0] * mul))},${Math.min(255, Math.round(arr[1] * mul))},${Math.min(255, Math.round(arr[2] * mul))})`;
+    }
+
+    function stepSimulation(dt) {
+      state.frameCount += 1;
+      state.camZoom += (state.targetZoom - state.camZoom) * Math.min(1, dt * 6.5);
+
+      // Update triangular shards physics
+      for (let i = state.shards.length - 1; i >= 0; i--) {
+        const s = state.shards[i];
+        s.vy -= 9.8 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.z += s.vz * dt;
+        s.rot += s.vrot * dt;
+        if (s.y < 0.08) {
+          s.y = 0.08;
+          s.vy = Math.abs(s.vy) * 0.36;
+          s.vx *= 0.72;
+          s.vz *= 0.72;
+        }
+        s.life -= dt * 0.38;
+        if (s.life <= 0) state.shards.splice(i, 1);
+      }
+
+      for (let i = state.sparks.length - 1; i >= 0; i--) {
+        const sp = state.sparks[i];
+        sp.vy -= 8.0 * dt;
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.z += sp.vz * dt;
+        sp.life -= dt * 1.1;
+        if (sp.life <= 0) state.sparks.splice(i, 1);
+      }
+
+      if (state.aiActive) {
+        state.camYaw += dt * 0.35;
+        state.aiTimer += dt;
+        if (state.aiTimer > 0.32) {
+          state.aiTimer = 0;
+          const intactTiles = state.tiles.filter(t => t.intact);
+          if (intactTiles.length > 20) {
+            const pick = intactTiles[Math.floor(state.rng() * intactTiles.length)];
+            fractureTile(pick);
+          } else {
+            const broken = state.tiles.filter(t => !t.intact);
+            if (broken.length) buildSpireOnTile(broken[Math.floor(state.rng() * broken.length)]);
+          }
+        }
+      }
+    }
+
+    function render() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.floor(canvas.clientWidth * dpr);
+      const h = Math.floor(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+      }
+      const mat = MATERIALS[state.material];
+      const lod = currentLodInfo();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, mat.skyTop);
+      grad.addColorStop(1, mat.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sort hexes back-to-front by camera depth
+      const items = state.tiles.map(tile => {
+        const p = project(tile.wx, tile.h, tile.wz, w, h);
+        return { tile, p };
+      }).sort((a, b) => b.p.depth - a.p.depth);
+
+      state.projectedCache = items;
+
+      for (const { tile, p } of items) {
+        if (!tile.intact) {
+          // Draw fractured basin crater
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const pt = project(tile.wx + HEX_CORNERS[i][0] * 0.9, 0.02, tile.wz + HEX_CORNERS[i][1] * 0.9, w, h);
+            if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = "rgba(8,14,24,0.52)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(56,217,192,0.18)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          continue;
+        }
+
+        const topPts = HEX_CORNERS.map(c => project(tile.wx + c[0], tile.h, tile.wz + c[1], w, h));
+        const botPts = HEX_CORNERS.map(c => project(tile.wx + c[0], 0.0, tile.wz + c[1], w, h));
+
+        // Side faces
+        for (let i = 0; i < 6; i++) {
+          const j = (i + 1) % 6;
+          if ((topPts[j].sx - topPts[i].sx) * (botPts[i].sy - topPts[i].sy) - (topPts[j].sy - topPts[i].sy) * (botPts[i].sx - topPts[i].sx) < 0) continue;
+          ctx.beginPath();
+          ctx.moveTo(topPts[i].sx, topPts[i].sy);
+          ctx.lineTo(topPts[j].sx, topPts[j].sy);
+          ctx.lineTo(botPts[j].sx, botPts[j].sy);
+          ctx.lineTo(botPts[i].sx, botPts[i].sy);
+          ctx.closePath();
+          ctx.fillStyle = rgbStr(mat.sideBase, 0.72 + (i % 3) * 0.14);
+          ctx.fill();
+        }
+
+        // Top hex cap with PBR material cues
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          if (i === 0) ctx.moveTo(topPts[i].sx, topPts[i].sy); else ctx.lineTo(topPts[i].sx, topPts[i].sy);
+        }
+        ctx.closePath();
+        const shade = 0.84 + Math.min(0.32, tile.h * 0.11);
+        ctx.fillStyle = rgbStr(tile.tone ? mat.topBase : mat.topAlt, shade);
+        ctx.fill();
+        ctx.strokeStyle = mat.specular;
+        ctx.lineWidth = lod.id === "CLOSE_PBR_90M" ? 1.8 : 1.0;
+        ctx.stroke();
+
+        // High-LOD PBR micro-detail (glazed ceramic highlight / brushed metal lines / basalt fracture seams)
+        if (lod.id === "CLOSE_PBR_90M") {
+          ctx.save();
+          ctx.clip();
+          if (mat.sheen === "metal") {
+            ctx.strokeStyle = "rgba(255,255,255,0.16)";
+            ctx.lineWidth = 1;
+            for (let k = -2; k <= 2; k++) {
+              ctx.beginPath();
+              ctx.moveTo(p.sx - p.scale * 1.1, p.sy + k * 6);
+              ctx.lineTo(p.sx + p.scale * 1.1, p.sy + k * 6 - 3);
+              ctx.stroke();
+            }
+          } else if (mat.sheen === "ceramic") {
+            ctx.fillStyle = "rgba(255,255,255,0.22)";
+            ctx.beginPath();
+            ctx.ellipse(p.sx - p.scale * 0.22, p.sy - p.scale * 0.15, p.scale * 0.34, p.scale * 0.14, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = mat.crack;
+            ctx.globalAlpha = 0.35;
+            for (let k = 0; k < 6; k += 2) {
+              ctx.beginPath();
+              ctx.moveTo(p.sx, p.sy);
+              ctx.lineTo(topPts[k].sx, topPts[k].sy);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1.0;
+          }
+          ctx.restore();
+        }
+
+        // Procedural Town Spire
+        if (tile.isTown && tile.spireHeight > 0) {
+          const rSp = HEX_R * 0.42;
+          const sBase = [];
+          const sTop = [];
+          for (let i = 0; i < 6; i++) {
+            const ang = (Math.PI / 3) * i;
+            sBase.push(project(tile.wx + Math.cos(ang) * rSp, tile.h, tile.wz + Math.sin(ang) * rSp, w, h));
+            sTop.push(project(tile.wx + Math.cos(ang) * rSp * 0.72, tile.h + tile.spireHeight, tile.wz + Math.sin(ang) * rSp * 0.72, w, h));
+          }
+          for (let i = 0; i < 6; i++) {
+            const j = (i + 1) % 6;
+            ctx.beginPath();
+            ctx.moveTo(sTop[i].sx, sTop[i].sy); ctx.lineTo(sTop[j].sx, sTop[j].sy);
+            ctx.lineTo(sBase[j].sx, sBase[j].sy); ctx.lineTo(sBase[i].sx, sBase[i].sy);
+            ctx.closePath();
+            ctx.fillStyle = rgbStr(mat.townBody, 0.78 + (i % 2) * 0.2);
+            ctx.fill();
+          }
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            if (i === 0) ctx.moveTo(sTop[i].sx, sTop[i].sy); else ctx.lineTo(sTop[i].sx, sTop[i].sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = rgbStr(mat.townCap, 1.0);
+          ctx.fill();
+        }
+      }
+
+      // Render spinning 3D triangular fracture shards
+      for (const s of state.shards) {
+        const smat = MATERIALS[s.mat] || mat;
+        const c = Math.cos(s.rot), sn = Math.sin(s.rot);
+        const pts = [s.p1, s.p2, s.p3].map(([lx, lz]) => {
+          const rx = lx * c - lz * sn;
+          const rz = lx * sn + lz * c;
+          return project(s.x + rx, s.y, s.z + rz, w, h);
+        });
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, s.life * 1.4));
+        ctx.beginPath();
+        ctx.moveTo(pts[0].sx, pts[0].sy);
+        ctx.lineTo(pts[1].sx, pts[1].sy);
+        ctx.lineTo(pts[2].sx, pts[2].sy);
+        ctx.closePath();
+        ctx.fillStyle = rgbStr(s.tone ? smat.topBase : smat.topAlt, 1.15);
+        ctx.fill();
+        ctx.strokeStyle = smat.crack;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const sp of state.sparks) {
+        const pt = project(sp.x, sp.y, sp.z, w, h);
+        ctx.fillStyle = mat.crack;
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.fillRect(pt.sx - 2, pt.sy - 2, 4, 4);
+      }
+      ctx.globalAlpha = 1.0;
+    }
+
+    function pickTileAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = canvas.width / Math.max(1, rect.width);
+      const mx = (clientX - rect.left) * dpr;
+      const my = (clientY - rect.top) * dpr;
+      let best = null, bestDist = 42 * dpr;
+      for (const item of state.projectedCache) {
+        const d = Math.hypot(item.p.sx - mx, item.p.sy - my);
+        if (d < bestDist) { bestDist = d; best = item.tile; }
+      }
+      return best;
+    }
+
+    let dragging = false, moved = false, lastX = 0, lastY = 0;
+    canvas.addEventListener("pointerdown", e => { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      state.camYaw += dx * 0.007;
+      state.camPitch = Math.max(0.28, Math.min(1.22, state.camPitch + dy * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", e => {
+      if (dragging && !moved) {
+        const tile = pickTileAt(e.clientX, e.clientY);
+        if (tile) {
+          if (state.toolMode === "strike") fractureTile(tile);
+          else buildSpireOnTile(tile);
+        }
+      }
+      dragging = false;
+    });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      state.targetZoom = Math.max(0.38, Math.min(2.6, state.targetZoom * (e.deltaY > 0 ? 0.9 : 1.11)));
+      syncHud();
+    }, { passive: false });
+
+    const btnStrike = document.getElementById("modeStrike");
+    const btnBuild = document.getElementById("modeBuild");
+    function setToolMode(m) {
+      state.toolMode = m;
+      btnStrike.classList.toggle("active", m === "strike");
+      btnBuild.classList.toggle("active", m === "build");
+    }
+    btnStrike.addEventListener("click", () => setToolMode("strike"));
+    btnBuild.addEventListener("click", () => setToolMode("build"));
+    document.getElementById("matSelect").addEventListener("change", e => {
+      state.material = e.target.value;
+      state.matsVisited.add(state.material);
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => { state.targetZoom = 0.45; syncHud(); });
+    document.getElementById("zoomMidBtn").addEventListener("click", () => { state.targetZoom = 1.0; syncHud(); });
+    document.getElementById("zoomInBtn").addEventListener("click", () => { state.targetZoom = 2.15; syncHud(); });
+    document.getElementById("aiBtn").addEventListener("click", () => {
+      state.aiActive = !state.aiActive;
+      document.getElementById("aiBtn").textContent = "AI Playtest: " + (state.aiActive ? "ON (A)" : "OFF (A)");
+    });
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      audioMuted = !audioMuted;
+      document.getElementById("muteBtn").textContent = "Audio: " + (audioMuted ? "OFF (M)" : "ON (M)");
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => initWorld((state.seed + 137) % 99991));
+
+    window.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (k === "b") setToolMode(state.toolMode === "strike" ? "build" : "strike");
+      else if (k === "a") document.getElementById("aiBtn").click();
+      else if (k === "m") document.getElementById("muteBtn").click();
+      else if (k === "r") initWorld((state.seed + 137) % 99991);
+      else if (k === " ") {
+        const intact = state.tiles.filter(t => t.intact);
+        if (intact.length) fractureTile(intact[Math.floor(state.rng() * intact.length)]);
+      }
+    });
+
+    // Headless deterministic AI playtester API for automated agent verification
+    window.__RUN_AI_PLAYTEST__ = (steps = 120) => {
+      initWorld(2026);
+      const zooms = [0.45, 1.0, 2.15];
+      const mats = ["glazed_ceramic", "brushed_metal", "fractured_basalt"];
+      for (let i = 0; i < steps; i++) {
+        state.targetZoom = zooms[Math.floor((i * zooms.length) / steps)];
+        state.camZoom = state.targetZoom;
+        state.material = mats[Math.floor((i * mats.length) / steps)];
+        state.matsVisited.add(state.material);
+        state.camYaw += 0.04;
+        if (i % 10 === 0) {
+          const intact = state.tiles.filter(t => t.intact);
+          if (intact.length) fractureTile(intact[i % intact.length]);
+        }
+        if (i % 25 === 0) {
+          const broken = state.tiles.filter(t => !t.intact);
+          if (broken.length) buildSpireOnTile(broken[0]);
+        }
+        stepSimulation(1 / 30);
+      }
+      render();
+      syncHud();
+      const summary = {
+        ok: state.hexesFractured >= 8 && state.totalShardsSpawned === state.hexesFractured * 6 && state.lodVisited.size === 3 && state.matsVisited.size === 3,
+        seed: state.seed,
+        framesSimulated: steps,
+        hexesFractured: state.hexesFractured,
+        triangleShardsSpawned: state.totalShardsSpawned,
+        townSpiresBuilt: state.townSpiresBuilt,
+        score: state.score,
+        lodBandsVisited: Array.from(state.lodVisited).sort(),
+        materialsTested: Array.from(state.matsVisited).sort()
+      };
+      return summary;
+    };
+
+    initWorld(2026);
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      stepSimulation(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

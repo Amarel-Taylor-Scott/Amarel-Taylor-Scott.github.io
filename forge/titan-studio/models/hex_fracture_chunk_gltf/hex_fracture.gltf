@@ -1,0 +1,402 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5123,
+      "count": 24,
+      "max": [
+        5
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 6,
+      "max": [
+        0.575,
+        0.18,
+        0.66395
+      ],
+      "min": [
+        -0.575,
+        -0.18,
+        -0.33198
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 6,
+      "max": [
+        0.575,
+        0.18,
+        0.33198
+      ],
+      "min": [
+        -0.575,
+        -0.18,
+        -0.66395
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 6,
+      "max": [
+        0.575,
+        0.18,
+        0.66395
+      ],
+      "min": [
+        -0.575,
+        -0.18,
+        -0.33198
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 6,
+      "max": [
+        0.575,
+        0.18,
+        0.33198
+      ],
+      "min": [
+        -0.575,
+        -0.18,
+        -0.66395
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 6,
+      "max": [
+        0.575,
+        0.18,
+        0.66395
+      ],
+      "min": [
+        -0.575,
+        -0.18,
+        -0.33198
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 6,
+      "max": [
+        0.575,
+        0.18,
+        0.33198
+      ],
+      "min": [
+        -0.575,
+        -0.18,
+        -0.66395
+      ],
+      "type": "VEC3"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "fracture_hash": "a982559f06bb1307",
+      "material_style": "glazed_ceramic",
+      "seed": 2026
+    },
+    "generator": "spatial-asset-pipeline",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 48,
+      "byteOffset": 0,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 48,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 120,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 192,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 264,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 336,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 408,
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 480,
+      "uri": "data:application/octet-stream;base64,AAABAAIAAwAFAAQAAAADAAQAAAAEAAEAAQAEAAUAAQAFAAIAAgAFAAMAAgADAAAAMzMTv+xROD5I+am+MzMTP+xROD5I+am+AAAAAOxROD6h+Ck/MzMTv+xROL5I+am+MzMTP+xROL5I+am+AAAAAOxROL6h+Ck/AAAAgOxROD6h+Cm/MzMTP+xROD5I+ak+MzMTv+xROD5I+ak+AAAAgOxROL6h+Cm/MzMTP+xROL5I+ak+MzMTv+xROL5I+ak+MzMTP+xROD5I+am+AAAAAOxROD6h+Ck/MzMTv+xROD5I+am+MzMTP+xROL5I+am+AAAAAOxROL6h+Ck/MzMTv+xROL5I+am+MzMTP+xROD5I+ak+MzMTv+xROD5I+ak+AAAAgOxROD6h+Cm/MzMTP+xROL5I+ak+MzMTv+xROL5I+ak+AAAAgOxROL6h+Cm/AAAAAOxROD6h+Ck/MzMTv+xROD5I+am+MzMTP+xROD5I+am+AAAAAOxROL6h+Ck/MzMTv+xROL5I+am+MzMTP+xROL5I+am+MzMTv+xROD5I+ak+AAAAAOxROD6h+Cm/MzMTP+xROD5I+ak+MzMTv+xROL5I+ak+AAAAAOxROL6h+Cm/MzMTP+xROL5I+ak+"
+    }
+  ],
+  "materials": [
+    {
+      "name": "Mat_glazed_ceramic",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.16,
+          0.52,
+          0.72,
+          1.0
+        ],
+        "metallicFactor": 0.12,
+        "roughnessFactor": 0.16
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "hex_tri_shard_0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1
+          },
+          "indices": 0,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "hex_tri_shard_1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 2
+          },
+          "indices": 0,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "hex_tri_shard_2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 3
+          },
+          "indices": 0,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "hex_tri_shard_3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4
+          },
+          "indices": 0,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "hex_tri_shard_4",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5
+          },
+          "indices": 0,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "hex_tri_shard_5",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 6
+          },
+          "indices": 0,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "extras": {
+        "angular_velocity_rps": [
+          -2.5,
+          -1.70189,
+          4.33013
+        ],
+        "impulse_velocity_mps": [
+          2.90531,
+          2.79813,
+          1.67738
+        ]
+      },
+      "mesh": 0,
+      "name": "hex_tri_shard_0",
+      "translation": [
+        0.575,
+        0.0,
+        0.33198
+      ]
+    },
+    {
+      "extras": {
+        "angular_velocity_rps": [
+          -5.0,
+          -1.55739,
+          0.0
+        ],
+        "impulse_velocity_mps": [
+          0.0,
+          2.44423,
+          4.25921
+        ]
+      },
+      "mesh": 1,
+      "name": "hex_tri_shard_1",
+      "translation": [
+        0.0,
+        0.0,
+        0.66395
+      ]
+    },
+    {
+      "extras": {
+        "angular_velocity_rps": [
+          2.5,
+          3.23946,
+          4.33013
+        ],
+        "impulse_velocity_mps": [
+          -3.55016,
+          2.95807,
+          2.04968
+        ]
+      },
+      "mesh": 2,
+      "name": "hex_tri_shard_2",
+      "translation": [
+        -0.575,
+        0.0,
+        0.33198
+      ]
+    },
+    {
+      "extras": {
+        "angular_velocity_rps": [
+          2.5,
+          -1.74997,
+          -4.33013
+        ],
+        "impulse_velocity_mps": [
+          -3.58335,
+          3.06342,
+          -2.06885
+        ]
+      },
+      "mesh": 3,
+      "name": "hex_tri_shard_3",
+      "translation": [
+        -0.575,
+        0.0,
+        -0.33198
+      ]
+    },
+    {
+      "extras": {
+        "angular_velocity_rps": [
+          5.0,
+          -1.1373,
+          -0.0
+        ],
+        "impulse_velocity_mps": [
+          -0.0,
+          2.63021,
+          -4.74535
+        ]
+      },
+      "mesh": 4,
+      "name": "hex_tri_shard_4",
+      "translation": [
+        -0.0,
+        0.0,
+        -0.66395
+      ]
+    },
+    {
+      "extras": {
+        "angular_velocity_rps": [
+          2.5,
+          -0.20647,
+          4.33013
+        ],
+        "impulse_velocity_mps": [
+          4.39826,
+          2.41203,
+          -2.53934
+        ]
+      },
+      "mesh": 5,
+      "name": "hex_tri_shard_5",
+      "translation": [
+        0.575,
+        0.0,
+        -0.33198
+      ]
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "HexFractureChunk",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ]
+}
