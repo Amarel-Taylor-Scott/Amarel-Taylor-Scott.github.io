@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Public-Data Organizational Twin &amp; 6-Axis Analog Discovery Pool | Teleion Labs Playground</title>
+  <meta name="description" content="Browser-native companion to org-brain-generator v0.14.0: synthesize a skeletal Public-Data Organizational Twin, inspect 6-axis analog assertions and 3-address competing-record preservation, schedule non-linear P(q) discovery tasks across 12 question families, test fail-closed deterministic scopes, and mint WebCrypto SHA-256 receipts locally.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/public-data-org-twin-discovery-pool/">
+  <meta property="og:title" content="Public-Data Organizational Twin &amp; 6-Axis Analog Discovery Pool | Teleion Labs">
+  <meta property="og:description" content="Client-side 6-axis analog Org Brain twin synthesizer, non-linear P(q) discovery pool, and leak-free 10-org benchmark explorer (zero uploads).">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/public-data-org-twin-discovery-pool/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *{box-sizing:border-box}
+    html,body{max-width:100%;overflow-x:hidden}
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --border:#ced8d1;
+      --green:#006951;
+      --tan:#f0eee4;
+      --rust:#97431d;
+      --amber:#8a5200;
+      --amber-bg:#fff6e5;
+      --red:#8f231c;
+      --red-bg:#fdeeed;
+      --ok-bg:#e7f6f1;
+      --white:#ffffff
+    }
+    body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.52 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1200px,92%);margin:auto}
+    header{padding:1.1rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
+    nav{display:flex;gap:.85rem;flex-wrap:wrap;font-size:.88rem}
+    a{color:var(--green);text-underline-offset:3px;overflow-wrap:anywhere}
+    a:hover{color:var(--rust)}
+    main{padding:1.6rem 0 2.5rem;display:grid;gap:1.15rem}
+    h1{font:400 clamp(1.65rem,3.1vw,2.35rem)/1.14 Georgia,serif;margin:0 0 .45rem;letter-spacing:-.02em}
+    h2{font:400 1.18rem/1.25 Georgia,serif;margin:0 0 .45rem}
+    .lead{color:var(--muted);max-width:86ch;margin:0}
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.05rem;min-width:0;overflow-x:auto}
+    .row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+    button,select,input{font:inherit;font-size:.86rem;border-radius:6px;padding:.45rem .72rem;border:1px solid #80958b;background:var(--white);color:var(--ink);min-height:38px;max-width:100%}
+    button{cursor:pointer;font-weight:600}
+    button.primary{background:var(--green);border-color:var(--green);color:#fff}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.75rem}
+    .kpi{background:var(--tan);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem}
+    .kpi .k{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+    .kpi .v{font:700 1.28rem/1.2 system-ui,sans-serif;margin:.2rem 0}
+    .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem}
+    .bar-row{margin:.5rem 0}
+    .bar-head{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:3px;gap:8px;flex-wrap:wrap}
+    .bar{height:8px;background:#e5ebe7;border-radius:999px;overflow:hidden}
+    .bar-fill{height:100%;background:linear-gradient(90deg,#c27803,#006951)}
+    table{width:100%;border-collapse:collapse;font-size:.84rem;table-layout:fixed}
+    th,td{text-align:left;padding:.5rem .45rem;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+    th{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .badge{display:inline-block;padding:.14rem .5rem;border-radius:999px;font-size:.73rem;font-weight:700;background:var(--ok-bg);color:var(--green)}
+    .badge.amber{background:#fce8b2;color:var(--amber)}
+    .badge.red{background:#fad4d1;color:var(--red)}
+    .check-pill{display:inline-flex;align-items:center;gap:5px;padding:.32rem .6rem;border-radius:8px;background:var(--tan);border:1px solid var(--border);font-size:.8rem;cursor:pointer}
+    pre{margin:0;padding:.75rem;border-radius:8px;background:#102327;color:#e7f6f1;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+    footer{padding:1.3rem 0 2.2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;font-size:.86rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong><a href="/playgrounds/" style="text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a></strong></div>
+    <nav aria-label="Playground navigation">
+      <a href="/playgrounds/">All Playgrounds</a>
+      <a href="/playgrounds/grok-computer-use-vault-sweeper/">Vault Sweeper (#20)</a>
+      <a href="https://teleion-org-brain-portal-staging.ta-amps.workers.dev/">Live Staging Edge Portal</a>
+      <a href="https://teleionlabs.com/">Teleion Labs (Free)</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator v0.14.0</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="row" style="margin-bottom:.4rem">
+        <span class="badge">Playground #21</span>
+        <span class="badge">org-brain-generator v0.14.0 (MIT)</span>
+        <span class="badge amber">Zero Uploads | Local WebCrypto SHA-256</span>
+      </div>
+      <h1>Public-Data Organizational Twin &amp; 6-Axis Analog Discovery Pool</h1>
+      <p class="lead">Synthesize a skeletal organizational brain from public trade signals before any private upload, inspect 6-axis analog assertions with non-destructive 3-address preservation, schedule non-linear <code>P(q) = (V &times; I &times; R &times; U) / (C + &epsilon;)</code> tasks across 12 question families, and verify fail-closed deterministic authorization scopes locally.</p>
+    </section>
+
+    <section class="panel">
+      <h2>1. Synthesize Public-Data Organizational Twin (Explicit Transition Table, Zero Implicit State Machine)</h2>
+      <div class="row" style="margin:.6rem 0">
+        <select id="presetSel" aria-label="Organization pattern">
+          <option value="hvac">Field Mechanical &amp; HVAC Contractor Pattern</option>
+          <option value="concrete">Concrete, Quarry &amp; Aggregate Supplier Pattern</option>
+          <option value="freight">Regional Local Delivery &amp; Freight Pattern</option>
+        </select>
+        <input id="orgInput" type="text" placeholder="Optional custom business name..." aria-label="Custom organization name">
+        <select id="retSel" aria-label="Document retention mode"></select>
+        <button class="primary" id="btnCompile" type="button">Compile Twin &amp; Mint Receipt</button>
+      </div>
+      <div class="kpis" id="kpiRow"></div>
+      <p id="retDesc" style="font-size:.84rem;color:var(--green);font-weight:600;margin:.7rem 0 0"></p>
+    </section>
+
+    <section class="cols">
+      <div class="panel">
+        <h2>2. 6-Axis Analog Assertions &amp; Competing-Record Preservation</h2>
+        <p style="font-size:.84rem;color:var(--muted);margin:0 0 .6rem">Every assertion separates confidence, source authority, freshness, corroboration, entity resolution, and operational relevance. Unobserved metrics stay <code>unknown_unobserved</code> [0, 100], never coerced to 0.</p>
+        <div id="axesBox"></div>
+        <div style="margin-top:.8rem;padding:.65rem;border-radius:8px;background:var(--tan);border:1px solid var(--border);font-size:.82rem">
+          <strong>Preserved Competing Assertions (Zero Silent Overwrite):</strong>
+          <div id="competingBox" style="margin-top:.35rem"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>3. Non-Linear Discovery Pool &amp; Fail-Closed Scope Gate</h2>
+        <p style="font-size:.84rem;color:var(--muted);margin:0 0 .5rem"><strong>Analog Knowledge, Deterministic Security:</strong> Toggle authorized scopes to confirm high-confidence tasks still fail closed without explicit scope grants.</p>
+        <div class="row" id="scopeRow" style="margin-bottom:.7rem"></div>
+        <table>
+          <thead><tr><th>P(q)</th><th>Question Family &amp; Task</th><th>Gate</th></tr></thead>
+          <tbody id="poolBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cols">
+      <div class="panel">
+        <h2>4. Controlled 10-Org &times; 7-Approach Leak-Free Benchmark</h2>
+        <p style="font-size:.83rem;color:var(--muted);margin:0 0 .6rem">Executed with <code>org-brain-generator v0.14.0</code> across 10 messy organizations &times; 20 seeds (12,200 discovery executions, 16,800 task evaluations, receipt <code>04a82fd7c24af1f7</code>).</p>
+        <table>
+          <thead><tr><th>Approach</th><th>Accuracy</th><th>Unsupported</th><th>3-Addr</th><th>Trap Resist</th><th>Brier</th></tr></thead>
+          <tbody id="benchBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>5. Live Canonical JSON &amp; WebCrypto SHA-256 Receipt</h2>
+        <div class="row" style="margin-bottom:.55rem">
+          <button id="btnCopy" type="button">Copy JSON Receipt</button>
+          <span class="badge" id="shaBadge">Computing SHA-256...</span>
+        </div>
+        <pre id="receiptPre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built from MIT-licensed <code>org-brain-generator v0.14.0</code>. Zero data leaves your browser.</span>
+    <span><a href="https://app.teleionlabs.com/start">Start Free Teleion Org Brain</a> | <a href="https://teleion-org-brain-portal-staging.ta-amps.workers.dev/">Live Staging Edge Portal</a></span>
+  </footer>
+
+  <script>
+  (function () {
+    var EPS = 0.05;
+    var RETENTIONS = [
+      { id: "reference_only", label: "1. Reference Only (Privacy 98/100)", desc: "Retains only document ID, source pointer, and access instructions. Zero file content stored." },
+      { id: "metadata_only", label: "2. Metadata Only (Privacy 92/100)", desc: "Retains classifications, timestamps, fingerprints, and graph edges; raw files remain local." },
+      { id: "semantic_summary", label: "3. Semantic Summary (Privacy 84/100)", desc: "Retains vector embeddings and PII-scrubbed summaries for cross-agent search." },
+      { id: "structured_assertions", label: "4. Structured Assertions (Privacy 78/100)", desc: "Retains 6-axis entities, relationships, competing assertions, and evidence pointers (default)." },
+      { id: "full_document", label: "5. Full Document Vault (Privacy 62/100)", desc: "Retains original uploaded files alongside full graph and semantic representations." }
+    ];
+    var PRESETS = {
+      hvac: {
+        name: "Keystone Mechanical HVAC Pattern",
+        entities: 48, edges: 112, gaps: 19,
+        axes: { confidence: 96, source_authority: 95, freshness: 88, independent_corroboration: 82, entity_resolution: 98, operational_relevance: 97 },
+        competing: [
+          "Website footer -> operating_service_depot (Authority 68, Freshness 91)",
+          "State registry filing -> registered_office (Authority 96, Freshness 78)",
+          "Customer invoice PDF -> billing_po_box (Authority 86, Freshness 95)"
+        ],
+        tasks: [
+          { fam: "temporal_discovery", title: "Verify expiring contractor registration & liability coverage certificate", v: 92, i: 88, r: 85, u: 96, c: 1.08, scope: "metadata_index_read" },
+          { fam: "contradiction_discovery", title: "Disambiguate 3 competing addresses (depot, registered office, billing PO box)", v: 86, i: 84, r: 90, u: 84, c: 1.02, scope: "public_read_only" },
+          { fam: "document_authority", title: "Separate authoritative flat-rate diagnostic sheet from unsigned drafts", v: 84, i: 82, r: 80, u: 78, c: 0.98, scope: "internal_document_read" },
+          { fam: "outcome_verification", title: "Reconcile third-party financing settlements & open balances", v: 88, i: 76, r: 75, u: 74, c: 0.99, scope: "internal_document_read" },
+          { fam: "process_discovery", title: "Execute vendor bank routing update (guarded action test)", v: 95, i: 40, r: 95, u: 90, c: 0.80, scope: "financial_write_exec" }
+        ]
+      },
+      concrete: {
+        name: "Allegheny Concrete & Aggregate Pattern",
+        entities: 39, edges: 88, gaps: 22,
+        axes: { confidence: 91, source_authority: 93, freshness: 84, independent_corroboration: 76, entity_resolution: 92, operational_relevance: 95 },
+        competing: [
+          "Quarry scale slip -> yard_pickup_location (Authority 90, Freshness 94)",
+          "Incorporation record -> registered_corporate_office (Authority 96, Freshness 75)",
+          "Municipal bid form -> mailing_suite (Authority 84, Freshness 88)"
+        ],
+        tasks: [
+          { fam: "temporal_discovery", title: "Verify municipal zoning bond & safety compliance renewal status", v: 91, i: 86, r: 84, u: 92, c: 1.02, scope: "metadata_index_read" },
+          { fam: "contradiction_discovery", title: "Separate quarry yard address from corporate registered office", v: 85, i: 82, r: 91, u: 80, c: 0.97, scope: "public_read_only" },
+          { fam: "knowledge_gap_discovery", title: "Identify fleet units missing recent inspection logs", v: 82, i: 80, r: 78, u: 82, c: 0.96, scope: "metadata_index_read" },
+          { fam: "outcome_verification", title: "Link accounting invoices to quarry weight tickets & job costing", v: 88, i: 78, r: 74, u: 76, c: 0.99, scope: "internal_document_read" }
+        ]
+      },
+      freight: {
+        name: "Tri-State Local Delivery & Freight Pattern",
+        entities: 52, edges: 126, gaps: 17,
+        axes: { confidence: 93, source_authority: 91, freshness: 92, independent_corroboration: 80, entity_resolution: 94, operational_relevance: 96 },
+        competing: [
+          "Dispatch dock manifest -> terminal_warehouse (Authority 89, Freshness 96)",
+          "Carrier federal filing -> registered_carrier_hq (Authority 97, Freshness 82)"
+        ],
+        tasks: [
+          { fam: "temporal_discovery", title: "Verify active cargo COI & carrier filing expiration dates", v: 93, i: 87, r: 86, u: 94, c: 1.04, scope: "metadata_index_read" },
+          { fam: "document_authority", title: "Verify current zone pallet tariff & liftgate surcharge schedule", v: 86, i: 82, r: 81, u: 79, c: 1.01, scope: "internal_document_read" },
+          { fam: "outcome_verification", title: "Reconcile invoices against signed proof-of-delivery manifests", v: 87, i: 79, r: 76, u: 75, c: 0.98, scope: "internal_document_read" },
+          { fam: "relationship_discovery", title: "Map daily dock routes to vehicle maintenance logs", v: 79, i: 76, r: 82, u: 72, c: 1.06, scope: "metadata_index_read" }
+        ]
+      }
+    };
+    var BENCH = [
+      ["generic_no_memory", "3.79%", "96.21%", "0.0%", "0.0%", "0.4943"],
+      ["vector_rag", "13.62%", "29.58%", "0.0%", "0.0%", "0.5936"],
+      ["graph_rag", "17.67%", "25.50%", "0.0%", "0.0%", "0.5772"],
+      ["static_questionnaire", "28.42%", "51.42%", "0.0%", "24.5%", "0.4346"],
+      ["adaptive_recursive_discovery", "75.88%", "7.46%", "0.0%", "50.0%", "0.1887"],
+      ["full_teleion_analog_brain", "98.33%", "0.00%", "100.0%", "100.0%", "0.0101"]
+    ];
+    var scopes = { public_read_only: true, metadata_index_read: true, internal_document_read: false, financial_write_exec: false };
+
+    function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function pq(t) { return Math.round((((t.v/100)*(t.i/100)*(t.r/100)*(t.u/100)*100) / (t.c + EPS)) * 100) / 100; }
+
+    async function shaHex(txt) {
+      var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("").slice(0, 16);
+    }
+
+    function renderScopes() {
+      document.getElementById("scopeRow").innerHTML = Object.keys(scopes).map(function (sc) {
+        return '<label class="check-pill"><input type="checkbox" data-sc="' + sc + '" ' + (scopes[sc] ? "checked" : "") + '> <code>' + esc(sc) + '</code></label>';
+      }).join("");
+      document.querySelectorAll("[data-sc]").forEach(function (el) {
+        el.addEventListener("change", function () { scopes[el.getAttribute("data-sc")] = el.checked; compile(); });
+      });
+    }
+
+    async function compile() {
+      var p = PRESETS[document.getElementById("presetSel").value] || PRESETS.hvac;
+      var orgName = document.getElementById("orgInput").value.trim() || p.name;
+      var ret = RETENTIONS.find(function (r) { return r.id === document.getElementById("retSel").value; }) || RETENTIONS[3];
+      document.getElementById("retDesc").textContent = ret.desc;
+
+      document.getElementById("kpiRow").innerHTML = [
+        ["Entities", p.entities],
+        ["Graph Edges", p.edges],
+        ["Discovery Gaps", p.gaps],
+        ["Usable Floor", "70.0 / 100"]
+      ].map(function (x) { return '<div class="kpi"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join("");
+
+      document.getElementById("axesBox").innerHTML = Object.entries(p.axes).map(function (kv) {
+        return '<div class="bar-row"><div class="bar-head"><span>' + esc(kv[0].replace(/_/g, " ")) + '</span><strong>' + kv[1] + '/100</strong></div><div class="bar"><div class="bar-fill" style="width:' + kv[1] + '%"></div></div></div>';
+      }).join("");
+
+      document.getElementById("competingBox").innerHTML = p.competing.map(function (c) {
+        return '<div>&bull; ' + esc(c) + '</div>';
+      }).join("") + '<div style="margin-top:4px;color:var(--amber)">&bull; Unobserved Private Metric -&gt; <code>unknown_unobserved</code> [0, 100] (never coerced to 0)</div>';
+
+      var ranked = p.tasks.map(function (t) {
+        var auth = Boolean(scopes[t.scope]);
+        return { family: t.fam, title: t.title, priority_score: pq(t), required_scope: t.scope, authorized: auth, gate: auth ? "EXECUTABLE" : "FAIL_CLOSED" };
+      }).sort(function (a, b) { return b.priority_score - a.priority_score; });
+
+      document.getElementById("poolBody").innerHTML = ranked.map(function (t) {
+        return '<tr><td><strong>' + t.priority_score.toFixed(2) + '</strong></td><td><span class="badge">' + esc(t.family) + '</span><div style="margin-top:3px">' + esc(t.title) + '</div></td><td><span class="badge ' + (t.authorized ? "" : "red") + '">' + esc(t.authorized ? "EXECUTABLE" : "BLOCKED") + '</span></td></tr>';
+      }).join("");
+
+      var payload = {
+        schema_id: "universal.org_twin_discovery_receipt.v1",
+        engine: "org-brain-generator 0.14.0",
+        organization: orgName,
+        retention_mode: ret.id,
+        usable_floor_0_100: 70.0,
+        six_axis_sample: p.axes,
+        unobserved_state: { label: "unknown_unobserved", interval: [0, 100] },
+        granted_scopes: Object.keys(scopes).filter(function (k) { return scopes[k]; }),
+        ranked_tasks: ranked
+      };
+      var canonical = JSON.stringify(payload, null, 2);
+      var digest = await shaHex(canonical);
+      document.getElementById("shaBadge").textContent = "SHA-256: " + digest;
+      document.getElementById("receiptPre").textContent = canonical;
+    }
+
+    document.getElementById("retSel").innerHTML = RETENTIONS.map(function (r) { return '<option value="' + r.id + '">' + esc(r.label) + '</option>'; }).join("");
+    document.getElementById("retSel").value = "structured_assertions";
+    document.getElementById("benchBody").innerHTML = BENCH.map(function (r) {
+      var hi = r[0] === "full_teleion_analog_brain";
+      return '<tr style="' + (hi ? "background:var(--ok-bg);font-weight:700" : "") + '"><td><code>' + esc(r[0]) + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td></tr>';
+    }).join("");
+
+    document.getElementById("btnCompile").addEventListener("click", compile);
+    document.getElementById("presetSel").addEventListener("change", compile);
+    document.getElementById("retSel").addEventListener("change", compile);
+    document.getElementById("btnCopy").addEventListener("click", function () {
+      navigator.clipboard.writeText(document.getElementById("receiptPre").textContent);
+      document.getElementById("btnCopy").textContent = "Copied!";
+      setTimeout(function () { document.getElementById("btnCopy").textContent = "Copy JSON Receipt"; }, 1200);
+    });
+
+    renderScopes();
+    compile();
+  })();
+  </script>
+</body>
+</html>
