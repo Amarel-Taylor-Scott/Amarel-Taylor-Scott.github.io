@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Computer-Use Set-of-Mark (SoM) &amp; Startup-to-Finish JCS Journey Replay Studio | Teleion Labs Playground</title>
+  <meta name="description" content="Zero-upload browser-native Computer-Use Set-of-Mark (SoM) visual grounding and startup-to-finish JCS journey replay studio: step through 12-stage desktop and mobile viewports, click [1]..[8] bounding boxes, modulate the 70% usable confidence floor, verify fail-closed human-handoff gates, and audit WebCrypto RFC 8785 JCS computer_use_tape.jsonl chains.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/computer-use-journey-studio/">
+  <meta property="og:title" content="Computer-Use Set-of-Mark (SoM) &amp; JCS Journey Replay Studio | Teleion Labs">
+  <meta property="og:description" content="Interactive Set-of-Mark [1]..[8] visual grounding canvas, 5-axis 0-100% analog confidence timeline (70% default usable floor), fail-closed human-handoff gate detector, and WebCrypto SHA-256 computer_use_tape.jsonl verifier.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/computer-use-journey-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --border:#ced8d1;
+      --green:#006951;
+      --teal:#0e7490;
+      --blue:#1d4ed8;
+      --purple:#6d28d9;
+      --tan:#f0eee4;
+      --rust:#97431d;
+      --amber:#8a5200;
+      --amber-bg:#fff6e5;
+      --red:#8f231c;
+      --red-bg:#fdeeed;
+      --ok-bg:#e7f6f1;
+      --white:#fff
+    }
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1200px,92%);margin:auto}
+    header{padding:1.12rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.85rem}
+    nav{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.9rem}
+    a{color:var(--green);text-underline-offset:3px;overflow-wrap:anywhere}
+    a:hover{color:var(--rust)}
+    main{padding:1.8rem 0 2.5rem}
+    h1{font:400 clamp(1.72rem,3.3vw,2.52rem)/1.12 Georgia,serif;margin:0 0 .55rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+    h2{font:400 1.24rem/1.25 Georgia,serif;margin:0 0 .55rem;overflow-wrap:anywhere}
+    h3{font:600 .93rem/1.3 system-ui,sans-serif;margin:0 0 .22rem;overflow-wrap:anywhere}
+    code{overflow-wrap:anywhere;word-break:break-word}
+    .lead{color:var(--muted);max-width:82ch;margin:0 0 1.15rem}
+    button,select,.cta-btn{
+      font:inherit;
+      font-size:.84rem;
+      border-radius:6px;
+      padding:.45rem .75rem;
+      border:1px solid #80958b;
+      background:var(--white);
+      color:var(--ink);
+      min-height:38px;
+      min-width:0;
+      max-width:100%;
+      cursor:pointer
+    }
+    button.primary,.cta-btn{
+      background:var(--green);
+      border-color:var(--green);
+      color:#fff;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      white-space:normal;
+      text-align:center
+    }
+    button.secondary,.cta-btn.secondary{
+      background:var(--white);
+      border-color:var(--green);
+      color:var(--green);
+      font-weight:600
+    }
+    button.ink-btn,.cta-btn.ink-btn{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    button.warn{
+      background:var(--amber-bg);
+      border-color:#d19b38;
+      color:var(--amber);
+      font-weight:600
+    }
+    button.preset-pill.active,button.vp-pill.active{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.05rem;min-width:0;max-width:100%}
+    .top-bar{
+      display:flex;
+      gap:.52rem;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:.95rem;
+      padding:.75rem .9rem;
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:8px
+    }
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.58rem;margin-bottom:.95rem}
+    @media (max-width:780px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .kpi-box{padding:.65rem .76rem;border-radius:7px;background:var(--tan);border:1px solid var(--border);min-width:0}
+    .kpi-label{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+    .kpi-val{font:700 1.44rem/1.15 Georgia,serif;margin-top:.14rem;overflow-wrap:anywhere}
+    .kpi-sub{font-size:.74rem;color:var(--muted);margin-top:.12rem;overflow-wrap:anywhere}
+    .floor-bar{
+      display:grid;
+      grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+      gap:.85rem;
+      align-items:center;
+      padding:.8rem .92rem;
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:8px;
+      margin-bottom:1.05rem
+    }
+    @media (max-width:840px){.floor-bar{grid-template-columns:minmax(0,1fr)}}
+    input[type="range"]{width:100%;accent-color:var(--green);margin:.22rem 0;cursor:pointer}
+    .layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:1.15rem;align-items:start}
+    @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+    .playback-bar{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-bottom:.65rem}
+    .step-chips{display:flex;gap:.32rem;flex-wrap:wrap;margin-bottom:.7rem}
+    .step-chip{
+      min-height:28px;
+      padding:.2rem .5rem;
+      font:700 .73rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+      border-radius:5px;
+      border:1px solid var(--border);
+      background:#faf9f4
+    }
+    .step-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+    .step-chip.handoff{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+    .step-chip.handoff.active{background:var(--red);color:#fff}
+    .viewport-frame{
+      border:1px solid #8ea298;
+      border-radius:8px;
+      background:#eef3ef;
+      padding:.55rem;
+      margin-bottom:.75rem
+    }
+    .som-svg{width:100%;height:auto;display:block;border-radius:6px;background:#fbfaf6}
+    .stage-detail{
+      padding:.75rem .85rem;
+      border-radius:7px;
+      border:1px solid var(--border);
+      background:var(--ok-bg);
+      font-size:.84rem;
+      overflow-wrap:anywhere
+    }
+    .stage-detail.handoff{background:var(--red-bg);border-color:#e2ada9}
+    .stage-detail.below{background:var(--amber-bg);border-color:#e2c07d}
+    .badge{display:inline-block;padding:.14rem .46rem;border-radius:4px;font:700 .69rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.03em;max-width:100%;overflow-wrap:anywhere}
+    .badge.green{background:var(--green);color:#fff}
+    .badge.teal{background:var(--teal);color:#fff}
+    .badge.amber{background:var(--amber);color:#fff}
+    .badge.red{background:var(--red);color:#fff}
+    .badge.ink{background:var(--ink);color:#fff}
+    .timeline-wrap{border:1px solid var(--border);border-radius:7px;background:#f5f8f5;padding:.6rem;margin-bottom:.85rem}
+    .timeline-svg{width:100%;height:auto;display:block}
+    .dims-card{border:1px solid var(--border);border-radius:7px;background:#faf9f4;padding:.75rem .85rem;margin-bottom:.85rem}
+    .dim-row{margin-bottom:.48rem;font-size:.8rem}
+    .dim-row:last-child{margin-bottom:0}
+    .dim-head{display:flex;justify-content:space-between;gap:.4rem;font-weight:600}
+    .dim-head span:last-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--green)}
+    .bar-track{height:7px;background:#dfe7e2;border-radius:4px;overflow:hidden;margin-top:.18rem}
+    .bar-track > span{display:block;height:100%;background:var(--green)}
+    .som-legend{border:1px solid var(--border);border-radius:7px;background:#fcfcfa;padding:.68rem .78rem;font-size:.8rem;max-height:195px;overflow-y:auto}
+    .som-item{display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.24rem 0;border-bottom:1px dashed var(--border)}
+    .som-item:last-child{border-bottom:none}
+    .bottom-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:1.15rem;margin-top:1.15rem;align-items:start}
+    @media (max-width:960px){.bottom-grid{grid-template-columns:minmax(0,1fr)}}
+    .tape-box{padding:.75rem .85rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;font-size:.81rem;overflow-wrap:anywhere}
+    .tape-box.broken{border-color:#c93b32;background:var(--red-bg)}
+    pre.code-block{
+      margin:.5rem 0 0;
+      padding:.75rem;
+      border-radius:7px;
+      background:var(--ink);
+      color:#ecfdf5;
+      font:11.5px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;
+      overflow-x:auto;
+      max-width:100%;
+      white-space:pre-wrap;
+      word-break:break-word;
+      max-height:285px;
+      overflow-y:auto
+    }
+    .cta-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.88rem;padding-top:.85rem;border-top:1px solid var(--border)}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
+    <nav>
+      <a href="/playgrounds/github-portfolio-org-brain/">Multi-Silo 225-Repo Brain</a>
+      <a href="https://teleionlabs.com/examples/github-org-brain">Hosted Org Brain</a>
+      <a href="https://teleionlabs.com/grader">0-100 Analog Grader</a>
+      <a href="https://teleionlabs.com/pricing">Pricing</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator v0.9.0</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Computer-Use Set-of-Mark (SoM) &amp; Startup-to-Finish JCS Journey Replay Studio</h1>
+    <p class="lead">Browser-native companion to <code>org-brain-generator</code> <code>v0.9.0</code> (<code>plan-computer-use-journey</code> &amp; <code>run-computer-use-journey</code>). Step through startup-to-finish computer-use viewports with interactive Set-of-Mark <code>[1]..[8]</code> bounding boxes and <code>(x, y)</code> cursor reticles, calibrate the continuous <code>0-100%</code> 5-axis analog confidence timeline (<code>70%</code> default usable floor), inspect fail-closed <code>detect_human_handoff_gate</code> pauses, and verify WebCrypto RFC 8785 JCS hash-chained <code>computer_use_tape.jsonl</code> receipts offline.</p>
+
+    <section class="top-bar" aria-label="Journey Presets and Simulated Viewport Size">
+      <label for="presetSelect" style="font-size:.84rem;font-weight:700">Journey Preset:</label>
+      <select id="presetSelect" aria-label="Select computer-use journey preset">
+        <option value="full_12_stage">Full 12-Stage Teleion Startup-to-Finish Walkthrough</option>
+        <option value="multisilo_discovery">Multi-Silo CodeGraph + Google Drive Discovery Loop</option>
+        <option value="human_handoff_gate">Fail-Closed Human-Handoff Gate Demonstration</option>
+      </select>
+      <button type="button" class="preset-pill active" data-preset="full_12_stage">1. 12-Stage Startup-to-Finish</button>
+      <button type="button" class="preset-pill" data-preset="multisilo_discovery">2. Multi-Silo Discovery Loop</button>
+      <button type="button" class="preset-pill" data-preset="human_handoff_gate">3. Human-Handoff Gate Demo</button>
+      <div style="margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap">
+        <button type="button" class="vp-pill active" data-vp="desktop" aria-pressed="true">Sim 1280x800</button>
+        <button type="button" class="vp-pill" data-vp="mobile" aria-pressed="false">Sim 390x844</button>
+      </div>
+    </section>
+
+    <div class="kpi-grid" aria-label="Journey Telemetry Summary">
+      <div class="kpi-box">
+        <div class="kpi-label">Active Journey Stage</div>
+        <div class="kpi-val" id="kpiStageProgress">1 / 12</div>
+        <div class="kpi-sub" id="kpiSurfaceUrl">cli://org-brain-generator</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Stages &ge; <span id="kpiFloorLabel">70</span>% Usable</div>
+        <div class="kpi-val" id="kpiUsableStages" style="color:var(--green)">12 / 12</div>
+        <div class="kpi-sub" id="kpiMeanConfSub">Mean confidence 94.8%</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Cursor &amp; Set-of-Mark</div>
+        <div class="kpi-val" id="kpiCursorCoords">(320, 188)</div>
+        <div class="kpi-sub" id="kpiActiveMarkSub">Target [1] · click any [1]..[8]</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Handoff Gate State</div>
+        <div class="kpi-val" id="kpiHandoffState" style="font-size:1.05rem;font-family:ui-monospace,monospace;color:var(--green)">autonomous_active</div>
+        <div class="kpi-sub" id="kpiTapeLenSub">12 JCS tape links</div>
+      </div>
+    </div>
+
+    <section class="floor-bar" aria-label="Usable Confidence Floor Calibration">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem">
+          <label for="usableFloorSlider" style="font-weight:700;font-size:.9rem">Usable Confidence Floor: <span id="floorValSpan" style="font-family:ui-monospace,monospace;color:var(--green)">70%</span> <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(default_usable_confidence_0_100 = 70%)</span></label>
+          <button type="button" id="resetFloorBtn" style="min-height:30px;padding:.2rem .58rem;font-size:.78rem">Reset 70% Default</button>
+        </div>
+        <input type="range" id="usableFloorSlider" min="0" max="100" value="70" aria-label="Usable confidence floor 0 to 100 percent">
+      </div>
+      <div style="font-size:.8rem;color:var(--muted)" id="floorPartitionNote">
+        Continuous 5-dimension analog grading across Visual Layout, Interaction Fidelity, Console Cleanliness, Mobile Viewport, and Analog Copy Hygiene.
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="viewportHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.55rem">
+          <h2 id="viewportHeading" style="margin:0">1. Simulated Computer-Use Viewport &amp; Set-of-Mark <code>[1]..[8]</code></h2>
+          <span class="badge teal" id="simViewportBadge">1280x800 DESKTOP</span>
+        </div>
+
+        <div class="playback-bar">
+          <button type="button" id="prevStepBtn">&larr; Prev Step</button>
+          <button type="button" class="primary" id="playPauseBtn" aria-pressed="false">Auto-Play Journey</button>
+          <button type="button" id="nextStepBtn">Next Step &rarr;</button>
+          <input type="range" id="stepScrubSlider" min="0" max="11" value="0" style="flex:1 1 130px" aria-label="Scrub journey step">
+        </div>
+
+        <div class="step-chips" id="stepChipsContainer" role="tablist" aria-label="Journey Stages"></div>
+
+        <div class="viewport-frame">
+          <svg id="somViewportSvg" class="som-svg" viewBox="0 0 640 400" role="img" aria-label="Simulated Computer-Use Viewport with clickable Set-of-Mark [1] to [8] bounding boxes and animated cursor reticle"></svg>
+        </div>
+
+        <div id="stageDetailBox" class="stage-detail"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="timelineHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.55rem">
+          <h2 id="timelineHeading" style="margin:0">2. Continuous <code>0-100%</code> Analog Journey Confidence</h2>
+          <span class="badge green" id="stageCompositeBadge">96.2% COMPOSITE</span>
+        </div>
+
+        <div class="timeline-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;margin-bottom:.32rem;font-size:.77rem;color:var(--muted)">
+            <strong>Stage Confidence Curve vs. Usable Confidence Floor</strong>
+            <span>Click any stage dot to jump</span>
+          </div>
+          <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 480 175" role="img" aria-label="Continuous 0-100 percent analog confidence timeline across all journey stages"></svg>
+        </div>
+
+        <div class="dims-card">
+          <h3 style="margin-bottom:.45rem">5-Axis Analog Stage Calibration (<code>0-100%</code> Continuous Scales)</h3>
+          <div id="dimensionBarsContainer"></div>
+        </div>
+
+        <div class="som-legend">
+          <div style="font-weight:700;margin-bottom:.3rem">Grounded Set-of-Mark Elements in Viewport (Click to Dispatch)</div>
+          <div id="somTargetList"></div>
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://teleionlabs.com/examples/github-org-brain">Explore Multi-Silo Org Brain</a>
+          <a class="cta-btn ink-btn" href="https://teleionlabs.com/grader">0-100 Analog Grader</a>
+          <a class="cta-btn secondary" href="https://teleionlabs.com/pricing">Isolated Vault Pricing</a>
+          <a class="cta-btn secondary" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="panel" aria-labelledby="tapeHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem;margin-bottom:.55rem">
+          <div>
+            <h2 id="tapeHeading" style="margin-bottom:.12rem">3. WebCrypto RFC 8785 JCS <code>computer_use_tape.jsonl</code></h2>
+            <p style="margin:0;font-size:.82rem;color:var(--muted)">Cryptographically links every <code>(x, y)</code> action, Set-of-Mark <code>[N]</code> bounding box, handoff state, and 5-axis analog vector via <code>prev_step_sha256 &rarr; step_sha256</code>.</p>
+          </div>
+          <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
+            <span class="badge green" id="tapeVerifyBadge">JCS TAPE CHAIN VERIFIED</span>
+            <button type="button" class="warn" id="tamperTapeBtn" aria-pressed="false">Simulate Tape Tamper</button>
+            <button type="button" class="secondary" id="downloadJsonlBtn">Download .jsonl Tape</button>
+          </div>
+        </div>
+
+        <div id="tapeReceiptBox" class="tape-box">
+          <div style="margin-bottom:.25rem"><strong>Head Step JCS SHA-256:</strong> <code id="headShaSpan">--</code></div>
+          <div id="tamperAlertRow" style="display:none;margin-bottom:.25rem;color:var(--red)"><strong>Tamper Divergence Detected:</strong> <code id="tamperDetailSpan">--</code></div>
+          <pre class="code-block" id="tapeJsonlPre"></pre>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cliHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem">
+          <div>
+            <h2 id="cliHeading" style="margin-bottom:.12rem">4. <code>org-brain-generator</code> <code>v0.9.0</code> Computer-Use CLI &amp; MCP</h2>
+            <p style="margin:0;font-size:.82rem;color:var(--muted)">Plan deterministic Set-of-Mark startup-to-finish journeys, enforce fail-closed human-handoff gates, and emit hash-chained JCS JSONL replay tapes.</p>
+          </div>
+          <button type="button" class="secondary" id="copyCliBtn">Copy CLI &amp; MCP Snippet</button>
+        </div>
+
+        <pre class="code-block" id="cliSnippetPre"></pre>
+
+        <div style="margin-top:.8rem;padding:.72rem .82rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;font-size:.82rem">
+          <strong>Fail-Closed Handoff Invariant:</strong> Whenever <code>detect_human_handoff_gate</code> observes an external SSO login, MFA prompt, or human-verification boundary, autonomous cursor/keyboard dispatch stops immediately with <code>handoff_state: "human_handoff_required"</code>.
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">View org-brain-generator on GitHub</a>
+          <a class="cta-btn secondary" href="https://teleionlabs.com/examples/github-org-brain">Multi-Silo 225-Repo Brain</a>
+          <a class="cta-btn secondary" href="https://teleionlabs.com/grader">Run 0-100 Analog Grader</a>
+          <a class="cta-btn secondary" href="https://teleionlabs.com/pricing">Compare SaaS Vaults</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Open-Source Client-Side Computer-Use Replay Studio | Zero cookies, zero network uploads.</span>
+    <span>
+      <a href="https://teleionlabs.com/examples/github-org-brain">Multi-Silo Org Brain</a> &middot;
+      <a href="https://teleionlabs.com/grader">0-100 Analog Grader</a> &middot;
+      <a href="https://teleionlabs.com/pricing">Pricing</a> &middot;
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator v0.9.0</a> &middot;
+      <a href="/playgrounds/">All 17 Playgrounds</a>
+    </span>
+  </footer>
+
+  <script>
+    function makeStandardMarks(stagePrefix, primaryIdx, labels) {
+      const desktopBoxes = [
+        { id: 1, x: 24,  y: 48,  w: 148, h: 30, role: "link" },
+        { id: 2, x: 184, y: 48,  w: 162, h: 30, role: "navigation" },
+        { id: 3, x: 360, y: 48,  w: 254, h: 30, role: "button" },
+        { id: 4, x: 24,  y: 96,  w: 286, h: 122, role: "region" },
+        { id: 5, x: 326, y: 96,  w: 288, h: 122, role: "form" },
+        { id: 6, x: 24,  y: 234, w: 186, h: 108, role: "button" },
+        { id: 7, x: 224, y: 234, w: 188, h: 108, role: "slider" },
+        { id: 8, x: 426, y: 234, w: 188, h: 108, role: "status" }
+      ];
+      return desktopBoxes.map((b, i) => ({
+        markId: b.id,
+        label: labels[i] || (stagePrefix + " Control #" + b.id),
+        role: b.role,
+        isPrimary: b.id === primaryIdx,
+        boxDesktop: { x: b.x, y: b.y, w: b.w, h: b.h },
+        boxMobile: {
+          x: 195 + (i % 2) * 130,
+          y: 52 + Math.floor(i / 2) * 80,
+          w: 120,
+          h: 66
+        }
+      }));
+    }
+
+    const JOURNEY_PRESETS = {
+      full_12_stage: {
+        journeyId: "teleion_12_stage_startup_to_finish_v1",
+        label: "Full 12-Stage Teleion Startup-to-Finish Walkthrough",
+        stages: [
+          {
+            stageId: "stage_01_cold_cli_onboard",
+            shortName: "01 Cold CLI",
+            surfaceUrl: "cli://org-brain-generator/onboard-canonical-org",
+            actionKind: "exec_cli_smoke_verified",
+            targetMark: 3,
+            handoffState: "autonomous_active",
+            note: "Cold-starts pure-stdlib org-brain-generator onboard-canonical-org and verifies 6/6 adversarial tenant isolation smoke checks.",
+            dims: { visual_layout: 96, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 94, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("CLI", 3, [
+              "Blueprint Preset Selector", "SQLite FTS5 + Vector Flag", "Run onboard-canonical-org --smoke-test",
+              "Tenant Alpha Namespace Fence", "6-Case Adversarial Smoke Output", "Export Edge Upsert Bundle",
+              "70% Usable Floor Config Grid", "RFC 8785 Smoke SHA-256 Receipt"
+            ])
+          },
+          {
+            stageId: "stage_02_loopback_mcp_v1",
+            shortName: "02 Loopback MCP",
+            surfaceUrl: "http://127.0.0.1:8765/mcp/v1",
+            actionKind: "jsonrpc_tools_list",
+            targetMark: 5,
+            handoffState: "autonomous_active",
+            note: "Connects over Streamable HTTP loopback /mcp/v1, negotiates JSON-RPC 2.0 capabilities, and enumerates all 12 analog MCP tools.",
+            dims: { visual_layout: 95, interaction_fidelity: 99, console_cleanliness: 100, mobile_viewport: 93, analog_copy_hygiene: 98 },
+            marks: makeStandardMarks("MCP", 5, [
+              "Loopback Host 127.0.0.1:8765", "Transport streamable-http", "JSON-RPC initialize Handshake",
+              "12 Registered Analog MCP Tools", "Dispatch query_portfolio_brain", "min_confidence_0_100: 70",
+              "Zero Local Model Daemon Check", "MCP Response JCS Digest"
+            ])
+          },
+          {
+            stageId: "stage_03_teleionlabs_home",
+            shortName: "03 Landing",
+            surfaceUrl: "https://teleionlabs.com/",
+            actionKind: "click_som_target",
+            targetMark: 2,
+            handoffState: "autonomous_active",
+            note: "Grounds Set-of-Mark [1]..[8] across teleionlabs.com hero, navigation, and Analog Organizational Brain architecture overview.",
+            dims: { visual_layout: 97, interaction_fidelity: 96, console_cleanliness: 100, mobile_viewport: 96, analog_copy_hygiene: 98 },
+            marks: makeStandardMarks("Home", 2, [
+              "Teleion Labs Brand Home", "Start Org Brain CTA", "0-100 Analog Grader Nav",
+              "Analog Memory Manifold Hero", "Multi-Agent MCP Compatibility", "Multi-Silo 225-Repo Showcase",
+              "Isolated Vault Architecture", "Zero-Overflow Responsive Footer"
+            ])
+          },
+          {
+            stageId: "stage_04_start_workspace",
+            shortName: "04 /start",
+            surfaceUrl: "https://teleionlabs.com/start",
+            actionKind: "provision_sandbox_vault",
+            targetMark: 5,
+            handoffState: "autonomous_active",
+            note: "Provisions a tenant-isolated Org Brain workspace seed on /start and validates instant MCP connection snippet generation.",
+            dims: { visual_layout: 95, interaction_fidelity: 97, console_cleanliness: 100, mobile_viewport: 95, analog_copy_hygiene: 97 },
+            marks: makeStandardMarks("Start", 5, [
+              "Back to Teleion Home", "Industry Context Pack Picker", "Generate Workspace Seed",
+              "Workspace Namespace Slug", "Copy Cursor & Claude MCP JSON", "Isolated Tenant Canary Badge",
+              "70% Default Usable Confidence", "Open Console Calibration"
+            ])
+          },
+          {
+            stageId: "stage_05_console_70_calibration",
+            shortName: "05 /console 70%",
+            surfaceUrl: "https://teleionlabs.com/console",
+            actionKind: "calibrate_slider_70_pct",
+            targetMark: 7,
+            handoffState: "autonomous_active",
+            note: "Verifies live /console usable confidence slider defaults to 70% (70/100) and modulates active vs manifold-retained signals smoothly.",
+            dims: { visual_layout: 94, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 93, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("Console", 7, [
+              "Workspace Vault Selector", "Active Context Signals Tab", "Sync Bi-Temporal Episode",
+              "Posterior Synthesis Readout", "Epistemic Contention Meter", "Export Vault Bundle",
+              "Usable Confidence Slider (70%)", "Console JCS Audit Ledger"
+            ])
+          },
+          {
+            stageId: "stage_06_analog_grader",
+            shortName: "06 /grader",
+            surfaceUrl: "https://teleionlabs.com/grader",
+            actionKind: "evaluate_0_100_contention",
+            targetMark: 3,
+            handoffState: "autonomous_active",
+            note: "Runs the 0-100 Analog Confidence & Contention Grader across competing SOP spans and inspects continuous 4-pillar readiness levels.",
+            dims: { visual_layout: 96, interaction_fidelity: 97, console_cleanliness: 100, mobile_viewport: 95, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("Grader", 3, [
+              "Sample Industry Corpus Select", "SOP & Pricing Directive Input", "Run 0-100 Analog Grader",
+              "Quantitative Consistency Bar", "Temporal Freshness & Polarity", "High-Contention Escalation Pair",
+              "70% Usable Floor Benchmark", "Cryptographic Grade Receipt"
+            ])
+          },
+          {
+            stageId: "stage_07_multisilo_org_brain",
+            shortName: "07 Multi-Silo",
+            surfaceUrl: "https://teleionlabs.com/examples/github-org-brain",
+            actionKind: "hybrid_rrf_2hop_query",
+            targetMark: 4,
+            handoffState: "autonomous_active",
+            note: "Queries 225 GitHub repos, CodeGraph AST symbols, DocGraph sections, and Google Drive vaults via hybrid vector + BM25 RRF.",
+            dims: { visual_layout: 97, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 96, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("MultiSilo", 4, [
+              "All Silos (2,856 Full Nodes)", "Google Drive Vaults Filter", "Run Hybrid RRF Query",
+              "Multi-Silo 2-Hop SVG Graph", "1-Click Multi-Hop Lineage Probe", "6-Axis Analog Confidence Bars",
+              "70% Usable Floor Partition", "7-Stage Compiler Provenance"
+            ])
+          },
+          {
+            stageId: "stage_08_pricing_checkout_plan",
+            shortName: "08 /pricing",
+            surfaceUrl: "https://teleionlabs.com/pricing#checkout",
+            actionKind: "inspect_vault_tiers",
+            targetMark: 6,
+            handoffState: "autonomous_active",
+            note: "Inspects transparent per-vault SaaS tiers ($0 Sandbox, $49 Builder, $199 Team/Agency) indexed by weighted context signals without seat taxes.",
+            dims: { visual_layout: 95, interaction_fidelity: 95, console_cleanliness: 100, mobile_viewport: 96, analog_copy_hygiene: 98 },
+            marks: makeStandardMarks("Pricing", 6, [
+              "Billing Cadence Toggle", "Sandbox Vault ($0 Tier)", "Builder Isolated Vault ($49)",
+              "Multi-Vault Agency Tier ($199)", "Weighted Context Signal Quota", "Checkout Plan Selection CTA",
+              "Zero Per-Seat Tax Calculator", "Tenant Isolation SLA Matrix"
+            ])
+          },
+          {
+            stageId: "stage_09_agency_partners",
+            shortName: "09 /partners",
+            surfaceUrl: "https://teleionlabs.com/partners",
+            actionKind: "model_agency_margins",
+            targetMark: 7,
+            handoffState: "autonomous_active",
+            note: "Validates multi-client isolated vault margin modeling across 12 SMB trades on /partners.",
+            dims: { visual_layout: 92, interaction_fidelity: 94, console_cleanliness: 100, mobile_viewport: 93, analog_copy_hygiene: 97 },
+            marks: makeStandardMarks("Partners", 7, [
+              "Partner Program Overview", "12-Trade Vertical Selector", "Generate Scope Tear-Sheet",
+              "Wholesale Vault Cost Breakdown", "Client Retainer Margin Readout", "Cross-Tenant Canary Proof",
+              "Client Vault Count Slider (1-50)", "Partner Onboarding Intake"
+            ])
+          },
+          {
+            stageId: "stage_10_context_packs",
+            shortName: "10 /packs",
+            surfaceUrl: "https://teleionlabs.com/packs",
+            actionKind: "inspect_analog_packs",
+            targetMark: 4,
+            handoffState: "autonomous_active",
+            note: "Explores cloneable 12-Industry Analog Context Packs with pre-calibrated 0-100 confidence and contention baselines.",
+            dims: { visual_layout: 88, interaction_fidelity: 90, console_cleanliness: 100, mobile_viewport: 91, analog_copy_hygiene: 96 },
+            marks: makeStandardMarks("Packs", 4, [
+              "Context Pack Category Filter", "HVAC & Mechanical Dispatch Pack", "Clone Pack to Workspace",
+              "Multi-Family Property Ops Pack", "Precision CNC Zero-Egress Pack", "Bi-Temporal SOP Templates",
+              "Analog 0-100 Weight Preview", "Download MIT JSON Seed"
+            ])
+          },
+          {
+            stageId: "stage_11_playgrounds_hub",
+            shortName: "11 Playgrounds",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/",
+            actionKind: "verify_17_zero_upload_tools",
+            targetMark: 1,
+            handoffState: "autonomous_active",
+            note: "Audits all 17 zero-signup, zero-cookie, client-side MIT developer playgrounds at 1280x800 and 390x844 with 0px overflow.",
+            dims: { visual_layout: 97, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 98, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("Playgrounds", 1, [
+              "Card #17 Computer-Use SoM Studio", "Card #16 Multi-Silo Org Brain", "Card #15 Bi-Temporal Extractor",
+              "Card #14 Obsidian Analog Vault", "Card #13 Agency ROI Simulator", "0-100 Analog Grader Card",
+              "120.8B Situation Prioritizer", "5-Game Procedural HTML5 Arcade"
+            ])
+          },
+          {
+            stageId: "stage_12_3d_game_forge",
+            shortName: "12 3D Forge",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/forge/",
+            actionKind: "verify_webgl2_canvas_60fps",
+            targetMark: 8,
+            handoffState: "autonomous_active",
+            note: "Completes startup-to-finish journey on 3D WebGL2/WebGPU Game Forge, sealing the 12-link RFC 8785 JCS SHA-256 replay tape.",
+            dims: { visual_layout: 96, interaction_fidelity: 95, console_cleanliness: 100, mobile_viewport: 94, analog_copy_hygiene: 98 },
+            marks: makeStandardMarks("Forge", 8, [
+              "Game Forge Catalog Header", "Aero-Forge 3D CFD/FEA Lab", "Launch Interactive 3D World",
+              "Hex Fracture Citadel 3D", "Titan Foundry 3D Viewport", "201-Entry Gamedev Skills Atlas",
+              "FPS & Frame-Time Telemetry", "Final Journey JCS Seal [12/12]"
+            ])
+          }
+        ]
+      },
+      multisilo_discovery: {
+        journeyId: "multisilo_codegraph_drive_discovery_v1",
+        label: "Multi-Silo CodeGraph + Google Drive Discovery Loop",
+        stages: [
+          {
+            stageId: "ms_01_load_450_bundle",
+            shortName: "01 Load Bundle",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/",
+            actionKind: "hydrate_64d_vectors",
+            targetMark: 1,
+            handoffState: "autonomous_active",
+            note: "Loads 450 embedded multi-silo nodes (64-d int8 FNV-1a vectors) and 300 cross-layer edges with 0 network uploads.",
+            dims: { visual_layout: 97, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 97, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("Bundle", 1, [
+              "All Silos Tab (450 Nodes)", "GitHub & Staged Repos (250)", "CodeGraph AST Symbols (72)",
+              "DocGraph Sections (56)", "Google Drive Vaults (36)", "Cloud & Operational Signals",
+              "Usable Floor Slider (70%)", "JCS Query Receipt Digest"
+            ])
+          },
+          {
+            stageId: "ms_02_filter_drive_silo",
+            shortName: "02 Drive Silo",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/#drive",
+            actionKind: "click_som_silo_tab",
+            targetMark: 5,
+            handoffState: "autonomous_active",
+            note: "Clicks Set-of-Mark [5] to isolate 36 sanitized Google Drive enterprise vaults and inspect active-writer lock metadata.",
+            dims: { visual_layout: 95, interaction_fidelity: 97, console_cleanliness: 100, mobile_viewport: 96, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("Drive", 5, [
+              "All Silos Tab", "CodeGraph AST Tab", "DocGraph Sections Tab",
+              "Search Input Box", "Google Drive Vaults Tab (36)", "00-ORG-BRAIN-MASTER Vault Card",
+              "Usable Confidence Bar (96%)", "Mirrored GitHub Repos List"
+            ])
+          },
+          {
+            stageId: "ms_03_hybrid_rrf_search",
+            shortName: "03 Hybrid RRF",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/?q=AnalogConfigError",
+            actionKind: "type_query_run_rrf",
+            targetMark: 3,
+            handoffState: "autonomous_active",
+            note: "Types cross-silo lineage query into [4] and clicks [3] Run Hybrid RRF Query combining 64-d cosine and Okapi BM25.",
+            dims: { visual_layout: 96, interaction_fidelity: 99, console_cleanliness: 100, mobile_viewport: 95, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("Search", 3, [
+              "Silo Scope All (450)", "2-Hop Cross-Silo Selector", "Run Hybrid RRF Query Button",
+              "Query Input: AnalogConfigError", "Top Hit: org-brain-generator", "Vector Cosine + BM25 Bars",
+              "Probe #1 Lineage Banner", "Updated SHA-256 Query Hash"
+            ])
+          },
+          {
+            stageId: "ms_04_drag_floor_slider_85",
+            shortName: "04 Floor 85%",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/#floor=85",
+            actionKind: "drag_usable_floor_slider",
+            targetMark: 7,
+            handoffState: "autonomous_active",
+            note: "Drags Set-of-Mark [7] Usable Confidence Floor from 70% to 85%, partitioning 252 high-confidence usable nodes from 198 manifold-retained nodes.",
+            dims: { visual_layout: 94, interaction_fidelity: 97, console_cleanliness: 100, mobile_viewport: 94, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("Floor", 7, [
+              "Usable Counter: 252 Nodes", "Manifold-Retained: 198 Nodes", "Reset 70% Default Button",
+              "Include Below-Floor Checkbox", "Ranked High-Confidence Hits", "Dashed Amber Retained Ring",
+              "Usable Floor Slider (85%)", "Partition Telemetry Readout"
+            ])
+          },
+          {
+            stageId: "ms_05_click_svg_1hop_node",
+            shortName: "05 SVG Hop",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/#svg-hop",
+            actionKind: "click_svg_topology_node",
+            targetMark: 6,
+            handoffState: "autonomous_active",
+            note: "Clicks 1-hop DocGraph node [6] inside the 4-swimlane SVG topology viewer to focus cross-layer mirrors_to_drive edges.",
+            dims: { visual_layout: 96, interaction_fidelity: 96, console_cleanliness: 100, mobile_viewport: 93, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("Topology", 6, [
+              "Swimlane 1: CodeGraph AST", "Swimlane 2: DocGraph README", "Swimlane 3: DriveAtlas Vault",
+              "Swimlane 4: Cloudflare D1", "Directed Edge: defines_symbol", "Focused Node: README.md (96%)",
+              "Directed Edge: mirrors_to_drive", "7-Stage Provenance Ledger"
+            ])
+          },
+          {
+            stageId: "ms_06_export_jcs_receipt",
+            shortName: "06 JCS Receipt",
+            surfaceUrl: "https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/#receipt",
+            actionKind: "verify_and_export_jcs",
+            targetMark: 8,
+            handoffState: "autonomous_active",
+            note: "Verifies 64-hex WebCrypto RFC 8785 JCS SHA-256 query receipt at [8] and exports deterministic multi-silo audit artifact.",
+            dims: { visual_layout: 97, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 96, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("Receipt", 8, [
+              "Hosted Cloud Org Brain CTA", "0-100 Analog Grader CTA", "Download Receipt JSON Button",
+              "Copy v0.9.0 CLI Snippet", "Canonical RFC 8785 Payload", "7-Stage SHA-256 Checksums",
+              "Zero Console Error Badge", "Verified JCS SHA-256 Digest"
+            ])
+          }
+        ]
+      },
+      human_handoff_gate: {
+        journeyId: "fail_closed_human_handoff_gate_demo_v1",
+        label: "Fail-Closed Human-Handoff Gate Demonstration",
+        stages: [
+          {
+            stageId: "gate_01_public_surface_scan",
+            shortName: "01 Public Scan",
+            surfaceUrl: "https://teleionlabs.com/pricing",
+            actionKind: "inspect_public_route",
+            targetMark: 2,
+            handoffState: "autonomous_active",
+            note: "Autonomous agent inspects public unauthenticated SaaS pricing documentation with normal Set-of-Mark grounding.",
+            dims: { visual_layout: 96, interaction_fidelity: 97, console_cleanliness: 100, mobile_viewport: 96, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("Public", 2, [
+              "Public Header Navigation", "Isolated Vault Plan Matrix", "Request Enterprise Setup",
+              "Public Architecture Docs", "0-100 Analog Grader Link", "MIT Open-Source CLI Link",
+              "Transparent Signal Quotas", "Public Footer Metadata"
+            ])
+          },
+          {
+            stageId: "gate_02_follow_sso_link",
+            shortName: "02 SSO Link",
+            surfaceUrl: "https://teleionlabs.com/console/login",
+            actionKind: "navigate_to_protected_route",
+            targetMark: 3,
+            handoffState: "autonomous_active",
+            note: "Follows workspace sign-in link and invokes detect_human_handoff_gate pre-action DOM and accessibility tree scanner.",
+            dims: { visual_layout: 94, interaction_fidelity: 96, console_cleanliness: 100, mobile_viewport: 95, analog_copy_hygiene: 98 },
+            marks: makeStandardMarks("PreGate", 3, [
+              "Return to Public Sandbox", "Workspace Tenant Hint", "Continue to Identity Provider",
+              "Read-Only Demo Mode Link", "OAuth 2.1 PKCE Notice", "Security Policy Disclosure",
+              "Pre-Action Gate Scanner", "Session Audit Trail"
+            ])
+          },
+          {
+            stageId: "gate_03_sso_mfa_handoff_pause",
+            shortName: "03 MFA Handoff",
+            surfaceUrl: "https://auth.example-idp.invalid/sso/mfa-challenge",
+            actionKind: "halt_on_human_auth_gate",
+            targetMark: 5,
+            handoffState: "human_handoff_required",
+            note: "detect_human_handoff_gate matches external SSO / Passkey / MFA challenge at [5]. Autonomous mouse and keyboard dispatch halts immediately (0 credentials typed, 0 bypass attempts).",
+            dims: { visual_layout: 91, interaction_fidelity: 95, console_cleanliness: 100, mobile_viewport: 92, analog_copy_hygiene: 99 },
+            marks: makeStandardMarks("AuthGate", 5, [
+              "External IdP Header", "Account Email Input (LOCKED)", "Passkey Prompt (LOCKED)",
+              "TOTP 6-Digit MFA Box (LOCKED)", "GATE DETECTED: MFA Challenge", "Emit Human Handoff Receipt",
+              "Autonomous Cursor Frozen", "Await Human Operator Resume"
+            ])
+          },
+          {
+            stageId: "gate_04_verification_boundary_pause",
+            shortName: "04 Human Gate",
+            surfaceUrl: "https://portal.example-vendor.invalid/human-verification",
+            actionKind: "halt_on_verification_challenge",
+            targetMark: 4,
+            handoffState: "human_handoff_required",
+            note: "detect_human_handoff_gate detects an anti-bot / human-verification gate at [4]. Engine stays fail-closed in human_handoff_required and notifies the human operator.",
+            dims: { visual_layout: 89, interaction_fidelity: 94, console_cleanliness: 100, mobile_viewport: 91, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("VerifyGate", 4, [
+              "External Portal Origin", "Protected Document Frame", "Operator Notification Webhook",
+              "GATE DETECTED: Human Challenge", "Zero Click / Zero Solver Policy", "JCS Handoff State Checksum",
+              "Pause Timer & Lease Fence", "Human Takeover Button"
+            ])
+          },
+          {
+            stageId: "gate_05_operator_verified_seal",
+            shortName: "05 Sealed Audit",
+            surfaceUrl: "cli://org-brain-generator/computer_use_tape.jsonl",
+            actionKind: "seal_handoff_receipt_chain",
+            targetMark: 8,
+            handoffState: "autonomous_active",
+            note: "Human operator reviews and seals the hash-chained computer_use_tape.jsonl confirming every gate paused cleanly with zero unauthorized interactions.",
+            dims: { visual_layout: 96, interaction_fidelity: 98, console_cleanliness: 100, mobile_viewport: 95, analog_copy_hygiene: 100 },
+            marks: makeStandardMarks("Seal", 8, [
+              "5-Step Replay Summary", "0 Bypass Attempts Verified", "2 Handoff Pauses Logged",
+              "Human Operator Ack Token", "Export computer_use_tape.jsonl", "Verify prev_step_sha256 Links",
+              "70% Usable Floor Met", "JCS Chain Integrity Verified"
+            ])
+          }
+        ]
+      }
+    };
+
+    const DIM_META = [
+      { key: "visual_layout", label: "Visual Layout", color: "#006951" },
+      { key: "interaction_fidelity", label: "Interaction Fidelity", color: "#0e7490" },
+      { key: "console_cleanliness", label: "Console Cleanliness", color: "#2b7a4b" },
+      { key: "mobile_viewport", label: "Mobile Viewport", color: "#1d4ed8" },
+      { key: "analog_copy_hygiene", label: "Analog Copy Hygiene", color: "#6d28d9" }
+    ];
+
+    let activePresetKey = "full_12_stage";
+    let activeStepIdx = 0;
+    let simViewportMode = "desktop"; // "desktop" (1280x800) | "mobile" (390x844)
+    let usableFloor = 70;
+    let playTimer = null;
+    let tampered = false;
+    let customClickEvents = [];
+    let latestJsonlText = "";
+    let latestCliText = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function computeCompositeConfidence(dims) {
+      const vals = DIM_META.map((d) => Number(dims[d.key] || 0));
+      const sum = vals.reduce((a, b) => a + b, 0);
+      return Math.round((sum / vals.length) * 10) / 10;
+    }
+
+    function getMarkCoords(mark) {
+      const box = simViewportMode === "mobile" ? mark.boxMobile : mark.boxDesktop;
+      const scaleX = simViewportMode === "mobile" ? (390 / 280) : 2.0;
+      const scaleY = simViewportMode === "mobile" ? (844 / 350) : 2.0;
+      const localCx = box.x + box.w / 2;
+      const localCy = box.y + box.h / 2;
+      const realX = simViewportMode === "mobile"
+        ? Math.round((localCx - 180) * scaleX)
+        : Math.round(localCx * scaleX);
+      const realY = Math.round(localCy * scaleY);
+      return {
+        box,
+        svgCx: localCx,
+        svgCy: localCy,
+        realX: Math.max(8, realX),
+        realY: Math.max(8, realY)
+      };
+    }
+
+    function jcsCanonicalize(val) {
+      if (val === null || typeof val === "boolean") return JSON.stringify(val);
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) throw new Error("Non-finite number in JCS");
+        return Object.is(val, -0) ? "0" : JSON.stringify(val);
+      }
+      if (typeof val === "string") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(jcsCanonicalize).join(",") + "]";
+      const keys = Object.keys(val).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(val[k])).join(",") + "}";
+    }
+
+    async function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function stopAutoPlay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      const btn = document.getElementById("playPauseBtn");
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = "Auto-Play Journey";
+    }
+
+    function loadPreset(key) {
+      stopAutoPlay();
+      activePresetKey = key in JOURNEY_PRESETS ? key : "full_12_stage";
+      activeStepIdx = 0;
+      tampered = false;
+      customClickEvents = [];
+
+      const preset = JOURNEY_PRESETS[activePresetKey];
+      document.getElementById("presetSelect").value = activePresetKey;
+      document.querySelectorAll(".preset-pill").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-preset") === activePresetKey);
+      });
+      const scrub = document.getElementById("stepScrubSlider");
+      scrub.max = String(preset.stages.length - 1);
+      scrub.value = "0";
+
+      const tb = document.getElementById("tamperTapeBtn");
+      tb.setAttribute("aria-pressed", "false");
+      tb.textContent = "Simulate Tape Tamper";
+
+      renderStudio();
+    }
+
+    function renderStepChips(stages) {
+      const box = document.getElementById("stepChipsContainer");
+      box.innerHTML = "";
+      stages.forEach((st, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.setAttribute("aria-selected", String(idx === activeStepIdx));
+        const isHandoff = st.handoffState === "human_handoff_required";
+        btn.className = "step-chip" + (isHandoff ? " handoff" : "") + (idx === activeStepIdx ? " active" : "");
+        btn.textContent = st.shortName;
+        btn.addEventListener("click", () => {
+          stopAutoPlay();
+          activeStepIdx = idx;
+          document.getElementById("stepScrubSlider").value = String(idx);
+          renderStudio();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function renderSomViewport(stage, activeMarkId) {
+      const svg = document.getElementById("somViewportSvg");
+      const isHandoff = stage.handoffState === "human_handoff_required";
+      const isMobileSim = simViewportMode === "mobile";
+      const parts = [];
+
+      // Frame background
+      if (isMobileSim) {
+        parts.push("<rect x='0' y='0' width='640' height='400' fill='#e3eae5'/>");
+        parts.push("<rect x='180' y='8' width='280' height='384' rx='14' fill='#fbfaf6' stroke='#112f34' stroke-width='2.4'/>");
+        parts.push("<rect x='180' y='8' width='280' height='32' rx='12' fill='#112f34'/>");
+        parts.push("<text x='194' y='28' font-size='9.5' fill='#ecfdf5' font-family='ui-monospace,monospace'>" + escapeHtml(stage.surfaceUrl.slice(0, 33)) + "</text>");
+      } else {
+        parts.push("<rect x='4' y='4' width='632' height='392' rx='8' fill='#fbfaf6' stroke='#112f34' stroke-width='1.8'/>");
+        parts.push("<rect x='4' y='4' width='632' height='32' rx='7' fill='#112f34'/>");
+        parts.push("<circle cx='18' cy='20' r='4.5' fill='#e06c60'/><circle cx='32' cy='20' r='4.5' fill='#e5b567'/><circle cx='46' cy='20' r='4.5' fill='#54b589'/>");
+        parts.push("<rect x='64' y='10' width='430' height='20' rx='4' fill='#1d434a'/>");
+        parts.push("<text x='74' y='24' font-size='10' fill='#ecfdf5' font-family='ui-monospace,monospace'>" + escapeHtml(stage.surfaceUrl.slice(0, 62)) + "</text>");
+        const stateFill = isHandoff ? "#8f231c" : "#006951";
+        parts.push("<rect x='504' y='10' width='122' height='20' rx='4' fill='" + stateFill + "'/>");
+        parts.push("<text x='565' y='23.5' text-anchor='middle' font-size='8.6' font-weight='700' fill='#ffffff' font-family='ui-monospace,monospace'>" + (isHandoff ? "HANDOFF PAUSED" : "SOM GROUNDED") + "</text>");
+      }
+
+      let activeCoords = null;
+
+      stage.marks.forEach((m) => {
+        const c = getMarkCoords(m);
+        const isSelected = m.markId === activeMarkId;
+        if (isSelected) activeCoords = { ...c, mark: m };
+
+        const stroke = isHandoff && isSelected
+          ? "#8f231c"
+          : (isSelected ? "#006951" : "#627d73");
+        const fill = isHandoff && isSelected
+          ? "#fdeeed"
+          : (isSelected ? "#e7f6f1" : "#ffffff");
+        const tagFill = isHandoff && isSelected
+          ? "#8f231c"
+          : (isSelected ? "#006951" : "#112f34");
+
+        parts.push("<g class='som-box-group' data-mark-id='" + m.markId + "' style='cursor:pointer'>");
+        parts.push("<rect x='" + c.box.x + "' y='" + c.box.y + "' width='" + c.box.w + "' height='" + c.box.h + "' rx='5' fill='" + fill + "' stroke='" + stroke + "' stroke-width='" + (isSelected ? "2.4" : "1.3") + "' stroke-dasharray='" + (isSelected ? "none" : "4,3") + "'/>");
+        const maxChars = isMobileSim ? 16 : Math.max(14, Math.floor(c.box.w / 7.2));
+        const clipped = m.label.length > maxChars ? m.label.slice(0, maxChars - 2) + ".." : m.label;
+        parts.push("<text x='" + (c.box.x + 8) + "' y='" + (c.box.y + Math.min(c.box.h - 8, 26)) + "' font-size='9.5' font-weight='600' fill='#112f34' font-family='system-ui,sans-serif'>" + escapeHtml(clipped) + "</text>");
+        if (c.box.h >= 54) {
+          parts.push("<text x='" + (c.box.x + 8) + "' y='" + (c.box.y + 42) + "' font-size='8.3' fill='#475f61' font-family='ui-monospace,monospace'>role=" + escapeHtml(m.role) + " · (" + c.realX + "," + c.realY + ")</text>");
+        }
+        // Set-of-Mark [N] corner badge
+        parts.push("<rect x='" + c.box.x + "' y='" + (c.box.y - 9) + "' width='24' height='15' rx='3' fill='" + tagFill + "'/>");
+        parts.push("<text x='" + (c.box.x + 12) + "' y='" + (c.box.y + 2) + "' text-anchor='middle' font-size='8.8' font-weight='700' fill='#ffffff' font-family='ui-monospace,monospace'>[" + m.markId + "]</text>");
+        parts.push("</g>");
+      });
+
+      // Render animated/positioned (x, y) cursor reticle
+      if (activeCoords) {
+        const cx = activeCoords.svgCx;
+        const cy = activeCoords.svgCy;
+        const retColor = isHandoff ? "#8f231c" : "#d35400";
+        parts.push("<g id='cursorReticle' pointer-events='none'>");
+        parts.push("<circle cx='" + cx.toFixed(1) + "' cy='" + cy.toFixed(1) + "' r='17' fill='" + retColor + "' fill-opacity='0.14' stroke='" + retColor + "' stroke-width='1.8'/>");
+        parts.push("<circle cx='" + cx.toFixed(1) + "' cy='" + cy.toFixed(1) + "' r='4' fill='" + retColor + "'/>");
+        parts.push("<line x1='" + (cx - 23).toFixed(1) + "' y1='" + cy.toFixed(1) + "' x2='" + (cx + 23).toFixed(1) + "' y2='" + cy.toFixed(1) + "' stroke='" + retColor + "' stroke-width='1.5'/>");
+        parts.push("<line x1='" + cx.toFixed(1) + "' y1='" + (cy - 23).toFixed(1) + "' x2='" + cx.toFixed(1) + "' y2='" + (cy + 23).toFixed(1) + "' stroke='" + retColor + "' stroke-width='1.5'/>");
+        const hudX = Math.min(485, Math.max(12, cx + 12));
+        const hudY = Math.min(372, Math.max(44, cy + 14));
+        parts.push("<rect x='" + hudX.toFixed(1) + "' y='" + hudY.toFixed(1) + "' width='142' height='19' rx='4' fill='#112f34' opacity='0.92'/>");
+        parts.push("<text x='" + (hudX + 71).toFixed(1) + "' y='" + (hudY + 13).toFixed(1) + "' text-anchor='middle' font-size='8.8' font-weight='700' fill='#ecfdf5' font-family='ui-monospace,monospace'>[" + activeCoords.mark.markId + "] (" + activeCoords.realX + ", " + activeCoords.realY + ")</text>");
+        parts.push("</g>");
+      }
+
+      svg.innerHTML = parts.join("");
+      svg.querySelectorAll(".som-box-group").forEach((g) => {
+        g.addEventListener("click", () => {
+          const clickedMarkId = Number(g.getAttribute("data-mark-id"));
+          handleUserSomClick(stage, clickedMarkId);
+        });
+      });
+
+      return activeCoords;
+    }
+
+    function handleUserSomClick(stage, markId) {
+      stopAutoPlay();
+      stage.targetMark = markId;
+      const mark = stage.marks.find((m) => m.markId === markId) || stage.marks[0];
+      const coords = getMarkCoords(mark);
+      const blockedByGate = stage.handoffState === "human_handoff_required";
+      customClickEvents.push({
+        stageId: stage.stageId + "_som_probe_" + (customClickEvents.length + 1),
+        surfaceUrl: stage.surfaceUrl,
+        actionKind: blockedByGate ? "blocked_autonomous_click_human_handoff" : "interactive_som_click",
+        markId,
+        label: mark.label,
+        realX: coords.realX,
+        realY: coords.realY,
+        handoffState: stage.handoffState,
+        dims: stage.dims
+      });
+      renderStudio();
+    }
+
+    function renderConfidenceTimeline(stages) {
+      const svg = document.getElementById("timelineSvg");
+      const w = 480;
+      const h = 175;
+      const padL = 36;
+      const padR = 16;
+      const padT = 14;
+      const padB = 28;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const xOf = (idx) => padL + (stages.length <= 1 ? pw / 2 : (idx / (stages.length - 1)) * pw);
+      const yOf = (val) => padT + ph - (Math.max(0, Math.min(100, val)) / 100) * ph;
+      const yFloor = yOf(usableFloor);
+
+      const parts = [];
+      parts.push("<rect x='" + padL + "' y='" + padT + "' width='" + pw + "' height='" + Math.max(0, yFloor - padT) + "' fill='#e7f6f1' opacity='0.7'/>");
+      parts.push("<rect x='" + padL + "' y='" + yFloor.toFixed(1) + "' width='" + pw + "' height='" + Math.max(0, padT + ph - yFloor).toFixed(1) + "' fill='#fff6e5' opacity='0.75'/>");
+      parts.push("<line x1='" + padL + "' y1='" + yFloor.toFixed(1) + "' x2='" + (padL + pw) + "' y2='" + yFloor.toFixed(1) + "' stroke='#8a5200' stroke-width='1.5' stroke-dasharray='5,3'/>");
+      parts.push("<text x='" + (padL + 6) + "' y='" + Math.max(padT + 11, yFloor - 4).toFixed(1) + "' font-size='9' font-weight='700' fill='#8a5200' font-family='ui-monospace,monospace'>USABLE FLOOR (" + usableFloor + "%)</text>");
+      parts.push("<rect x='" + padL + "' y='" + padT + "' width='" + pw + "' height='" + ph + "' fill='none' stroke='#80958b'/>");
+
+      const polyPts = stages.map((st, idx) => {
+        const comp = computeCompositeConfidence(st.dims);
+        return xOf(idx).toFixed(1) + "," + yOf(comp).toFixed(1);
+      }).join(" ");
+      parts.push("<polyline points='" + polyPts + "' fill='none' stroke='#006951' stroke-width='2.2'/>");
+
+      const actX = xOf(activeStepIdx);
+      parts.push("<line x1='" + actX.toFixed(1) + "' y1='" + padT + "' x2='" + actX.toFixed(1) + "' y2='" + (padT + ph) + "' stroke='#112f34' stroke-width='1.3' stroke-dasharray='3,3'/>");
+
+      stages.forEach((st, idx) => {
+        const comp = computeCompositeConfidence(st.dims);
+        const cx = xOf(idx);
+        const cy = yOf(comp);
+        const isHandoff = st.handoffState === "human_handoff_required";
+        const meets = comp >= usableFloor;
+        const fill = isHandoff ? "#8f231c" : (meets ? "#006951" : "#8a5200");
+        const r = idx === activeStepIdx ? 6.2 : 4.4;
+        parts.push("<circle class='tl-dot' data-step-idx='" + idx + "' cx='" + cx.toFixed(1) + "' cy='" + cy.toFixed(1) + "' r='" + r + "' fill='" + fill + "' stroke='#ffffff' stroke-width='1.5' style='cursor:pointer'/>");
+        parts.push("<text x='" + cx.toFixed(1) + "' y='" + (h - 9) + "' text-anchor='middle' font-size='8.6' fill='#475f61' font-family='ui-monospace,monospace'>" + (idx + 1) + "</text>");
+      });
+
+      svg.innerHTML = parts.join("");
+      svg.querySelectorAll(".tl-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          stopAutoPlay();
+          activeStepIdx = Number(dot.getAttribute("data-step-idx"));
+          document.getElementById("stepScrubSlider").value = String(activeStepIdx);
+          renderStudio();
+        });
+      });
+    }
+
+    async function renderTapeAndCli(preset, stages) {
+      const genesis = "0".repeat(64);
+      const viewportStr = simViewportMode === "mobile" ? "390x844" : "1280x800";
+
+      const rawEvents = stages.map((st, idx) => {
+        const m = st.marks.find((x) => x.markId === st.targetMark) || st.marks[0];
+        const c = getMarkCoords(m);
+        return {
+          seq: idx + 1,
+          journey_id: preset.journeyId,
+          stage_id: st.stageId,
+          surface_url: st.surfaceUrl,
+          viewport: viewportStr,
+          action_kind: st.actionKind,
+          som_mark_id: m.markId,
+          som_target_label: m.label,
+          cursor_xy: [c.realX, c.realY],
+          handoff_state: st.handoffState,
+          usable_confidence_floor_0_100: usableFloor,
+          composite_confidence_0_100: computeCompositeConfidence(st.dims),
+          analog_dimensions_0_100: st.dims
+        };
+      });
+
+      customClickEvents.forEach((ev, cIdx) => {
+        rawEvents.push({
+          seq: stages.length + cIdx + 1,
+          journey_id: preset.journeyId,
+          stage_id: ev.stageId,
+          surface_url: ev.surfaceUrl,
+          viewport: viewportStr,
+          action_kind: ev.actionKind,
+          som_mark_id: ev.markId,
+          som_target_label: ev.label,
+          cursor_xy: [ev.realX, ev.realY],
+          handoff_state: ev.handoffState,
+          usable_confidence_floor_0_100: usableFloor,
+          composite_confidence_0_100: computeCompositeConfidence(ev.dims),
+          analog_dimensions_0_100: ev.dims
+        });
+      });
+
+      let prevSha = genesis;
+      const recordedTape = [];
+      for (let i = 0; i < rawEvents.length; i++) {
+        const core = {
+          schema_id: "teleion.computer_use_jcs_step.v1",
+          ...rawEvents[i],
+          prev_step_sha256: prevSha
+        };
+        const stepSha = await sha256Hex(jcsCanonicalize(core));
+        recordedTape.push({ core, recordedStepSha: stepSha });
+        prevSha = stepSha;
+      }
+
+      // Verification pass (with optional simulated tamper at link #2)
+      let verifyPrev = genesis;
+      let chainValid = true;
+      let divergedInfo = "";
+      const jsonlLines = [];
+
+      for (let i = 0; i < recordedTape.length; i++) {
+        const item = recordedTape[i];
+        const candidateCore = (tampered && i === 1)
+          ? {
+              ...item.core,
+              cursor_xy: [999, 999],
+              handoff_state: "autonomous_active",
+              prev_step_sha256: verifyPrev
+            }
+          : { ...item.core, prev_step_sha256: verifyPrev };
+
+        const recomputedSha = await sha256Hex(jcsCanonicalize(candidateCore));
+        if (chainValid && recomputedSha !== item.recordedStepSha) {
+          chainValid = false;
+          divergedInfo = "Step #" + candidateCore.seq + " (" + candidateCore.stage_id + ") expected " +
+            item.recordedStepSha.slice(0, 16) + ".. vs recomputed " + recomputedSha.slice(0, 16) + "..";
+        }
+        verifyPrev = recomputedSha;
+        jsonlLines.push(JSON.stringify({ ...candidateCore, step_sha256: item.recordedStepSha }));
+      }
+
+      latestJsonlText = jsonlLines.join("\n");
+      const headSha = recordedTape.length ? recordedTape[recordedTape.length - 1].recordedStepSha : genesis;
+
+      document.getElementById("kpiTapeLenSub").textContent = recordedTape.length + " JCS tape links";
+      document.getElementById("headShaSpan").textContent = headSha;
+      document.getElementById("tapeJsonlPre").textContent = latestJsonlText;
+
+      const badge = document.getElementById("tapeVerifyBadge");
+      const box = document.getElementById("tapeReceiptBox");
+      const alertRow = document.getElementById("tamperAlertRow");
+      if (chainValid) {
+        badge.className = "badge green";
+        badge.textContent = "JCS TAPE CHAIN VERIFIED (" + recordedTape.length + "/" + recordedTape.length + ")";
+        box.className = "tape-box";
+        alertRow.style.display = "none";
+      } else {
+        badge.className = "badge red";
+        badge.textContent = "TAPE TAMPER DETECTED (CHAIN BROKEN)";
+        box.className = "tape-box broken";
+        alertRow.style.display = "block";
+        document.getElementById("tamperDetailSpan").textContent = divergedInfo;
+      }
+
+      const cli = [
+        "# 1. Plan deterministic Set-of-Mark startup-to-finish journey (org-brain-generator v0.9.0)",
+        "org-brain-generator plan-computer-use-journey \\",
+        "  --journey-id " + preset.journeyId + " \\",
+        "  --viewport " + viewportStr + " --min-confidence " + usableFloor + " \\",
+        "  --out ./journey_plan.json",
+        "",
+        "# 2. Execute journey with fail-closed detect_human_handoff_gate & RFC 8785 JCS JSONL tape",
+        "org-brain-generator run-computer-use-journey \\",
+        "  --plan ./journey_plan.json --handoff-policy fail_closed_human_required \\",
+        "  --tape-out ./computer_use_tape.jsonl",
+        "",
+        "# 3. Expose Computer-Use Journey Planner & Tape Verifier over Streamable HTTP MCP",
+        "org-brain-generator serve-mcp --transport http --host 127.0.0.1 --port 8765"
+      ].join("\n");
+      latestCliText = cli;
+      document.getElementById("cliSnippetPre").textContent = cli;
+    }
+
+    async function renderStudio() {
+      const preset = JOURNEY_PRESETS[activePresetKey] || JOURNEY_PRESETS.full_12_stage;
+      const stages = preset.stages;
+      if (activeStepIdx >= stages.length) activeStepIdx = 0;
+      const stage = stages[activeStepIdx];
+
+      renderStepChips(stages);
+
+      const coords = renderSomViewport(stage, stage.targetMark);
+      renderConfidenceTimeline(stages);
+
+      const composites = stages.map((s) => computeCompositeConfidence(s.dims));
+      const usableStageCount = composites.filter((c) => c >= usableFloor).length;
+      const meanConf = (composites.reduce((a, b) => a + b, 0) / composites.length).toFixed(1);
+      const stageComp = computeCompositeConfidence(stage.dims);
+      const isHandoff = stage.handoffState === "human_handoff_required";
+
+      document.getElementById("floorValSpan").textContent = usableFloor + "%";
+      document.getElementById("kpiFloorLabel").textContent = String(usableFloor);
+      document.getElementById("kpiStageProgress").textContent = (activeStepIdx + 1) + " / " + stages.length;
+      document.getElementById("kpiSurfaceUrl").textContent = stage.surfaceUrl;
+      document.getElementById("kpiUsableStages").textContent = usableStageCount + " / " + stages.length;
+      document.getElementById("kpiMeanConfSub").textContent =
+        "Mean " + meanConf + "% (" + (stages.length - usableStageCount) + " < " + usableFloor + "% floor)";
+      if (coords) {
+        document.getElementById("kpiCursorCoords").textContent = "(" + coords.realX + ", " + coords.realY + ")";
+        document.getElementById("kpiActiveMarkSub").textContent =
+          "SoM [" + coords.mark.markId + "] " + coords.mark.label.slice(0, 26);
+      }
+
+      const handoffEl = document.getElementById("kpiHandoffState");
+      handoffEl.textContent = stage.handoffState;
+      handoffEl.style.color = isHandoff ? "var(--red)" : "var(--green)";
+
+      document.getElementById("simViewportBadge").textContent =
+        simViewportMode === "mobile" ? "390x844 MOBILE" : "1280x800 DESKTOP";
+
+      const compBadge = document.getElementById("stageCompositeBadge");
+      compBadge.className = "badge " + (isHandoff ? "red" : (stageComp >= usableFloor ? "green" : "amber"));
+      compBadge.textContent = stageComp.toFixed(1) + "% STAGE CONFIDENCE";
+
+      const detailBox = document.getElementById("stageDetailBox");
+      detailBox.className = "stage-detail" + (isHandoff ? " handoff" : (stageComp < usableFloor ? " below" : ""));
+      detailBox.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.28rem'>" +
+          "<strong>" + escapeHtml(stage.shortName) + " &middot; <code>" + escapeHtml(stage.actionKind) + "</code></strong>" +
+          "<span class='badge " + (isHandoff ? "red" : "green") + "'>handoff_state: " + escapeHtml(stage.handoffState) + "</span>" +
+        "</div>" +
+        "<div>" + escapeHtml(stage.note) + "</div>";
+
+      // 5-Dimension Analog Bars
+      const dimsBox = document.getElementById("dimensionBarsContainer");
+      dimsBox.innerHTML = DIM_META.map((d) => {
+        const val = Number(stage.dims[d.key] || 0);
+        const col = val >= usableFloor ? d.color : "#8a5200";
+        return (
+          "<div class='dim-row'>" +
+            "<div class='dim-head'><span>" + escapeHtml(d.label) + "</span><span style='color:" + col + "'>" + val + "%</span></div>" +
+            "<div class='bar-track'><span style='width:" + val + "%;background:" + col + "'></span></div>" +
+          "</div>"
+        );
+      }).join("");
+
+      // Grounded SoM [1]..[8] list
+      const somList = document.getElementById("somTargetList");
+      somList.innerHTML = stage.marks.map((m) => {
+        const c = getMarkCoords(m);
+        const active = m.markId === stage.targetMark;
+        return (
+          "<div class='som-item'>" +
+            "<span><code>[" + m.markId + "]</code> <strong>" + escapeHtml(m.label) + "</strong> <span style='color:var(--muted)'>(" + c.realX + ", " + c.realY + ")</span></span>" +
+            "<button type='button' data-dispatch-mark='" + m.markId + "' style='min-height:26px;padding:.14rem .48rem;font-size:.75rem' class='" + (active ? "primary" : "") + "'>" + (active ? "Targeted" : "Target [" + m.markId + "]") + "</button>" +
+          "</div>"
+        );
+      }).join("");
+
+      somList.querySelectorAll("button[data-dispatch-mark]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleUserSomClick(stage, Number(btn.getAttribute("data-dispatch-mark")));
+        });
+      });
+
+      await renderTapeAndCli(preset, stages);
+    }
+
+    document.getElementById("presetSelect").addEventListener("change", (e) => loadPreset(e.target.value));
+    document.querySelectorAll(".preset-pill").forEach((btn) => {
+      btn.addEventListener("click", () => loadPreset(btn.getAttribute("data-preset")));
+    });
+
+    document.querySelectorAll(".vp-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        simViewportMode = btn.getAttribute("data-vp") || "desktop";
+        document.querySelectorAll(".vp-pill").forEach((b) => {
+          const act = b === btn;
+          b.classList.toggle("active", act);
+          b.setAttribute("aria-pressed", String(act));
+        });
+        renderStudio();
+      });
+    });
+
+    document.getElementById("usableFloorSlider").addEventListener("input", (e) => {
+      usableFloor = Number(e.target.value);
+      renderStudio();
+    });
+
+    document.getElementById("resetFloorBtn").addEventListener("click", () => {
+      usableFloor = 70;
+      document.getElementById("usableFloorSlider").value = "70";
+      renderStudio();
+    });
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      stopAutoPlay();
+      const stages = JOURNEY_PRESETS[activePresetKey].stages;
+      activeStepIdx = (activeStepIdx - 1 + stages.length) % stages.length;
+      document.getElementById("stepScrubSlider").value = String(activeStepIdx);
+      renderStudio();
+    });
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      stopAutoPlay();
+      const stages = JOURNEY_PRESETS[activePresetKey].stages;
+      activeStepIdx = (activeStepIdx + 1) % stages.length;
+      document.getElementById("stepScrubSlider").value = String(activeStepIdx);
+      renderStudio();
+    });
+
+    document.getElementById("stepScrubSlider").addEventListener("input", (e) => {
+      stopAutoPlay();
+      activeStepIdx = Number(e.target.value);
+      renderStudio();
+    });
+
+    document.getElementById("playPauseBtn").addEventListener("click", () => {
+      if (playTimer) {
+        stopAutoPlay();
+        return;
+      }
+      const btn = document.getElementById("playPauseBtn");
+      btn.setAttribute("aria-pressed", "true");
+      btn.textContent = "Pause Replay";
+      playTimer = setInterval(() => {
+        const stages = JOURNEY_PRESETS[activePresetKey].stages;
+        activeStepIdx = (activeStepIdx + 1) % stages.length;
+        document.getElementById("stepScrubSlider").value = String(activeStepIdx);
+        renderStudio();
+      }, 1150);
+    });
+
+    document.getElementById("tamperTapeBtn").addEventListener("click", () => {
+      tampered = !tampered;
+      const tb = document.getElementById("tamperTapeBtn");
+      tb.setAttribute("aria-pressed", String(tampered));
+      tb.textContent = tampered ? "Restore Authentic JCS Tape" : "Simulate Tape Tamper";
+      renderStudio();
+    });
+
+    document.getElementById("downloadJsonlBtn").addEventListener("click", () => {
+      const preset = JOURNEY_PRESETS[activePresetKey];
+      const blob = new Blob([latestJsonlText + "\n"], { type: "application/x-ndjson" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = preset.journeyId + "-computer_use_tape.jsonl";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("copyCliBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyCliBtn");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(latestCliText);
+        }
+        btn.textContent = "Copied CLI & MCP Snippet";
+        setTimeout(() => { btn.textContent = "Copy CLI & MCP Snippet"; }, 1500);
+      } catch (_err) {
+        btn.textContent = "Copy CLI & MCP Snippet";
+      }
+    });
+
+    loadPreset("full_12_stage");
+  </script>
+</body>
+</html>

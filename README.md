@@ -38,7 +38,7 @@ I'm a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and t
 30. [Bad Investigator Live Diagnostic Samples | 13 models, 32K ablation & 24-item audit](https://benchmarks.teleionlabs.com/papers/Bad_Investigator_Problem_Live_Diagnostic_Samples_2026.pdf)
 31. [Bad Investigator Diagnostic Audit | Executed Kaggle notebook & receipts](https://www.kaggle.com/code/taylorsamarel/bad-investigator-live-diagnostic-samples-audit)
 32. [Teleion 3D WebGL2/WebGPU Game Forge | 18 playable browser games, 3D CFD/FEA lab & native engines](https://amarel-taylor-scott.github.io/forge/)
-33. [Zero-Signup Developer Playgrounds (16 Client-Side Tools) | Multi-Silo 225-Repo + Drive Org Brain, 0-100 Analog Grader & 5-Game HTML5 Arcade](https://amarel-taylor-scott.github.io/playgrounds/)
+33. [Zero-Signup Developer Playgrounds (17 Client-Side Tools) | Computer-Use Set-of-Mark Studio, Multi-Silo 225-Repo + Drive Org Brain, 0-100 Analog Grader & 5-Game HTML5 Arcade](https://amarel-taylor-scott.github.io/playgrounds/)
 34. [Teleion Multi-Silo Analog 0-100 Org Brain | 225 GitHub Repos + Google Drive + CodeGraph/DocGraph Hybrid Vector & Graph RRF (70% Default Usable Confidence)](https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
