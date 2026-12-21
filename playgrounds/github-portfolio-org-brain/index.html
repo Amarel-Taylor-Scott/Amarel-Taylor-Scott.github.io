@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teleion Multi-Silo Analog 0-100 Org Brain (225 GitHub Repos + Drive + CodeGraph + DocGraph) | Teleion Labs Playground</title>
+  <meta name="description" content="Zero-upload client-side Multi-Silo Analog 0-100 Org Brain across 250 GitHub and staged packages, 72 CodeGraph AST symbols, 56 DocGraph sections, 36 sanitized Google Drive vaults, and 36 cloud/operational signals with 70% default usable confidence floor, 64-d FNV-1a vector cosine, BM25, RRF, and 2-hop graph traversal.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/">
+  <meta property="og:title" content="Teleion Multi-Silo Analog 0-100 Org Brain (225 Repos + Drive + CodeGraph + DocGraph) | Teleion Labs">
+  <meta property="og:description" content="Explore 450 embedded multi-silo nodes and 300 cross-layer edges with continuous 0-100% analog confidence grading (70% default usable floor), client-side 64-d vector + BM25 RRF search, and WebCrypto SHA-256 receipts.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --border:#ced8d1;
+      --green:#006951;
+      --teal:#0e7490;
+      --blue:#1d4ed8;
+      --purple:#6d28d9;
+      --tan:#f0eee4;
+      --rust:#97431d;
+      --amber:#8a5200;
+      --amber-bg:#fff6e5;
+      --red:#8f231c;
+      --red-bg:#fdeeed;
+      --ok-bg:#e7f6f1;
+      --white:#fff
+    }
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1200px,92%);margin:auto}
+    header{padding:1.12rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.85rem}
+    nav{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.9rem}
+    a{color:var(--green);text-underline-offset:3px;overflow-wrap:anywhere}
+    a:hover{color:var(--rust)}
+    main{padding:1.8rem 0 2.5rem}
+    h1{font:400 clamp(1.72rem,3.3vw,2.55rem)/1.12 Georgia,serif;margin:0 0 .55rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+    h2{font:400 1.25rem/1.25 Georgia,serif;margin:0 0 .55rem;overflow-wrap:anywhere}
+    h3{font:600 .94rem/1.3 system-ui,sans-serif;margin:0 0 .22rem;overflow-wrap:anywhere}
+    code{overflow-wrap:anywhere;word-break:break-word}
+    .lead{color:var(--muted);max-width:82ch;margin:0 0 1.15rem}
+    button,select,input[type="text"],.cta-btn{
+      font:inherit;
+      font-size:.85rem;
+      border-radius:6px;
+      padding:.46rem .76rem;
+      border:1px solid #80958b;
+      background:var(--white);
+      color:var(--ink);
+      min-height:38px;
+      min-width:0;
+      max-width:100%
+    }
+    button,.cta-btn{cursor:pointer}
+    button.primary,.cta-btn{
+      background:var(--green);
+      border-color:var(--green);
+      color:#fff;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      white-space:normal;
+      text-align:center
+    }
+    button.secondary,.cta-btn.secondary{
+      background:var(--white);
+      border-color:var(--green);
+      color:var(--green);
+      font-weight:600
+    }
+    button.ink-btn,.cta-btn.ink-btn{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.05rem;min-width:0;max-width:100%}
+    .kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:1rem}
+    @media (max-width:760px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .kpi-box{padding:.68rem .78rem;border-radius:7px;background:var(--tan);border:1px solid var(--border);min-width:0}
+    .kpi-label{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+    .kpi-val{font:700 1.48rem/1.15 Georgia,serif;margin-top:.14rem}
+    .kpi-sub{font-size:.75rem;color:var(--muted);margin-top:.14rem;overflow-wrap:anywhere}
+    .floor-card{
+      padding:.85rem .95rem;
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:8px;
+      margin-bottom:1rem
+    }
+    .floor-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:.85rem;align-items:center}
+    @media (max-width:820px){.floor-grid{grid-template-columns:minmax(0,1fr)}}
+    input[type="range"]{width:100%;accent-color:var(--green);margin:.25rem 0;cursor:pointer}
+    .silo-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.9rem}
+    .silo-tab{
+      padding:.44rem .72rem;
+      border-radius:6px;
+      border:1px solid var(--border);
+      background:#faf9f4;
+      font-size:.81rem;
+      font-weight:600;
+      color:var(--ink)
+    }
+    .silo-tab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+    .search-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:.9rem}
+    .search-row input[type="text"]{flex:1 1 240px}
+    .probe-box{
+      padding:.75rem .88rem;
+      background:#faf9f4;
+      border:1px solid var(--border);
+      border-radius:8px;
+      margin-bottom:1.05rem
+    }
+    .probe-pills{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.48rem}
+    .probe-pill{
+      font-size:.78rem;
+      padding:.34rem .62rem;
+      min-height:32px;
+      background:var(--white);
+      border:1px solid #9ab0a6;
+      text-align:left
+    }
+    .probe-pill.active{background:var(--ok-bg);border-color:var(--green);color:var(--green);font-weight:700}
+    .probe-answer{
+      margin-top:.6rem;
+      padding:.68rem .8rem;
+      border-radius:6px;
+      background:var(--ok-bg);
+      border:1px solid #b5ddd0;
+      font-size:.84rem;
+      overflow-wrap:anywhere
+    }
+    .hop-chain{display:flex;gap:.38rem;flex-wrap:wrap;margin-top:.42rem}
+    .layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:1.15rem;align-items:start}
+    @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+    .hit-list{display:flex;flex-direction:column;gap:.68rem;max-height:680px;overflow-y:auto;padding-right:.15rem}
+    .hit-card{border:1px solid var(--border);border-radius:7px;padding:.78rem .85rem;background:#fcfcfa;min-width:0}
+    .hit-card.below-floor{background:var(--amber-bg);border-color:#dfb96f}
+    .hit-card.focused{box-shadow:inset 0 0 0 2px var(--green)}
+    .hit-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.45rem;flex-wrap:wrap;margin-bottom:.28rem}
+    .hit-title{font-weight:700;font-size:.94rem;overflow-wrap:anywhere}
+    .hit-summary{font-size:.83rem;color:var(--muted);margin:.25rem 0 .55rem;overflow-wrap:anywhere}
+    .bars-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.42rem .65rem}
+    @media (max-width:560px){.bars-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .metric-bar{font-size:.73rem;min-width:0}
+    .metric-head{display:flex;justify-content:space-between;gap:.25rem;font-weight:600;color:var(--ink)}
+    .metric-head span:last-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--green)}
+    .bar-track{height:6px;background:#dfe7e2;border-radius:3px;overflow:hidden;margin-top:.16rem}
+    .bar-track > span{display:block;height:100%;background:var(--green)}
+    .badge{display:inline-block;padding:.14rem .46rem;border-radius:4px;font:700 .69rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.03em;max-width:100%;overflow-wrap:anywhere}
+    .badge.green{background:var(--green);color:#fff}
+    .badge.teal{background:var(--teal);color:#fff}
+    .badge.blue{background:var(--blue);color:#fff}
+    .badge.purple{background:var(--purple);color:#fff}
+    .badge.amber{background:var(--amber);color:#fff}
+    .badge.red{background:var(--red);color:#fff}
+    .badge.ink{background:var(--ink);color:#fff}
+    .svg-wrap{border:1px solid var(--border);border-radius:7px;background:#f4f7f5;padding:.6rem;margin-bottom:.85rem}
+    .topo-svg{width:100%;height:auto;display:block}
+    .hop-edges-box{border:1px solid var(--border);border-radius:7px;background:#faf9f4;padding:.68rem .78rem;font-size:.8rem;max-height:220px;overflow-y:auto}
+    .edge-line{display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.26rem 0;border-bottom:1px dashed var(--border)}
+    .edge-line:last-child{border-bottom:none}
+    .bottom-stack{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:1.15rem;margin-top:1.15rem;align-items:start}
+    @media (max-width:960px){.bottom-stack{grid-template-columns:minmax(0,1fr)}}
+    .table-wrap{overflow-x:auto;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:7px}
+    table.prov-tbl{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.78rem}
+    table.prov-tbl th,table.prov-tbl td{text-align:left;padding:.42rem .52rem;border-bottom:1px solid var(--border);overflow-wrap:anywhere;word-break:break-word;vertical-align:top}
+    table.prov-tbl th{background:var(--tan);font-weight:700}
+    pre.code-block{
+      margin:.5rem 0 0;
+      padding:.75rem;
+      border-radius:7px;
+      background:var(--ink);
+      color:#ecfdf5;
+      font:11.6px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;
+      overflow-x:auto;
+      max-width:100%;
+      white-space:pre-wrap;
+      word-break:break-word;
+      max-height:260px;
+      overflow-y:auto
+    }
+    .cta-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--border)}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
+    <nav>
+      <a href="https://app.teleionlabs.com/examples/github-org-brain">Hosted Cloud Org Brain</a>
+      <a href="https://app.teleionlabs.com/grader">0-100 Analog Grader</a>
+      <a href="https://app.teleionlabs.com/pricing">SaaS Pricing</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator v0.8.0</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Teleion Multi-Silo Analog 0-100 Org Brain (225 GitHub Repos + Drive + CodeGraph + DocGraph)</h1>
+    <p class="lead">Zero-upload browser slice of Teleion Labs' full <code>2,856</code>-node / <code>4,823</code>-edge SQLite Hybrid Vector + Property Graph Org Brain compiled across <code>225</code> public GitHub repositories, <code>24</code> staged packages, <code>CodeGraph</code> AST symbols, <code>DocGraph</code> sections, sanitized Google Drive enterprise vaults, and live Cloudflare surfaces. Every node is graded on continuous <code>0-100%</code> analog scales with a <strong>70% Default Usable Confidence Floor</strong>.</p>
+
+    <div class="kpi-strip" aria-label="Multi-Silo Bundle Summary Metrics">
+      <div class="kpi-box">
+        <div class="kpi-label">Embedded Multi-Silo Nodes</div>
+        <div class="kpi-val" id="kpiTotalNodes">450</div>
+        <div class="kpi-sub" id="kpiFullDbSub">Slice of 2,856 384-d SQLite nodes</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Usable (&ge; <span id="kpiFloorInline">70</span>% Floor)</div>
+        <div class="kpi-val" id="kpiUsableNodes" style="color:var(--green)">413</div>
+        <div class="kpi-sub">Active retrieval manifold</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Manifold-Retained (&lt; <span id="kpiFloorInline2">70</span>%)</div>
+        <div class="kpi-val" id="kpiRetainedNodes" style="color:var(--amber)">37</div>
+        <div class="kpi-sub">Preserved below usable floor</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Cross-Layer Graph Edges</div>
+        <div class="kpi-val" id="kpiTotalEdges">300</div>
+        <div class="kpi-sub">CodeGraph &harr; DocGraph &harr; Drive</div>
+      </div>
+    </div>
+
+    <section class="floor-card" aria-label="Continuous 0-100% Usable Confidence Floor Calibration">
+      <div class="floor-grid">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem">
+            <label for="confidenceFloorSlider" style="font-weight:700;font-size:.9rem">Usable Confidence Floor: <span id="floorReadout" style="font-family:ui-monospace,monospace;color:var(--green)">70%</span> <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(default_usable_confidence_0_100 = 70%)</span></label>
+            <button type="button" id="resetFloorBtn" style="min-height:30px;padding:.22rem .58rem;font-size:.78rem">Reset 70% Default</button>
+          </div>
+          <input type="range" id="confidenceFloorSlider" min="0" max="100" value="70" aria-label="Usable Confidence Floor 0 to 100 percent">
+          <div style="font-size:.79rem;color:var(--muted)" id="siloPartitionReadout">Active silo partition: loading multi-silo bundle...</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.4rem;font-size:.81rem">
+          <label style="display:flex;align-items:center;gap:.45rem;cursor:pointer;font-weight:600">
+            <input type="checkbox" id="showBelowFloorChk" style="accent-color:var(--amber)">
+            Include &lt; floor manifold-retained nodes in ranked hits
+          </label>
+          <div style="color:var(--muted);font-size:.77rem">Nodes below the usable floor are never discarded into binary yes/no buckets; they stay indexed for exploratory inspection.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="silo-tabs" id="siloTabs" role="tablist" aria-label="Filter by Organizational Silo">
+      <button type="button" role="tab" aria-selected="true" class="silo-tab active" data-silo="all">All Silos (450)</button>
+      <button type="button" role="tab" aria-selected="false" class="silo-tab" data-silo="repos">GitHub &amp; Staged Repos (250)</button>
+      <button type="button" role="tab" aria-selected="false" class="silo-tab" data-silo="symbols">CodeGraph AST Symbols (72)</button>
+      <button type="button" role="tab" aria-selected="false" class="silo-tab" data-silo="docs">DocGraph Sections (56)</button>
+      <button type="button" role="tab" aria-selected="false" class="silo-tab" data-silo="drive">Google Drive Vaults (36)</button>
+      <button type="button" role="tab" aria-selected="false" class="silo-tab" data-silo="cloud_signals">Cloud &amp; Operational Signals (36)</button>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="queryInput" value="org-brain-generator AnalogConfigError Google Drive Cloudflare D1" placeholder="Hybrid 64-d FNV-1a Vector Cosine + Okapi BM25 + RRF + 2-Hop Graph query..." aria-label="Hybrid vector and BM25 search query">
+      <select id="hopDepthSelect" aria-label="Graph traversal hop depth">
+        <option value="1">1-Hop Cross-Silo Graph</option>
+        <option value="2" selected>2-Hop Cross-Silo Graph</option>
+      </select>
+      <button type="button" class="primary" id="runQueryBtn">Run Hybrid RRF Query</button>
+    </div>
+
+    <section class="probe-box" aria-labelledby="probesHeading">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+        <div>
+          <strong id="probesHeading" style="font-size:.88rem">1-Click Multi-Hop Interrogatory Probes (<span id="probeTotalSpan">24</span> Compiled Cross-Silo Lineage Probes)</strong>
+        </div>
+        <select id="probeSelect" aria-label="Select any of the 24 multi-hop interrogatory probes" style="max-width:360px"></select>
+      </div>
+      <div class="probe-pills" id="featuredProbePills"></div>
+      <div id="activeProbeCard" class="probe-answer" style="display:none"></div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="hitsHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem;margin-bottom:.65rem">
+          <h2 id="hitsHeading" style="margin:0">1. Hybrid Vector + BM25 RRF Ranked Nodes</h2>
+          <span class="badge green" id="resultsMetaBadge">LOADING BUNDLE</span>
+        </div>
+        <div id="hitsContainer" class="hit-list"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="topoHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem;margin-bottom:.6rem">
+          <h2 id="topoHeading" style="margin:0">2. Multi-Silo 2-Hop SVG Graph Topology</h2>
+          <span class="badge teal" id="graphMetaBadge">0 NODES · 0 EDGES</span>
+        </div>
+
+        <div class="svg-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;margin-bottom:.35rem;font-size:.77rem;color:var(--muted)">
+            <strong>Swimlanes: CodeGraph &harr; DocGraph &harr; DriveAtlas &harr; Cloud</strong>
+            <span>Solid Ring &ge; Floor &middot; Dashed Amber &lt; Floor</span>
+          </div>
+          <svg id="multisiloSvg" class="topo-svg" viewBox="0 0 540 360" role="img" aria-label="Multi-silo 2-hop graph connecting CodeGraph, DocGraph, Google Drive vaults, and Cloud surfaces"></svg>
+        </div>
+
+        <div class="hop-edges-box" aria-live="polite">
+          <div style="font-weight:700;margin-bottom:.32rem">Traversed Cross-Layer Edges (1-Hop &amp; 2-Hop Neighborhood)</div>
+          <div id="traversedEdgesList"></div>
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://app.teleionlabs.com/examples/github-org-brain">Open Hosted Cloud Multi-Silo Org Brain</a>
+          <a class="cta-btn ink-btn" href="https://app.teleionlabs.com/grader">0-100 Analog Confidence &amp; Contention Grader</a>
+          <a class="cta-btn secondary" href="https://app.teleionlabs.com/pricing">Compare Vault Plans</a>
+          <a class="cta-btn secondary" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-stack">
+      <section class="panel" aria-labelledby="provHeading">
+        <h2 id="provHeading">3. 7-Stage First-Party Multi-Tool Compiler Provenance Ledger</h2>
+        <p style="margin:0 0 .65rem;font-size:.83rem;color:var(--muted)">Compiled deterministically via <code>TaedriCodeGraph</code>, <code>codemap</code>, <code>hybrid-graph-mapper</code>, <code>mdextract</code>, <code>chunklib</code>, <code>cloud-drive-atlas</code>, <code>neardupe</code>, <code>bm25lite</code>, <code>in-memory-vector-index</code>, <code>rrfuse</code>, <code>claim-consistency-auditor</code>, <code>interrogation-compiler</code>, and <code>org-brain-generator</code> <code>v0.8.0</code>.</p>
+        <div class="table-wrap">
+          <table class="prov-tbl">
+            <thead>
+              <tr>
+                <th style="width:24%">Stage</th>
+                <th style="width:38%">First-Party Tools</th>
+                <th style="width:22%">Key Output Metrics</th>
+                <th style="width:16%">Confidence &amp; SHA</th>
+              </tr>
+            </thead>
+            <tbody id="provenanceTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="receiptHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.45rem">
+          <h2 id="receiptHeading" style="margin:0">4. WebCrypto SHA-256 Query Receipt &amp; v0.8.0 CLI</h2>
+          <button type="button" class="secondary" id="downloadReceiptBtn" style="min-height:32px;padding:.26rem .62rem;font-size:.79rem">Download Receipt JSON</button>
+        </div>
+        <div style="font-size:.8rem;margin-bottom:.35rem;overflow-wrap:anywhere">
+          <strong>JCS SHA-256:</strong> <code id="queryReceiptHash">--</code>
+        </div>
+        <pre class="code-block" id="queryReceiptPre"></pre>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem;margin-top:.8rem">
+          <strong style="font-size:.83rem">Build &amp; Query Locally (<code>org-brain-generator</code> <code>v0.8.0</code>, 42 CLI / 12 MCP)</strong>
+          <button type="button" class="secondary" id="copyCliBtn" style="min-height:30px;padding:.22rem .58rem;font-size:.78rem">Copy CLI</button>
+        </div>
+        <pre class="code-block" id="cliSnippetPre">pip install git+https://github.com/Amarel-Taylor-Scott/org-brain-generator.git
+org-brain-generator build-portfolio-brain --manifest ./public_repos.json --db ./portfolio_brain.sqlite
+org-brain-generator query-portfolio-brain --db ./portfolio_brain.sqlite --query "hybrid vector graph mcp memory" --top-k 8 --min-confidence 70
+org-brain-generator serve-mcp --transport http --host 127.0.0.1 --port 8765</pre>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Open-Source Client-Side Multi-Silo Org Brain | Zero cookies, zero network uploads.</span>
+    <span>
+      <a href="https://app.teleionlabs.com/examples/github-org-brain">Hosted Multi-Silo Org Brain</a> &middot;
+      <a href="https://app.teleionlabs.com/grader">0-100 Analog Grader</a> &middot;
+      <a href="https://app.teleionlabs.com/pricing">Pricing</a> &middot;
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator v0.8.0</a> &middot;
+      <a href="/playgrounds/">All 16 Playgrounds</a>
+    </span>
+  </footer>
+
+  <script>
+    const STOPWORDS = new Set([
+      "the", "and", "for", "with", "from", "that", "this", "into", "over", "across",
+      "under", "your", "are", "was", "were", "has", "have", "had", "not", "but",
+      "can", "all", "any", "use", "using", "used", "via", "per", "more", "than",
+      "when", "where", "how", "what", "which", "who", "will", "also", "only",
+      "each", "both", "such", "its", "our", "out", "does"
+    ]);
+    const STEM_SUFFIXES = [
+      "ations", "ation", "ments", "ment", "ings", "ing", "ities", "ity", "ers", "er", "ed", "es", "s"
+    ];
+
+    let BUNDLE = null;
+    let ALL_NODES = [];
+    let NODE_BY_ID = new Map();
+    let ADJACENCY = new Map();
+    let BM25_IDF = new Map();
+    let AVG_DOC_LEN = 1;
+
+    let activeSiloTab = "all";
+    let usableFloor = 70;
+    let showBelowFloor = false;
+    let activeProbeIdx = 0;
+    let focusedNodeId = null;
+    let latestReceiptText = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function stemWord(word) {
+      for (let i = 0; i < STEM_SUFFIXES.length; i++) {
+        const suf = STEM_SUFFIXES[i];
+        if (word.endsWith(suf) && (word.length - suf.length) >= 3) {
+          return word.slice(0, word.length - suf.length);
+        }
+      }
+      return word;
+    }
+
+    function tokenizeText(text) {
+      const matches = String(text || "").toLowerCase().match(/[a-z0-9][a-z0-9_-]{1,}/g) || [];
+      const out = [];
+      for (let i = 0; i < matches.length; i++) {
+        const parts = matches[i].split(/[_-]+/).filter(Boolean);
+        if (matches[i].includes("-") || matches[i].includes("_")) {
+          out.push(matches[i]);
+        }
+        for (let j = 0; j < parts.length; j++) {
+          const w = parts[j];
+          if (w.length >= 2 && !STOPWORDS.has(w)) out.push(w);
+        }
+      }
+      return out.slice(0, 180);
+    }
+
+    function fnv1a32(str, basis) {
+      let h = basis >>> 0;
+      const bytes = new TextEncoder().encode(str);
+      for (let i = 0; i < bytes.length; i++) {
+        h = Math.imul((h ^ bytes[i]) >>> 0, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    function embedQuery64d(queryText) {
+      const spec = (BUNDLE && BUNDLE.vector_projection_spec) || {
+        web_dim: 64,
+        fnv1a_offset_basis: 2166136261,
+        fnv1a_sign_basis: 16777619,
+        char_ngram_range: [3, 4]
+      };
+      const dim = spec.web_dim || 64;
+      const basis = spec.fnv1a_offset_basis || 2166136261;
+      const signBasis = spec.fnv1a_sign_basis || 16777619;
+      const vec = new Float64Array(dim);
+      const toks = tokenizeText(queryText);
+      if (!toks.length) {
+        vec[0] = 1.0;
+        return vec;
+      }
+
+      const feats = [];
+      const tf = new Map();
+      toks.forEach((t) => tf.set(t, (tf.get(t) || 0) + 1));
+      tf.forEach((cnt, tok) => {
+        const w = 1.4 * (1 + Math.log(cnt));
+        feats.push(["u:" + tok, w]);
+        const st = stemWord(tok);
+        if (st !== tok) feats.push(["s:" + st, w]);
+      });
+      for (let i = 0; i < toks.length - 1; i++) {
+        feats.push(["b:" + toks[i] + "_" + toks[i + 1], 1.15]);
+      }
+      const compact = toks.join("");
+      let emitted = 0;
+      for (let nLen = 3; nLen <= 4; nLen++) {
+        for (let p = 0; p <= compact.length - nLen && emitted < 220; p++) {
+          feats.push(["c:" + compact.slice(p, p + nLen), 0.42]);
+          emitted++;
+        }
+      }
+
+      for (let i = 0; i < feats.length; i++) {
+        const fk = feats[i][0];
+        const weight = feats[i][1];
+        const slot = fnv1a32(fk, basis) % dim;
+        const sign = (fnv1a32(fk, signBasis) % 2 === 0) ? 1.0 : -1.0;
+        vec[slot] += sign * weight;
+      }
+
+      let sq = 0;
+      for (let i = 0; i < dim; i++) sq += vec[i] * vec[i];
+      if (sq > 0) {
+        const inv = 1.0 / Math.sqrt(sq);
+        for (let i = 0; i < dim; i++) vec[i] *= inv;
+      } else {
+        vec[0] = 1.0;
+      }
+      return vec;
+    }
+
+    function cosineAffinity0to100(qVec, nodeNormVec) {
+      let dot = 0;
+      for (let i = 0; i < qVec.length; i++) dot += qVec[i] * nodeNormVec[i];
+      const c = Math.max(0, Math.min(1, dot));
+      const k = (BUNDLE && BUNDLE.vector_projection_spec && BUNDLE.vector_projection_spec.cosine_saturation_k) || 0.34;
+      return Math.min(100, Math.round((c * (1 + k) / (c + k)) * 1000) / 10);
+    }
+
+    function buildUnifiedCorpus(bundle) {
+      ALL_NODES = [];
+      NODE_BY_ID.clear();
+      ADJACENCY.clear();
+
+      function pushGroup(items, siloTabKey, displaySilo, badgeCls, swimlaneIdx) {
+        (items || []).forEach((raw) => {
+          const v = raw.vector_64d_i8 || [];
+          const normVec = new Float64Array(64);
+          let sq = 0;
+          for (let i = 0; i < 64; i++) {
+            const val = Number(v[i] || 0);
+            normVec[i] = val;
+            sq += val * val;
+          }
+          if (sq > 0) {
+            const inv = 1.0 / Math.sqrt(sq);
+            for (let i = 0; i < 64; i++) normVec[i] *= inv;
+          }
+
+          const extraStrings = [
+            raw.id,
+            raw.label,
+            raw.summary,
+            raw.repo_name,
+            raw.owner_repo,
+            raw.primary_cluster,
+            raw.signature,
+            raw.path,
+            ...(raw.headings || []),
+            ...(raw.mirrored_repos || []),
+            ...(raw.linked_repos || []),
+            ...(raw.surfaces || [])
+          ].filter(Boolean).join(" ");
+
+          const tokens = tokenizeText(extraStrings);
+          const tf = new Map();
+          tokens.forEach((tok) => {
+            tf.set(tok, (tf.get(tok) || 0) + 1);
+            const st = stemWord(tok);
+            if (st !== tok) tf.set(st, (tf.get(st) || 0) + 1);
+          });
+
+          const unified = {
+            ...raw,
+            siloTabKey,
+            displaySilo,
+            badgeCls,
+            swimlaneIdx,
+            normVec,
+            tf,
+            docLen: Math.max(1, tokens.length)
+          };
+          ALL_NODES.push(unified);
+          NODE_BY_ID.set(unified.id, unified);
+          ADJACENCY.set(unified.id, []);
+        });
+      }
+
+      pushGroup(bundle.repositories, "repos", "GitHub / Staged Repo", "green", 0);
+      pushGroup(bundle.code_graph_symbols, "symbols", "CodeGraph AST Symbol", "teal", 0);
+      pushGroup(bundle.doc_graph_sections, "docs", "DocGraph Section", "blue", 1);
+      pushGroup(bundle.drive_enterprise_vaults, "drive", "Google Drive Vault", "purple", 2);
+      pushGroup(bundle.cloud_surfaces, "cloud_signals", "Live Cloud Surface", "ink", 3);
+      pushGroup(bundle.operational_signals, "cloud_signals", "Operational Signal", "ink", 3);
+
+      // Build BM25 IDF index
+      BM25_IDF.clear();
+      const df = new Map();
+      let totalLen = 0;
+      ALL_NODES.forEach((node) => {
+        totalLen += node.docLen;
+        node.tf.forEach((_cnt, term) => {
+          df.set(term, (df.get(term) || 0) + 1);
+        });
+      });
+      AVG_DOC_LEN = totalLen / Math.max(1, ALL_NODES.length);
+      const N = ALL_NODES.length;
+      df.forEach((docFreq, term) => {
+        const idf = Math.log(1 + (N - docFreq + 0.5) / (docFreq + 0.5));
+        BM25_IDF.set(term, idf);
+      });
+
+      // Build undirected + typed adjacency for 1-hop and 2-hop graph traversal
+      (bundle.cross_layer_edges || []).forEach((e) => {
+        if (ADJACENCY.has(e.src) && ADJACENCY.has(e.dst)) {
+          ADJACENCY.get(e.src).push({ neighborId: e.dst, dir: "out", edge: e });
+          ADJACENCY.get(e.dst).push({ neighborId: e.src, dir: "in", edge: e });
+        }
+      });
+    }
+
+    function jcsCanonicalize(val) {
+      if (val === null || typeof val === "boolean") return JSON.stringify(val);
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) throw new Error("Non-finite number in JCS");
+        return Object.is(val, -0) ? "0" : JSON.stringify(val);
+      }
+      if (typeof val === "string") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(jcsCanonicalize).join(",") + "]";
+      const keys = Object.keys(val).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(val[k])).join(",") + "}";
+    }
+
+    async function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function renderProvenanceTable() {
+      const tbody = document.getElementById("provenanceTbody");
+      const stages = (BUNDLE && BUNDLE.pipeline_provenance && BUNDLE.pipeline_provenance.stages) || [];
+      tbody.innerHTML = stages.map((st) => {
+        const metricsEntries = Object.entries(st.metrics || {}).slice(0, 3)
+          .map(([k, v]) => "<div><code>" + escapeHtml(k) + ": " + escapeHtml(v) + "</code></div>").join("");
+        const toolsHtml = (st.tools || []).map((t) => "<code>" + escapeHtml(t) + "</code>").join(", ");
+        return (
+          "<tr>" +
+            "<td><strong>Stage " + st.stage_number + "</strong><br><code>" + escapeHtml(st.stage_id) + "</code></td>" +
+            "<td>" + toolsHtml + "</td>" +
+            "<td>" + metricsEntries + "</td>" +
+            "<td><span class='badge green'>" + Number(st.confidence_0_100).toFixed(1) + "%</span><br><code>" + escapeHtml(String(st.stage_sha256 || "").slice(0, 12)) + "..</code></td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function initProbes() {
+      const probes = (BUNDLE && BUNDLE.multihop_interrogatories) || [];
+      document.getElementById("probeTotalSpan").textContent = String(probes.length);
+      const sel = document.getElementById("probeSelect");
+      sel.innerHTML = "<option value='-1'>-- Choose any of " + probes.length + " Multi-Hop Probes --</option>" +
+        probes.map((p, idx) => "<option value='" + idx + "'>[" + escapeHtml(p.probe_id) + "] " + escapeHtml(p.question.slice(0, 68)) + "..</option>").join("");
+
+      const pillsBox = document.getElementById("featuredProbePills");
+      pillsBox.innerHTML = "";
+      probes.slice(0, 5).forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "probe-pill" + (idx === 0 ? " active" : "");
+        btn.setAttribute("data-probe-idx", String(idx));
+        const shortLabel = p.hop_chain && p.hop_chain[0] ? p.hop_chain[0].replace(/^CodeGraph\((.+)\)$/, "$1") : p.probe_id;
+        btn.textContent = "Probe #" + (idx + 1) + ": " + shortLabel;
+        btn.addEventListener("click", () => activateProbe(idx));
+        pillsBox.appendChild(btn);
+      });
+
+      sel.addEventListener("change", (e) => {
+        const idx = Number(e.target.value);
+        if (idx >= 0) activateProbe(idx);
+      });
+    }
+
+    function activateProbe(idx) {
+      const probes = (BUNDLE && BUNDLE.multihop_interrogatories) || [];
+      const probe = probes[idx];
+      if (!probe) return;
+      activeProbeIdx = idx;
+      activeSiloTab = "all";
+      document.querySelectorAll(".silo-tab").forEach((b) => {
+        const isAll = b.getAttribute("data-silo") === "all";
+        b.classList.toggle("active", isAll);
+        b.setAttribute("aria-selected", String(isAll));
+      });
+      document.getElementById("probeSelect").value = String(idx);
+      document.querySelectorAll(".probe-pill").forEach((b) => {
+        b.classList.toggle("active", Number(b.getAttribute("data-probe-idx")) === idx);
+      });
+      document.getElementById("queryInput").value = probe.question + " " + (probe.hop_chain || []).join(" ");
+      renderActiveProbeBanner(probe);
+      runHybridSearch();
+    }
+
+    function renderActiveProbeBanner(probe) {
+      const box = document.getElementById("activeProbeCard");
+      if (!probe) {
+        box.style.display = "none";
+        return;
+      }
+      const margin = (Number(probe.confidence_0_100) - usableFloor).toFixed(1);
+      const marginSign = Number(margin) >= 0 ? "+" + margin : margin;
+      const meetsFloor = Number(probe.confidence_0_100) >= usableFloor;
+      const chainBadges = (probe.hop_chain || []).map((hop) => "<span class='badge ink'>" + escapeHtml(hop) + "</span>").join(" <span style='font-weight:700'>&rarr;</span> ");
+      box.style.display = "block";
+      box.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.3rem'>" +
+          "<strong>" + escapeHtml(probe.question) + "</strong>" +
+          "<span class='badge " + (meetsFloor ? "green" : "amber") + "'>Probe Confidence " + Number(probe.confidence_0_100).toFixed(1) + "% (" + marginSign + "% vs " + usableFloor + "% floor)</span>" +
+        "</div>" +
+        "<div>" + escapeHtml(probe.answer) + "</div>" +
+        "<div class='hop-chain'>" + chainBadges + "</div>";
+    }
+
+    function metricBarHtml(label, val, colorHex) {
+      const clamped = Math.max(0, Math.min(100, Number(val || 0)));
+      return (
+        "<div class='metric-bar'>" +
+          "<div class='metric-head'><span>" + escapeHtml(label) + "</span><span style='color:" + colorHex + "'>" + clamped.toFixed(1) + "%</span></div>" +
+          "<div class='bar-track'><span style='width:" + clamped + "%;background:" + colorHex + "'></span></div>" +
+        "</div>"
+      );
+    }
+
+    function renderMultiSiloSvg(seedHits, hopDepth) {
+      const svg = document.getElementById("multisiloSvg");
+      const chosenIds = new Set();
+      const hopLevel = new Map();
+
+      seedHits.slice(0, 5).forEach((h) => {
+        chosenIds.add(h.node.id);
+        hopLevel.set(h.node.id, 0);
+      });
+
+      // BFS 1-hop & optional 2-hop cross-layer expansion
+      let frontier = Array.from(chosenIds);
+      for (let hop = 1; hop <= hopDepth; hop++) {
+        const nextFrontier = [];
+        for (let i = 0; i < frontier.length; i++) {
+          const neighbors = ADJACENCY.get(frontier[i]) || [];
+          for (let j = 0; j < neighbors.length; j++) {
+            const nid = neighbors[j].neighborId;
+            if (!chosenIds.has(nid) && chosenIds.size < 14) {
+              chosenIds.add(nid);
+              hopLevel.set(nid, hop);
+              nextFrontier.push(nid);
+            }
+          }
+        }
+        frontier = nextFrontier;
+      }
+
+      // Ensure at least 1 representative per swimlane when available in top corpus so cross-silo topology is always legible
+      if (activeSiloTab === "all" && chosenIds.size < 14) {
+        [1, 2, 3].forEach((lane) => {
+          const hasLane = Array.from(chosenIds).some((id) => NODE_BY_ID.get(id).swimlaneIdx === lane);
+          if (!hasLane) {
+            const candidate = ALL_NODES.find((n) => n.swimlaneIdx === lane && (ADJACENCY.get(n.id) || []).length > 0);
+            if (candidate && chosenIds.size < 14) {
+              chosenIds.add(candidate.id);
+              hopLevel.set(candidate.id, 2);
+            }
+          }
+        });
+      }
+
+      const subEdges = [];
+      (BUNDLE.cross_layer_edges || []).forEach((e) => {
+        if (chosenIds.has(e.src) && chosenIds.has(e.dst)) {
+          subEdges.push(e);
+        }
+      });
+
+      // Group nodes by swimlane (0..3)
+      const lanes = [
+        { title: "CODEGRAPH (REPOS & AST)", y: 54, color: "#006951", nodes: [] },
+        { title: "DOCGRAPH (SECTIONS & TABLES)", y: 138, color: "#1d4ed8", nodes: [] },
+        { title: "GOOGLE DRIVE ENTERPRISE ATLAS", y: 222, color: "#6d28d9", nodes: [] },
+        { title: "LIVE CLOUD & OPERATIONAL SIGNALS", y: 306, color: "#112f34", nodes: [] }
+      ];
+
+      Array.from(chosenIds).forEach((id) => {
+        const node = NODE_BY_ID.get(id);
+        if (node) lanes[node.swimlaneIdx].nodes.push(node);
+      });
+
+      const coords = new Map();
+      const parts = [];
+      parts.push(
+        "<defs>" +
+          "<marker id='msArrow' viewBox='0 0 10 10' refX='8.5' refY='5' markerWidth='5.5' markerHeight='5.5' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#475f61'/></marker>" +
+          "<marker id='msContend' viewBox='0 0 10 10' refX='8.5' refY='5' markerWidth='5.5' markerHeight='5.5' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#8f231c'/></marker>" +
+        "</defs>"
+      );
+
+      lanes.forEach((ln) => {
+        parts.push("<rect x='10' y='" + (ln.y - 36) + "' width='520' height='72' rx='6' fill='#ffffff' opacity='0.78' stroke='#d7e0da'/>");
+        parts.push("<text x='18' y='" + (ln.y - 22) + "' font-size='8.8' font-weight='700' fill='" + ln.color + "' font-family='ui-monospace,monospace'>" + ln.title + "</text>");
+        const count = ln.nodes.length;
+        ln.nodes.forEach((n, idx) => {
+          const step = 490 / Math.max(1, count);
+          const cx = 25 + step * (idx + 0.5);
+          const cy = ln.y + 4;
+          coords.set(n.id, { x: cx, y: cy, laneColor: ln.color, node: n });
+        });
+      });
+
+      subEdges.forEach((e) => {
+        const a = coords.get(e.src);
+        const b = coords.get(e.dst);
+        if (!a || !b) return;
+        const isContention = e.type === "overlaps_scope_contention" || Number(e.contention_0_100) >= 40;
+        const stroke = isContention ? "#8f231c" : "#5a7670";
+        const dash = isContention ? " stroke-dasharray='4,3'" : "";
+        const marker = isContention ? "url(#msContend)" : "url(#msArrow)";
+        parts.push("<line x1='" + a.x.toFixed(1) + "' y1='" + a.y.toFixed(1) + "' x2='" + b.x.toFixed(1) + "' y2='" + b.y.toFixed(1) + "' stroke='" + stroke + "' stroke-width='1.5' opacity='0.82'" + dash + " marker-end='" + marker + "'/>");
+      });
+
+      coords.forEach((info, id) => {
+        const n = info.node;
+        const usable = Number(n.confidence_0_100) >= usableFloor;
+        const ring = usable ? info.laneColor : "#8a5200";
+        const dash = usable ? "" : " stroke-dasharray='3,2'";
+        const fill = focusedNodeId === id ? "#e7f6f1" : (usable ? "#ffffff" : "#fff6e5");
+        const shortLbl = n.label.replace(/^packages\//, "").slice(0, 17);
+        parts.push("<g class='ms-node' data-node-id='" + escapeHtml(id) + "' style='cursor:pointer'>");
+        parts.push("<circle cx='" + info.x.toFixed(1) + "' cy='" + info.y.toFixed(1) + "' r='14' fill='" + fill + "' stroke='" + ring + "' stroke-width='2.3'" + dash + "/>");
+        parts.push("<text x='" + info.x.toFixed(1) + "' y='" + (info.y + 3).toFixed(1) + "' text-anchor='middle' font-size='8.4' font-weight='700' fill='#112f34' font-family='ui-monospace,monospace'>" + Math.round(n.confidence_0_100) + "%</text>");
+        parts.push("<text x='" + info.x.toFixed(1) + "' y='" + (info.y + 25).toFixed(1) + "' text-anchor='middle' font-size='8.3' font-weight='600' fill='#112f34' font-family='ui-monospace,monospace'>" + escapeHtml(shortLbl) + "</text>");
+        parts.push("</g>");
+      });
+
+      svg.innerHTML = parts.join("");
+      document.getElementById("graphMetaBadge").textContent = coords.size + " NODES · " + subEdges.length + " EDGES";
+
+      svg.querySelectorAll(".ms-node").forEach((g) => {
+        g.addEventListener("click", () => {
+          focusedNodeId = g.getAttribute("data-node-id");
+          runHybridSearch();
+        });
+      });
+
+      const edgeListEl = document.getElementById("traversedEdgesList");
+      if (!subEdges.length) {
+        edgeListEl.innerHTML = "<div style='color:var(--muted)'>Select All Silos or 2-Hop traversal to inspect cross-silo edges across seeds.</div>";
+      } else {
+        edgeListEl.innerHTML = subEdges.slice(0, 10).map((e) => {
+          const srcNode = NODE_BY_ID.get(e.src);
+          const dstNode = NODE_BY_ID.get(e.dst);
+          const bCls = e.type === "overlaps_scope_contention" ? "amber" : "teal";
+          return (
+            "<div class='edge-line'>" +
+              "<code>" + escapeHtml(srcNode ? srcNode.label : e.src) + " &rarr; [" + escapeHtml(e.type) + "] &rarr; " + escapeHtml(dstNode ? dstNode.label : e.dst) + "</code>" +
+              "<span class='badge " + bCls + "'>" + Number(e.confidence_0_100).toFixed(0) + "%</span>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      return { renderedNodes: coords.size, renderedEdges: subEdges.length };
+    }
+
+    async function runHybridSearch() {
+      if (!BUNDLE) return;
+      const query = document.getElementById("queryInput").value.trim();
+      const hopDepth = Number(document.getElementById("hopDepthSelect").value || 2);
+
+      // Global usable vs retained counts across all 450 nodes
+      const globalUsable = ALL_NODES.filter((n) => Number(n.confidence_0_100) >= usableFloor).length;
+      const globalRetained = ALL_NODES.length - globalUsable;
+      document.getElementById("kpiTotalNodes").textContent = String(ALL_NODES.length);
+      document.getElementById("kpiUsableNodes").textContent = String(globalUsable);
+      document.getElementById("kpiRetainedNodes").textContent = String(globalRetained);
+      document.getElementById("kpiFloorInline").textContent = String(usableFloor);
+      document.getElementById("kpiFloorInline2").textContent = String(usableFloor);
+      document.getElementById("floorReadout").textContent = usableFloor + "%";
+
+      const siloPool = activeSiloTab === "all"
+        ? ALL_NODES
+        : ALL_NODES.filter((n) => n.siloTabKey === activeSiloTab);
+      const siloUsableCount = siloPool.filter((n) => Number(n.confidence_0_100) >= usableFloor).length;
+      const siloRetainedCount = siloPool.length - siloUsableCount;
+      document.getElementById("siloPartitionReadout").textContent =
+        "Active silo (" + activeSiloTab + "): " + siloUsableCount + " usable nodes (>= " + usableFloor + "%) | " +
+        siloRetainedCount + " manifold-retained nodes (< " + usableFloor + "%).";
+
+      // Update active probe margin if banner is visible
+      const probes = BUNDLE.multihop_interrogatories || [];
+      if (activeProbeIdx >= 0 && probes[activeProbeIdx] && document.getElementById("activeProbeCard").style.display !== "none") {
+        renderActiveProbeBanner(probes[activeProbeIdx]);
+      }
+
+      const qVec = embedQuery64d(query);
+      const qTokens = Array.from(new Set(tokenizeText(query).flatMap((t) => {
+        const st = stemWord(t);
+        return st !== t ? [t, st] : [t];
+      })));
+
+      const k1 = 1.5;
+      const bParam = 0.75;
+      let maxRawBm25 = 0.0001;
+
+      const scored = siloPool.map((node) => {
+        const vecCos = cosineAffinity0to100(qVec, node.normVec);
+        let rawBm25 = 0;
+        for (let i = 0; i < qTokens.length; i++) {
+          const term = qTokens[i];
+          const tf = node.tf.get(term) || 0;
+          if (tf > 0) {
+            const idf = BM25_IDF.get(term) || 0.5;
+            const denom = tf + k1 * (1 - bParam + bParam * (node.docLen / AVG_DOC_LEN));
+            rawBm25 += idf * ((tf * (k1 + 1)) / denom);
+          }
+        }
+        if (rawBm25 > maxRawBm25) maxRawBm25 = rawBm25;
+        return { node, vecCos, rawBm25, bm25Pct: 0, vecRank: 0, bm25Rank: 0, rrfScore: 0 };
+      });
+
+      scored.forEach((item) => {
+        item.bm25Pct = query ? Math.min(100, Math.round((item.rawBm25 / maxRawBm25) * 1000) / 10) : 0;
+      });
+
+      const byVec = [...scored].sort((a, b) => b.vecCos - a.vecCos || b.node.confidence_0_100 - a.node.confidence_0_100);
+      byVec.forEach((it, idx) => { it.vecRank = idx + 1; });
+
+      const byBm25 = [...scored].sort((a, b) => b.rawBm25 - a.rawBm25 || b.node.confidence_0_100 - a.node.confidence_0_100);
+      byBm25.forEach((it, idx) => { it.bm25Rank = idx + 1; });
+
+      scored.forEach((it) => {
+        const rrf = (1 / (60 + it.vecRank)) + (1 / (60 + it.bm25Rank));
+        const prior = (Number(it.node.confidence_0_100) / 100) * 0.0045;
+        const focusBoost = (focusedNodeId && it.node.id === focusedNodeId) ? 0.25 : 0;
+        it.rrfScore = rrf + prior + focusBoost;
+      });
+
+      const filtered = showBelowFloor
+        ? scored
+        : scored.filter((it) => Number(it.node.confidence_0_100) >= usableFloor);
+
+      filtered.sort((a, b) => b.rrfScore - a.rrfScore);
+
+      document.getElementById("resultsMetaBadge").textContent =
+        filtered.length + " RANKED (" + siloUsableCount + " >= " + usableFloor + "%)";
+
+      const container = document.getElementById("hitsContainer");
+      const topShown = filtered.slice(0, 10);
+      if (!topShown.length) {
+        container.innerHTML = "<div class='hit-card below-floor'><strong>0 nodes at or above " + usableFloor + "% in this silo.</strong> Lower the Usable Confidence Floor slider or enable manifold-retained nodes above.</div>";
+      } else {
+        container.innerHTML = topShown.map((it) => {
+          const n = it.node;
+          const isBelow = Number(n.confidence_0_100) < usableFloor;
+          const isFocused = focusedNodeId === n.id;
+          const linkHtml = n.url
+            ? " &middot; <a href='" + escapeHtml(n.url) + "' target='_blank' rel='noopener'>Open Surface</a>"
+            : "";
+          return (
+            "<article class='hit-card" + (isBelow ? " below-floor" : "") + (isFocused ? " focused" : "") + "'>" +
+              "<div class='hit-top'>" +
+                "<div>" +
+                  "<span class='badge " + n.badgeCls + "'>" + escapeHtml(n.displaySilo) + "</span> " +
+                  (isBelow
+                    ? "<span class='badge amber'>MANIFOLD-RETAINED (&lt; " + usableFloor + "%)</span>"
+                    : "<span class='badge green'>USABLE (&ge; " + usableFloor + "%)</span>") +
+                "</div>" +
+                "<code style='font-size:.74rem;color:var(--muted)'>RRF " + (it.rrfScore * 100).toFixed(2) + "</code>" +
+              "</div>" +
+              "<div class='hit-title'>" + escapeHtml(n.label) + linkHtml + "</div>" +
+              "<div class='hit-summary'>" + escapeHtml((n.summary || "").slice(0, 175)) + "</div>" +
+              "<div class='bars-grid'>" +
+                metricBarHtml("Confidence", n.confidence_0_100, isBelow ? "#8a5200" : "#006951") +
+                metricBarHtml("Signal Strength", n.signal_strength_0_100, "#0e7490") +
+                metricBarHtml("Freshness", n.freshness_0_100, "#2b7a4b") +
+                metricBarHtml("Vector Cosine", it.vecCos, "#1d4ed8") +
+                metricBarHtml("BM25", it.bm25Pct, "#6d28d9") +
+                metricBarHtml("Contention", n.contention_0_100, "#97431d") +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+      }
+
+      const graphStats = renderMultiSiloSvg(topShown.length ? topShown : scored.slice(0, 5), hopDepth);
+
+      const receiptPayload = {
+        schema_id: "teleion.multitool_org_brain_query_receipt.v1",
+        bundle_schema_id: BUNDLE.schema_id,
+        query,
+        active_silo_filter: activeSiloTab,
+        usable_confidence_floor_0_100: usableFloor,
+        include_below_floor_retained: showBelowFloor,
+        corpus_total_nodes: ALL_NODES.length,
+        corpus_usable_nodes_ge_floor: globalUsable,
+        corpus_manifold_retained_lt_floor: globalRetained,
+        silo_ranked_count: filtered.length,
+        graph_hop_depth: hopDepth,
+        svg_rendered_nodes: graphStats.renderedNodes,
+        svg_rendered_edges: graphStats.renderedEdges,
+        top_hits: topShown.slice(0, 5).map((it) => ({
+          id: it.node.id,
+          silo: it.node.silo,
+          confidence_0_100: Number(it.node.confidence_0_100),
+          vector_cosine_0_100: it.vecCos,
+          bm25_0_100: it.bm25Pct,
+          rrf_score: Number((it.rrfScore * 100).toFixed(4))
+        }))
+      };
+
+      const canonical = jcsCanonicalize(receiptPayload);
+      const digest = await sha256Hex(canonical);
+      const fullDoc = { ...receiptPayload, query_receipt_jcs_sha256: digest };
+      latestReceiptText = JSON.stringify(fullDoc, null, 2);
+      document.getElementById("queryReceiptHash").textContent = digest;
+      document.getElementById("queryReceiptPre").textContent = latestReceiptText;
+    }
+
+    document.getElementById("confidenceFloorSlider").addEventListener("input", (e) => {
+      usableFloor = Number(e.target.value);
+      runHybridSearch();
+    });
+
+    document.getElementById("resetFloorBtn").addEventListener("click", () => {
+      usableFloor = 70;
+      document.getElementById("confidenceFloorSlider").value = "70";
+      runHybridSearch();
+    });
+
+    document.getElementById("showBelowFloorChk").addEventListener("change", (e) => {
+      showBelowFloor = Boolean(e.target.checked);
+      runHybridSearch();
+    });
+
+    document.querySelectorAll(".silo-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSiloTab = btn.getAttribute("data-silo") || "all";
+        focusedNodeId = null;
+        document.querySelectorAll(".silo-tab").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        runHybridSearch();
+      });
+    });
+
+    document.getElementById("runQueryBtn").addEventListener("click", () => {
+      focusedNodeId = null;
+      runHybridSearch();
+    });
+
+    document.getElementById("queryInput").addEventListener("input", () => {
+      focusedNodeId = null;
+      runHybridSearch();
+    });
+
+    document.getElementById("hopDepthSelect").addEventListener("change", () => runHybridSearch());
+
+    document.getElementById("downloadReceiptBtn").addEventListener("click", () => {
+      const blob = new Blob([latestReceiptText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "teleion-multisilo-query-receipt-floor-" + usableFloor + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("copyCliBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyCliBtn");
+      const txt = document.getElementById("cliSnippetPre").textContent;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+        }
+        btn.textContent = "Copied CLI";
+        setTimeout(() => { btn.textContent = "Copy CLI"; }, 1500);
+      } catch (_err) {
+        btn.textContent = "Copy CLI";
+      }
+    });
+
+    async function boot() {
+      const resp = await fetch("./teleion_multisilo_bundle.json");
+      BUNDLE = await resp.json();
+      usableFloor = Math.round(Number(BUNDLE.default_usable_confidence_0_100 || 70));
+      document.getElementById("confidenceFloorSlider").value = String(usableFloor);
+      buildUnifiedCorpus(BUNDLE);
+      document.getElementById("kpiTotalEdges").textContent = String((BUNDLE.cross_layer_edges || []).length);
+      if (BUNDLE.summary) {
+        document.getElementById("kpiFullDbSub").textContent =
+          "Slice of " + BUNDLE.summary.total_sqlite_nodes.toLocaleString() + " 384-d SQLite nodes & " +
+          BUNDLE.summary.total_sqlite_edges.toLocaleString() + " edges";
+      }
+      renderProvenanceTable();
+      initProbes();
+      activateProbe(0);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
