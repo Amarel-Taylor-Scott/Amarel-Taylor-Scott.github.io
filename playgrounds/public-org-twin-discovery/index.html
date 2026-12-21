@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Organizational Brain Preview &amp; Discovery Pool | Teleion Labs</title>
+  <meta name="description" content="Preview a skeletal organizational brain built from public business information, inspect 0-100 confidence across six dimensions, preserve competing addresses, and explore next discovery questions locally in your browser.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/public-org-twin-discovery/">
+  <meta property="og:title" content="Organizational Brain Preview &amp; Discovery Pool | Teleion Labs">
+  <meta property="og:description" content="Preview discovered entities, relationships, 0-100 confidence dimensions, and next business questions locally in your browser.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/public-org-twin-discovery/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *{box-sizing:border-box}
+    html,body{max-width:100%;overflow-x:hidden}
+    :root{
+      --canvas:#f5f2ea;
+      --paper:#ffffff;
+      --ink:#102e31;
+      --muted:#475e60;
+      --line:#c4c9bc;
+      --pine:#07584a;
+      --mint:#e2f0e9;
+      --focus:#a53416
+    }
+    body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 Arial,"Helvetica Neue",sans-serif}
+    header,main,footer{width:min(880px,92%);margin:auto}
+    header{padding:1.25rem 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
+    .brand{font-weight:700;text-decoration:none;color:var(--ink);font-size:1.05rem}
+    nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.92rem}
+    a{color:var(--pine);text-underline-offset:3px}
+    a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    main{padding:2.2rem 0 2.6rem;display:grid;gap:1.35rem}
+    h1{font:400 clamp(2rem,4vw,2.75rem)/1.12 Georgia,"Times New Roman",serif;margin:0 0 .45rem}
+    h2{font:400 1.22rem/1.25 Georgia,"Times New Roman",serif;margin:0 0 .7rem}
+    .lead{color:var(--muted);max-width:60ch;margin:0}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.25rem}
+    .controls{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+    select,input,button{font:inherit;font-size:.94rem;min-height:44px;border-radius:999px;padding:.55rem 1rem;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+    input{border-radius:999px;flex:1 1 230px}
+    button.primary{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:600;cursor:pointer}
+    button.chip{background:var(--canvas);cursor:pointer}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.85rem;margin-top:1rem}
+    .kpi{background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:.95rem}
+    .kpi-num{font:400 2rem/1.1 Georgia,"Times New Roman",serif;display:block}
+    .kpi-lbl{color:var(--muted);font-size:.88rem}
+    .list{display:grid;gap:.55rem;margin:0;padding:0;list-style:none}
+    .row-item{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.7rem .9rem;background:var(--canvas);border-radius:10px;font-size:.93rem}
+    .badge{background:var(--mint);color:var(--pine);font-weight:700;padding:.2rem .6rem;border-radius:999px;white-space:nowrap;font-size:.85rem}
+    .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.65rem}
+    .axis{padding:.65rem .85rem;background:var(--canvas);border-radius:10px;font-size:.88rem}
+    .bar{height:7px;background:#dfe4d8;border-radius:999px;overflow:hidden;margin-top:.35rem}
+    .bar > span{display:block;height:100%;background:var(--pine)}
+    footer{padding:1.25rem 0 2rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;font-size:.9rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://teleionlabs.com/">Teleion Labs</a>
+    <nav aria-label="Primary">
+      <a href="/playgrounds/">Playgrounds</a>
+      <a href="https://app.teleionlabs.com/org-brain">Organizational Brain</a>
+      <a href="https://app.teleionlabs.com/openapi">API</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section>
+      <h1>Organizational Brain Preview</h1>
+      <p class="lead">Select a public business twin or enter a company domain to preview discovered entities, confidence scores, competing records, and next questions.</p>
+    </section>
+
+    <section class="card" aria-label="Preview controls">
+      <div class="controls">
+        <label for="presetSelect" style="font-weight:600">Business sample</label>
+        <select id="presetSelect">
+          <option value="ko_hvac">KO HVAC (Kingston, PA - Heating &amp; Cooling)</option>
+          <option value="smurl_hvac">Smurl HVAC (Scranton, PA - Commercial &amp; Residential)</option>
+          <option value="angel_hvac">Angel Heating &amp; Cooling (Philadelphia Area, PA)</option>
+          <option value="rohrers">Rohrer's Concrete &amp; Quarry (Lititz, PA)</option>
+          <option value="petersheim">Petersheim Water Well Drilling (Morgantown, PA)</option>
+          <option value="phoenix">Phoenix Courier &amp; Freight (Central PA)</option>
+        </select>
+        <input id="customName" type="text" placeholder="Optional custom business or domain" aria-label="Custom business or domain">
+        <button id="runBtn" class="primary" type="button">Build preview</button>
+      </div>
+
+      <div class="kpis" aria-live="polite">
+        <div class="kpi"><span id="kpiEntities" class="kpi-num">28</span><span class="kpi-lbl">Entities</span></div>
+        <div class="kpi"><span id="kpiEdges" class="kpi-num">27</span><span class="kpi-lbl">Relationships</span></div>
+        <div class="kpi"><span id="kpiConf" class="kpi-num">91.9%</span><span class="kpi-lbl">Average confidence</span></div>
+        <div class="kpi"><span id="kpiQuestions" class="kpi-num">17</span><span class="kpi-lbl">Next questions</span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="assertionsTitle">
+      <h2 id="assertionsTitle">Discovered Knowledge (0-100 Confidence)</h2>
+      <ul id="assertionsList" class="list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="axesTitle">
+      <h2 id="axesTitle">Six-Dimension Uncertainty Breakdown</h2>
+      <div id="axesGrid" class="axes"></div>
+    </section>
+
+    <section class="card" aria-labelledby="questionsTitle">
+      <h2 id="questionsTitle">Recommended Next Questions</h2>
+      <ul id="questionsList" class="list"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Runs locally in your browser. Zero uploads.</span>
+    <nav aria-label="Footer">
+      <a href="https://app.teleionlabs.com/org-brain">Open live product</a>
+      <a href="https://app.teleionlabs.com/openapi">API reference</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">GitHub</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      var SAMPLES = {
+        ko_hvac: {
+          entities: 28, edges: 27, conf: "91.9%", questionsCount: 17,
+          assertions: [
+            { text: "PA contractor registration PA169105 and EPA 608 certification on public site", score: 92 },
+            { text: "$99 diagnostic service and flat-rate repair pricing published", score: 88 },
+            { text: "Customer financing offered through Wells Fargo and Synchrony", score: 92 },
+            { text: "WordPress + ServiceTitan + Housecall Pro scheduling widgets detected", score: 96 },
+            { text: "Competing addresses preserved: Kingston operating office vs registered filing address", score: 78 }
+          ],
+          axes: [
+            ["Assertion confidence", 92], ["Source authority", 90], ["Information freshness", 91],
+            ["Independent corroboration", 84], ["Entity resolution", 95], ["Operational relevance", 96]
+          ],
+          questions: [
+            { text: "Connect accounting software (QuickBooks or spreadsheets) to reconcile financed invoices", priority: "96/100" },
+            { text: "Verify flat-rate repair pricebook revisions against recent technician work orders", priority: "91/100" },
+            { text: "Confirm active expiration dates for general liability insurance and PA169105", priority: "89/100" }
+          ]
+        },
+        smurl_hvac: {
+          entities: 14, edges: 13, conf: "89.0%", questionsCount: 15,
+          assertions: [
+            { text: "Mitsubishi and Rheem equipment installation and preventative maintenance", score: 89 },
+            { text: "Customer financing available via Synchrony across residential and commercial jobs", score: 86 },
+            { text: "Squarespace web platform with multi-location Scranton territory coverage", score: 94 }
+          ],
+          axes: [
+            ["Assertion confidence", 89], ["Source authority", 88], ["Information freshness", 90],
+            ["Independent corroboration", 80], ["Entity resolution", 92], ["Operational relevance", 94]
+          ],
+          questions: [
+            { text: "Link manufacturer warranty registrations (Mitsubishi, Rheem) to installed customer serials", priority: "94/100" },
+            { text: "Identify dispatch calendar and branch assignment rules across Scranton locations", priority: "90/100" },
+            { text: "Connect accounting system to track preventative maintenance agreement renewals", priority: "87/100" }
+          ]
+        },
+        angel_hvac: {
+          entities: 49, edges: 48, conf: "87.6%", questionsCount: 14,
+          assertions: [
+            { text: "PA contractor registration PA037522 and multi-county Philadelphia service area", score: 90 },
+            { text: "Virtual estimates, same-day emergency dispatch, and maintenance plans", score: 86 },
+            { text: "WordPress website with online quote intake and multiple payment options", score: 91 }
+          ],
+          axes: [
+            ["Assertion confidence", 88], ["Source authority", 87], ["Information freshness", 89],
+            ["Independent corroboration", 82], ["Entity resolution", 93], ["Operational relevance", 94]
+          ],
+          questions: [
+            { text: "Compare virtual estimate quotes against final completed job margins after labor and parts", priority: "95/100" },
+            { text: "Verify warranty terms and active standing for contractor registration PA037522", priority: "90/100" },
+            { text: "Reconcile card, check, and financed payments against open customer invoices", priority: "88/100" }
+          ]
+        },
+        rohrers: {
+          entities: 23, edges: 22, conf: "90.5%", questionsCount: 14,
+          assertions: [
+            { text: "Ready-mix concrete, crushed limestone quarry, sand, aggregate, and dump-truck hauling (since 1886)", score: 93 },
+            { text: "WordPress + HubSpot + Cloudflare web stack with 24/7 dispatch cues", score: 95 },
+            { text: "Competing addresses preserved: quarry scale house vs billing office", score: 81 }
+          ],
+          axes: [
+            ["Assertion confidence", 91], ["Source authority", 92], ["Information freshness", 88],
+            ["Independent corroboration", 85], ["Entity resolution", 94], ["Operational relevance", 93]
+          ],
+          questions: [
+            { text: "Link quarry scale tickets and concrete batch logs to customer job-costing invoices", priority: "95/100" },
+            { text: "Check fleet DOT maintenance intervals across tri-axle and ready-mix trucks", priority: "91/100" },
+            { text: "Verify active PennDOT aggregate certifications and environmental quarry permits", priority: "89/100" }
+          ]
+        },
+        petersheim: {
+          entities: 34, edges: 33, conf: "90.6%", questionsCount: 16,
+          assertions: [
+            { text: "Water well drilling, geothermal boring, and water treatment systems (PAHIC 178737, since 1916)", score: 92 },
+            { text: "Free estimates and customer financing options published", score: 87 },
+            { text: "WordPress + HubSpot intake forms detected", score: 94 }
+          ],
+          axes: [
+            ["Assertion confidence", 91], ["Source authority", 90], ["Information freshness", 89],
+            ["Independent corroboration", 84], ["Entity resolution", 93], ["Operational relevance", 94]
+          ],
+          questions: [
+            { text: "Link DCNR geological well-log depth records and township permits to customer properties", priority: "95/100" },
+            { text: "Track drilling rig maintenance hours and pump warranty coverage windows", priority: "90/100" },
+            { text: "Connect accounting system to reconcile deposit schedules on multi-day drilling jobs", priority: "87/100" }
+          ]
+        },
+        phoenix: {
+          entities: 18, edges: 24, conf: "91.0%", questionsCount: 14,
+          assertions: [
+            { text: "24/7 immediate pickup, local courier delivery, and palletized freight across Central PA", score: 91 },
+            { text: "Lancaster, York, and Harrisburg route territory discovered", score: 90 },
+            { text: "Proof-of-delivery and commercial fleet insurance workflows inferred (status: unknown until connected)", score: 72 }
+          ],
+          axes: [
+            ["Assertion confidence", 91], ["Source authority", 88], ["Information freshness", 92],
+            ["Independent corroboration", 81], ["Entity resolution", 94], ["Operational relevance", 95]
+          ],
+          questions: [
+            { text: "Connect dispatch logs and signed proof-of-delivery receipts to open freight invoices", priority: "96/100" },
+            { text: "Check commercial fleet insurance certificates and vehicle inspection renewal dates", priority: "91/100" },
+            { text: "Compare per-mile fuel and driver costs across recurring customer delivery routes", priority: "88/100" }
+          ]
+        }
+      };
+
+      var presetEl = document.getElementById("presetSelect");
+      var customEl = document.getElementById("customName");
+      var runBtn = document.getElementById("runBtn");
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function render() {
+        var d = SAMPLES[presetEl.value] || SAMPLES.ko_hvac;
+        var custom = customEl.value.trim();
+        document.getElementById("kpiEntities").textContent = String(d.entities);
+        document.getElementById("kpiEdges").textContent = String(d.edges);
+        document.getElementById("kpiConf").textContent = d.conf;
+        document.getElementById("kpiQuestions").textContent = String(d.questionsCount);
+
+        var items = d.assertions.slice();
+        if (custom) {
+          items.unshift({ text: "Custom target queued for public-footprint discovery: " + custom, score: 85 });
+        }
+        document.getElementById("assertionsList").innerHTML = items.map(function (a) {
+          return '<li class="row-item"><span>' + esc(a.text) + '</span><span class="badge">' + a.score + '%</span></li>';
+        }).join("");
+
+        document.getElementById("axesGrid").innerHTML = d.axes.map(function (ax) {
+          return '<div class="axis"><div style="display:flex;justify-content:space-between"><strong>' + esc(ax[0]) + '</strong><span>' + ax[1] + '/100</span></div><div class="bar"><span style="width:' + ax[1] + '%"></span></div></div>';
+        }).join("");
+
+        document.getElementById("questionsList").innerHTML = d.questions.map(function (q) {
+          return '<li class="row-item"><span>' + esc(q.text) + '</span><span class="badge">Priority ' + esc(q.priority) + '</span></li>';
+        }).join("");
+      }
+
+      presetEl.addEventListener("change", render);
+      runBtn.addEventListener("click", render);
+      render();
+    })();
+  </script>
+</body>
+</html>
