@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bi-Temporal Episode, Structured Table &amp; Cross-Span Contention Extractor Lab | Teleion Labs Playground</title>
+  <meta name="description" content="Zero-upload browser-native bi-temporal episode, Markdown and CSV table parser, typed entity extractor (duration_sla, currency_amount, metric_threshold, iso_date), point-in-time supersession evaluator, and WebCrypto RFC 8785 JCS SHA-256 receipt verifier.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/bitemporal-contention-extractor-lab/">
+  <meta property="og:title" content="Bi-Temporal Episode, Table &amp; Cross-Span Contention Extractor Lab | Teleion Labs">
+  <meta property="og:description" content="Parse Markdown and CSV tables into bi-temporal 0-100 provenance atoms, evaluate point-in-time supersession, and inspect governs_threshold and contradicts_threshold graphs offline.">
+  <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/bitemporal-contention-extractor-lab/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --paper:#fbfaf6;
+      --ink:#112f34;
+      --muted:#475f61;
+      --border:#ced8d1;
+      --green:#006951;
+      --teal:#0e7490;
+      --tan:#f0eee4;
+      --rust:#97431d;
+      --amber:#8a5200;
+      --amber-bg:#fff6e5;
+      --red:#8f231c;
+      --red-bg:#fdeeed;
+      --ok-bg:#e7f6f1;
+      --white:#fff
+    }
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1180px,92%);margin:auto}
+    header{padding:1.15rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.85rem}
+    nav{display:flex;gap:.95rem;flex-wrap:wrap;font-size:.91rem}
+    a{color:var(--green);text-underline-offset:3px}
+    a:hover{color:var(--rust)}
+    main{padding:1.85rem 0 2.5rem}
+    h1{font:400 clamp(1.75rem,3.4vw,2.55rem)/1.13 Georgia,serif;margin:0 0 .55rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+    h2{font:400 1.26rem/1.25 Georgia,serif;margin:0 0 .55rem;overflow-wrap:anywhere}
+    h3{font:600 .94rem/1.3 system-ui,sans-serif;margin:0 0 .25rem;overflow-wrap:anywhere}
+    code{overflow-wrap:anywhere;word-break:break-word}
+    .lead{color:var(--muted);max-width:80ch;margin:0 0 1.2rem}
+    button,select,input[type="date"],input[type="text"],.cta-btn{
+      font:inherit;
+      font-size:.85rem;
+      border-radius:6px;
+      padding:.45rem .75rem;
+      border:1px solid #80958b;
+      background:var(--white);
+      color:var(--ink);
+      min-height:38px;
+      min-width:0;
+      max-width:100%
+    }
+    button,.cta-btn{cursor:pointer}
+    button.primary,.cta-btn{
+      background:var(--green);
+      border-color:var(--green);
+      color:#fff;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      white-space:normal;
+      text-align:center
+    }
+    button.secondary,.cta-btn.secondary{
+      background:var(--white);
+      border-color:var(--green);
+      color:var(--green);
+      font-weight:600
+    }
+    button.ink-btn,.cta-btn.ink-btn{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    button.warn{
+      background:var(--amber-bg);
+      border-color:#d19b38;
+      color:var(--amber);
+      font-weight:600
+    }
+    button.preset-pill.active{
+      background:var(--ink);
+      border-color:var(--ink);
+      color:#fff;
+      font-weight:600
+    }
+    .control-bar{
+      display:flex;
+      gap:.55rem;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:1rem;
+      padding:.75rem .9rem;
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:8px
+    }
+    .time-bar{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:.8rem;
+      align-items:center;
+      margin-bottom:1.15rem;
+      padding:.8rem .95rem;
+      background:var(--tan);
+      border:1px solid var(--border);
+      border-radius:8px
+    }
+    @media (max-width:760px){.time-bar{grid-template-columns:minmax(0,1fr)}}
+    input[type="range"]{width:100%;accent-color:var(--green);margin:0;cursor:pointer}
+    .layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.15rem;align-items:start}
+    @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.08rem;min-width:0;max-width:100%}
+    .ep-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}
+    .ep-tab{
+      flex:1 1 180px;
+      text-align:left;
+      padding:.5rem .7rem;
+      border-radius:6px;
+      border:1px solid var(--border);
+      background:#faf9f4;
+      font-size:.81rem;
+      line-height:1.32;
+      min-width:0
+    }
+    .ep-tab.active{background:var(--ok-bg);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+    .ep-tab strong{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;overflow-wrap:anywhere}
+    .ep-tab span{display:block;color:var(--muted);font-size:.74rem;margin-top:.12rem}
+    .meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:.65rem}
+    @media (max-width:620px){.meta-grid{grid-template-columns:minmax(0,1fr)}}
+    .meta-field{display:flex;flex-direction:column;gap:.18rem;font-size:.77rem;font-weight:600;color:var(--muted);min-width:0}
+    .meta-field input{width:100%;font-size:.81rem;padding:.38rem .55rem;min-height:34px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .editor-area{
+      width:100%;
+      min-height:215px;
+      padding:.75rem;
+      border:1px solid #8fa399;
+      border-radius:7px;
+      background:#fcfcfa;
+      color:var(--ink);
+      font:12.5px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;
+      resize:vertical;
+      max-width:100%
+    }
+    .editor-area:focus{outline:2px solid var(--green);outline-offset:1px}
+    .table-preview-wrap{margin-top:.8rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;padding:.7rem .8rem;overflow-x:auto;min-width:0;max-width:100%}
+    table.parsed-tbl{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.79rem}
+    table.parsed-tbl th,table.parsed-tbl td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--border);overflow-wrap:anywhere;word-break:break-word}
+    table.parsed-tbl th{background:var(--tan);font-weight:700;color:var(--ink)}
+    .badge{display:inline-block;padding:.15rem .48rem;border-radius:4px;font:700 .7rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
+    .badge.green{background:var(--green);color:#fff}
+    .badge.amber{background:var(--amber);color:#fff}
+    .badge.red{background:var(--red);color:#fff}
+    .badge.teal{background:var(--teal);color:#fff}
+    .badge.muted{background:#667b7d;color:#fff}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.52rem;margin-bottom:.85rem}
+    @media (max-width:640px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .kpi-box{padding:.62rem .72rem;border-radius:7px;background:var(--tan);border:1px solid var(--border);min-width:0}
+    .kpi-label{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+    .kpi-val{font:700 1.42rem/1.15 Georgia,serif;margin-top:.14rem}
+    .bar{height:6px;background:#dfe7e2;border-radius:4px;overflow:hidden;margin-top:.3rem}
+    .bar > span{display:block;height:100%;background:var(--green)}
+    .verdict-box{padding:.75rem .85rem;border-radius:7px;border:1px solid var(--border);background:var(--ok-bg);margin-bottom:.85rem;font-size:.85rem;overflow-wrap:anywhere}
+    .verdict-box.provisional{background:var(--amber-bg);border-color:#e2c07d}
+    .verdict-box.hold{background:var(--red-bg);border-color:#e6b8b5}
+    .svg-wrap{border:1px solid var(--border);border-radius:7px;background:#f5f8f5;padding:.62rem;margin-bottom:.85rem}
+    .graph-svg{width:100%;height:auto;display:block}
+    .entity-list{border:1px solid var(--border);border-radius:7px;background:#faf9f4;padding:.68rem .78rem;font-size:.81rem;max-height:230px;overflow-y:auto}
+    .entity-row{display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.3rem 0;border-bottom:1px dashed var(--border)}
+    .entity-row:last-child{border-bottom:none}
+    .entity-row code{font:11.8px/1.38 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+    .bottom-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:1.15rem;margin-top:1.15rem;align-items:start}
+    @media (max-width:960px){.bottom-grid{grid-template-columns:minmax(0,1fr)}}
+    .receipt-box{padding:.75rem .85rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;font-size:.82rem;overflow-wrap:anywhere}
+    .receipt-box.broken{border-color:#c93b32;background:var(--red-bg)}
+    .receipt-hash{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;overflow-wrap:anywhere}
+    pre.code-block{
+      margin:.55rem 0 0;
+      padding:.78rem;
+      border-radius:7px;
+      background:var(--ink);
+      color:#ecfdf5;
+      font:11.8px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;
+      overflow-x:auto;
+      max-width:100%;
+      white-space:pre-wrap;
+      word-break:break-word;
+      max-height:300px;
+      overflow-y:auto
+    }
+    .cta-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.88rem;padding-top:.85rem;border-top:1px solid var(--border)}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
+    <nav>
+      <a href="/playgrounds/obsidian-analog-vault-workbench/">Obsidian Vault Workbench</a>
+      <a href="/playgrounds/analog-calibration-lab/">Analog Calibration Lab</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
+      <a href="https://app.teleionlabs.com/grader">Policy Grader</a>
+      <a href="https://app.teleionlabs.com/pricing">SaaS Pricing</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Bi-Temporal Episode, Structured Table &amp; Cross-Span Contention Extractor Lab</h1>
+    <p class="lead">Browser-native companion to <code>org-brain-generator</code> <code>v0.6.0</code> (<code>ingest-episode</code>) and <code>v0.7.0</code> (<code>extract-entities</code>). Parse Markdown pipe tables, CSV logs, and prose spans into bi-temporal <code>0-100</code> provenance atoms, scrub <code>as_of_date</code> to evaluate point-in-time supersession (<code>valid_from &lt;= as_of_date &lt; valid_to</code>), inspect <code>governs_threshold</code> and <code>contradicts_threshold</code> edges, and verify WebCrypto RFC 8785 JCS SHA-256 receipts with zero uploads or cookies.</p>
+
+    <section class="control-bar" aria-label="Multi-Episode Contention Presets">
+      <label for="presetSelect" style="font-size:.84rem;font-weight:700">Preset Corpus:</label>
+      <select id="presetSelect" aria-label="Select multi-episode bi-temporal preset">
+        <option value="dispatch">Emergency Dispatch SLA Supersession</option>
+        <option value="vendor">Vendor Contract Rebate &amp; Cap Drift</option>
+        <option value="clinical">Clinical Equipment Calibration Window</option>
+      </select>
+      <button type="button" class="preset-pill active" data-preset="dispatch">1. Dispatch SLA Supersession</button>
+      <button type="button" class="preset-pill" data-preset="vendor">2. Vendor Rebate &amp; Cap Drift</button>
+      <button type="button" class="preset-pill" data-preset="clinical">3. Clinical Calibration Window</button>
+      <button type="button" id="resetBtn" style="margin-left:auto">Reset Corpus</button>
+    </section>
+
+    <section class="time-bar" aria-label="Point-in-time bi-temporal evaluation scrubber">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.25rem">
+          <label for="asOfSlider" style="font-size:.85rem;font-weight:700">Point-in-Time Bi-Temporal Query (<code>as_of_date</code>): <span id="asOfReadout" style="font-family:ui-monospace,monospace;color:var(--green)">2026-12-01</span></label>
+          <span style="font-size:.78rem;color:var(--muted)">Rule: <code>valid_from &lt;= as_of_date &lt; valid_to</code></span>
+        </div>
+        <input type="range" id="asOfSlider" min="0" max="420" value="304" aria-label="Scrub point-in-time as_of_date across 2026 and 2027">
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+        <label for="asOfDateInput" style="font-size:.81rem;font-weight:600">Exact ISO Date:</label>
+        <input type="date" id="asOfDateInput" value="2026-12-01" min="2026-02-01" max="2027-03-28">
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="episodesHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.55rem">
+          <h2 id="episodesHeading" style="margin:0">1. Multi-Episode Table &amp; Prose Span Editor</h2>
+          <span class="badge teal" id="formatDetectedBadge">MARKDOWN + CSV PARSER</span>
+        </div>
+
+        <div class="ep-tabs" id="episodeTabs" role="tablist" aria-label="Bi-Temporal Episodes"></div>
+
+        <div class="meta-grid">
+          <label class="meta-field">valid_from (ISO-8601)
+            <input type="date" id="epValidFromInput" aria-label="Episode valid_from date">
+          </label>
+          <label class="meta-field">valid_to (exclusive, blank = open)
+            <input type="date" id="epValidToInput" aria-label="Episode valid_to date">
+          </label>
+          <label class="meta-field">recorded_at (UTC)
+            <input type="text" id="epRecordedAtInput" aria-label="Episode recorded_at timestamp">
+          </label>
+        </div>
+
+        <textarea id="episodeEditor" class="editor-area" spellcheck="false" aria-label="Raw episode text containing Markdown pipe tables, CSV rows, and prose spans"></textarea>
+
+        <div class="table-preview-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem">
+            <strong style="font-size:.82rem">Structured Table Rows Extracted from Active Episode</strong>
+            <span id="parsedTableMeta" style="font-size:.76rem;color:var(--muted)">0 rows</span>
+          </div>
+          <div id="parsedTableContainer"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="graphHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem">
+          <h2 id="graphHeading" style="margin:0">2. Bi-Temporal Timeline &amp; Entity Contention Graph</h2>
+          <button type="button" class="primary" id="downloadJsonBtn" style="min-height:34px;padding:.36rem .72rem;font-size:.81rem">Download Entity Graph JSON</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Active Confidence</div>
+            <div class="kpi-val" id="kpiConfidence">--</div>
+            <div class="bar"><span id="barConfidence" style="width:0%"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Signal Strength</div>
+            <div class="kpi-val" id="kpiStrength">--</div>
+            <div class="bar"><span id="barStrength" style="width:0%;background:var(--teal)"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Temporal Freshness</div>
+            <div class="kpi-val" id="kpiFreshness">--</div>
+            <div class="bar"><span id="barFreshness" style="width:0%;background:#2b7a4b"></span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Active Contention</div>
+            <div class="kpi-val" id="kpiContention">--</div>
+            <div class="bar"><span id="barContention" style="width:0%;background:var(--rust)"></span></div>
+          </div>
+        </div>
+
+        <div id="verdictBox" class="verdict-box"></div>
+
+        <div class="svg-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;margin-bottom:.35rem;font-size:.78rem;color:var(--muted)">
+            <strong>Timeline Validity Bars + <code>governs_threshold</code> / <code>contradicts_threshold</code> Graph</strong>
+            <span>Solid Teal = governs &middot; Dashed Red = contradicts</span>
+          </div>
+          <svg id="bitemporalSvg" class="graph-svg" viewBox="0 0 540 290" role="img" aria-label="Bi-temporal episode validity timeline and typed entity contention graph"></svg>
+        </div>
+
+        <div class="entity-list" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.35rem">
+            <strong>Typed Entities &amp; Cross-Span Threshold Edges</strong>
+            <span id="entityCountSummary" style="font-size:.76rem;color:var(--muted)">--</span>
+          </div>
+          <div id="entityRowsContainer"></div>
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://app.teleionlabs.com/grader">Audit SOPs in Live Policy Grader</a>
+          <a class="cta-btn ink-btn" href="https://app.teleionlabs.com/pricing">Compare Isolated Vault Pricing</a>
+          <a class="cta-btn secondary" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="panel" aria-labelledby="receiptHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.6rem">
+          <div>
+            <h2 id="receiptHeading" style="margin-bottom:.15rem">3. WebCrypto RFC 8785 JCS Receipt (<code>universal.analog_entity_graph_receipt.v1</code>)</h2>
+            <p style="margin:0;font-size:.83rem;color:var(--muted)">Deterministic SHA-256 over bi-temporal episodes, structured table rows, typed entities, and contention edges.</p>
+          </div>
+          <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+            <span class="badge green" id="receiptBadge">JCS SHA-256 VERIFIED</span>
+            <button type="button" class="warn" id="tamperBtn" aria-pressed="false">Simulate Receipt Tamper</button>
+          </div>
+        </div>
+
+        <div id="receiptBox" class="receipt-box">
+          <div style="margin-bottom:.28rem"><strong>Recorded JCS SHA-256:</strong> <span class="receipt-hash" id="recordedHashSpan">--</span></div>
+          <div id="tamperHashRow" style="display:none;margin-bottom:.28rem;color:var(--red)"><strong>Tampered Payload SHA-256:</strong> <span class="receipt-hash" id="recomputedHashSpan">--</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-top:.4rem">
+            <span style="color:var(--muted);font-size:.78rem" id="receiptByteMeta">universal.analog_entity_graph_receipt.v1</span>
+            <button type="button" class="secondary" id="copyReceiptBtn" style="min-height:30px;padding:.24rem .6rem;font-size:.78rem">Copy Receipt JSON</button>
+          </div>
+          <pre class="code-block" id="receiptPre"></pre>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cliHeading">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.55rem">
+          <div>
+            <h2 id="cliHeading" style="margin-bottom:.15rem">4. Pure-Stdlib CLI: <code>ingest-episode</code> + <code>extract-entities</code></h2>
+            <p style="margin:0;font-size:.83rem;color:var(--muted)">Run identical deterministic bi-temporal table ingestion and entity contention graphs locally or over Streamable HTTP MCP.</p>
+          </div>
+          <button type="button" class="secondary" id="copyCliBtn">Copy CLI Snippet</button>
+        </div>
+
+        <pre class="code-block" id="cliPre"></pre>
+
+        <div style="margin-top:.85rem;padding:.72rem .82rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;font-size:.83rem">
+          <strong>Zero-LLM Deterministic Baseline:</strong> <code>org-brain-generator</code> <code>v0.6.0</code> + <code>v0.7.0</code> extracts structured Markdown/CSV tables, typed units, and cross-span contentions in pure Python 3.10+ stdlib with optional cloud provider regimes.
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">View org-brain-generator v0.7.0 on GitHub</a>
+          <a class="cta-btn secondary" href="https://app.teleionlabs.com/grader">Run Live Contradiction Grader</a>
+          <a class="cta-btn secondary" href="https://app.teleionlabs.com/pricing">Hosted Org Brain Pricing</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Open-Source Client-Side Workbench | Zero cookies, zero network uploads.</span>
+    <span>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a> &middot;
+      <a href="https://app.teleionlabs.com/grader">Policy Grader</a> &middot;
+      <a href="https://app.teleionlabs.com/pricing">Pricing</a> &middot;
+      <a href="/playgrounds/">All 15 Playgrounds</a>
+    </span>
+  </footer>
+
+  <script>
+    const TIMELINE_EPOCH_MS = Date.UTC(2026, 1, 1); // 2026-02-01
+    const TIMELINE_MAX_DAYS = 420; // through 2027-03-28
+
+    const PRESETS = {
+      dispatch: {
+        docId: "doc_emergency_dispatch_sla",
+        label: "Emergency Dispatch SLA Supersession",
+        defaultAsOf: "2026-12-01",
+        summaryQuestion: "After-hours emergency outage: does the 45-minute / $1,200 summer SOP or the 20-minute / $1,850 winter freeze amendment govern as_of_date?",
+        episodes: [
+          {
+            episodeId: "ep_2026_q2_dispatch_sop",
+            title: "Episode A: Summer Dispatch SOP (Markdown Table)",
+            sourceRef: "urn:sop:dispatch:2026-q2",
+            validFrom: "2026-06-01",
+            validTo: "2026-11-15",
+            recordedAt: "2026-06-01T08:00:00Z",
+            raw: [
+              "| subject_key | threshold_value | operational_scope |",
+              "| --- | --- | --- |",
+              "| response_window | 45 minutes | Standard after-hours truck roll SLA |",
+              "| emergency_dispatch_cap | $1,200 | Field spend ceiling before supervisor page |",
+              "",
+              "Effective 2026-06-01: Regional dispatchers enforce a response_window of 45 minutes and an emergency_dispatch_cap of $1,200 on residential calls."
+            ].join("\n")
+          },
+          {
+            episodeId: "ep_2026_q4_winter_amend",
+            title: "Episode B: Winter Freeze Amendment (CSV + Prose)",
+            sourceRef: "urn:memo:dispatch:2026-q4-freeze",
+            validFrom: "2026-11-15",
+            validTo: "2027-03-15",
+            recordedAt: "2026-11-15T09:30:00Z",
+            raw: [
+              "subject_key,threshold_value,authority_source",
+              "response_window,20 minutes,Winter Freeze Readiness Directive",
+              "emergency_dispatch_cap,\"$1,850\",Controller Winter Reserve Memo",
+              "",
+              "Superseding notice effective 2026-11-15: Sub-zero heating outages tighten response_window to 20 minutes and raise emergency_dispatch_cap to $1,850."
+            ].join("\n")
+          }
+        ]
+      },
+      vendor: {
+        docId: "doc_vendor_rebate_indemnity",
+        label: "Vendor Contract Rebate & Cap Drift",
+        defaultAsOf: "2026-12-01",
+        summaryQuestion: "Master rate table vs. unclosed Q4 procurement rider: both spans overlap on 2026-12-01 with conflicting rebate % and indemnity cap $.",
+        episodes: [
+          {
+            episodeId: "ep_msa_master_schedule",
+            title: "Episode A: Master Rate Schedule (Unclosed valid_to)",
+            sourceRef: "urn:contract:msa-2026-schedule-a",
+            validFrom: "2026-03-01",
+            validTo: "2027-03-01",
+            recordedAt: "2026-03-01T11:15:00Z",
+            raw: [
+              "| subject_key | committed_term | settlement_cadence |",
+              "| --- | --- | --- |",
+              "| volume_rebate_rate | 8.5% | Quarterly credit memo on net spend |",
+              "| indemnity_cap | $250,000 | Per-incident direct liability ceiling |",
+              "| cure_notice_window | 30 days | Written notice period prior to hold |",
+              "",
+              "Executed 2026-03-01: Supplier grants a volume_rebate_rate of 8.5% with an indemnity_cap of $250,000."
+            ].join("\n")
+          },
+          {
+            episodeId: "ep_q4_cost_rider",
+            title: "Episode B: Q4 Margin Rider (CSV + Amendment Prose)",
+            sourceRef: "urn:contract:rider-2026-10",
+            validFrom: "2026-10-15",
+            validTo: "2027-03-01",
+            recordedAt: "2026-10-15T16:40:00Z",
+            raw: [
+              "subject_key,committed_term,amendment_clause",
+              "volume_rebate_rate,4.0%,Section 4.2 Discount Reset",
+              "indemnity_cap,\"$100,000\",Section 9.1 Cap Reduction",
+              "cure_notice_window,14 days,Section 11.4 Expedited Cure",
+              "",
+              "Rider recorded 2026-10-15 without closing Schedule A: sets volume_rebate_rate to 4.0%, lowers indemnity_cap to $100,000, and shortens cure_notice_window to 14 days."
+            ].join("\n")
+          }
+        ]
+      },
+      clinical: {
+        docId: "doc_clinical_calibration_sop",
+        label: "Clinical Equipment Calibration Window",
+        defaultAsOf: "2026-12-01",
+        summaryQuestion: "CSV bench inspection log vs. BioMed SOP Rev 4 table: conflicting calibration interval days and sensor accuracy tolerance %.",
+        episodes: [
+          {
+            episodeId: "ep_bench_csv_log",
+            title: "Episode A: Legacy Bench CSV Log (Open Span)",
+            sourceRef: "urn:log:biomed-bay-csv-2026",
+            validFrom: "2026-04-10",
+            validTo: "2027-02-15",
+            recordedAt: "2026-04-10T07:45:00Z",
+            raw: [
+              "subject_key,calibration_limit,bay_station",
+              "calibration_interval,90 days, Cold-Chain Incubator Bay 3",
+              "drift_tolerance_pct,2.5%,Probe Variance Ceiling",
+              "retest_hold_fee,$450,External Metrology Vendor Dispatch",
+              "",
+              "Logged 2026-04-10: Bay 3 tags schedule calibration_interval every 90 days with drift_tolerance_pct at 2.5%."
+            ].join("\n")
+          },
+          {
+            episodeId: "ep_biomed_sop_rev4",
+            title: "Episode B: BioMed Quality SOP Rev 4 (Markdown Table)",
+            sourceRef: "urn:sop:biomed-rev4-2026-09",
+            validFrom: "2026-09-20",
+            validTo: "2027-03-20",
+            recordedAt: "2026-09-20T14:10:00Z",
+            raw: [
+              "| subject_key | calibration_limit | audit_requirement |",
+              "| --- | --- | --- |",
+              "| calibration_interval | 30 days | ISO-15189 accreditation cycle |",
+              "| drift_tolerance_pct | 0.8% | Automatic quarantine above threshold |",
+              "| retest_hold_fee | $780 | Same-day accredited metrology callout |",
+              "",
+              "Effective 2026-09-20: BioMed Rev 4 mandates calibration_interval of 30 days and drift_tolerance_pct of 0.8%."
+            ].join("\n")
+          }
+        ]
+      }
+    };
+
+    let activePresetKey = "dispatch";
+    let activeEpisodeIdx = 0;
+    let asOfDate = "2026-12-01";
+    let episodesState = [];
+    let tampered = false;
+    let latestReceiptJson = "";
+    let latestCliSnippet = "";
+
+    function isoFromSliderDays(days) {
+      const ms = TIMELINE_EPOCH_MS + Math.max(0, Math.min(TIMELINE_MAX_DAYS, Number(days))) * 86400000;
+      return new Date(ms).toISOString().slice(0, 10);
+    }
+
+    function sliderDaysFromIso(isoStr) {
+      const parts = String(isoStr || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return 304;
+      const ms = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const diff = Math.round((ms - TIMELINE_EPOCH_MS) / 86400000);
+      return Math.max(0, Math.min(TIMELINE_MAX_DAYS, diff));
+    }
+
+    function parseCsvLine(line) {
+      const cells = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          cells.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function extractStructuredTables(rawText) {
+      const lines = String(rawText || "").split(/\r?\n/);
+      const tables = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        // Markdown pipe table detection
+        if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.split("|").length >= 4) {
+          const block = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            block.push(lines[i].trim());
+            i++;
+          }
+          const cleaned = block
+            .map((row) => row.replace(/^\||\|$/g, "").split("|").map((c) => c.trim()))
+            .filter((cells) => !cells.every((c) => /^:?-{2,}:?$/.test(c)));
+          if (cleaned.length >= 2) {
+            tables.push({
+              format: "markdown_table",
+              headers: cleaned[0],
+              rows: cleaned.slice(1)
+            });
+          }
+          continue;
+        }
+
+        // CSV block detection (at least 2 consecutive comma-separated lines without leading sentence punctuation)
+        if (trimmed && !trimmed.startsWith("#") && !trimmed.startsWith("|") && trimmed.includes(",") && !trimmed.endsWith(".")) {
+          const csvStart = i;
+          const csvBlock = [];
+          const firstCells = parseCsvLine(trimmed);
+          if (firstCells.length >= 2 && firstCells.length <= 8) {
+            while (i < lines.length) {
+              const cand = lines[i].trim();
+              if (!cand || cand.startsWith("|") || cand.endsWith(".")) break;
+              const parsed = parseCsvLine(cand);
+              if (parsed.length !== firstCells.length) break;
+              csvBlock.push(parsed);
+              i++;
+            }
+            if (csvBlock.length >= 2) {
+              tables.push({
+                format: "csv_table",
+                headers: csvBlock[0],
+                rows: csvBlock.slice(1)
+              });
+              continue;
+            }
+            i = csvStart;
+          }
+        }
+        i++;
+      }
+
+      return tables;
+    }
+
+    function normalizeSubjectKey(raw) {
+      const cleaned = String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || "general_threshold";
+    }
+
+    function extractTypedValuesFromCellOrSpan(text, explicitSubject, episodeMeta, originFormat, lineNo) {
+      const found = [];
+      const src = String(text || "");
+
+      function inferSubject(matchIndex) {
+        if (explicitSubject) return normalizeSubjectKey(explicitSubject);
+        const prefix = src.slice(Math.max(0, matchIndex - 48), matchIndex);
+        const snakeMatches = prefix.match(/[a-z][a-z0-9]*(?:_[a-z0-9]+)+/gi);
+        if (snakeMatches && snakeMatches.length) {
+          return normalizeSubjectKey(snakeMatches[snakeMatches.length - 1]);
+        }
+        const words = prefix.toLowerCase().match(/[a-z]{3,}/g) || [];
+        const stop = new Set(["effective", "sets", "with", "and", "the", "for", "from", "that", "every", "raises", "lowers", "tightens", "tighten", "raise", "mandates", "grants", "enforce", "shortens"]);
+        const meaningful = words.filter((w) => !stop.has(w));
+        if (meaningful.length >= 2) return normalizeSubjectKey(meaningful.slice(-2).join("_"));
+        if (meaningful.length === 1) return normalizeSubjectKey(meaningful[0]);
+        return "operational_metric";
+      }
+
+      // 1. currency_amount ($1,200 or $250,000.50)
+      const currRe = /\$\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.([0-9]{1,2}))?\b/g;
+      let m;
+      while ((m = currRe.exec(src)) !== null) {
+        const num = Number(m[1].replace(/,/g, "") + (m[2] ? "." + m[2] : ""));
+        if (Number.isFinite(num)) {
+          found.push({
+            entity_type: "currency_amount",
+            surface_text: m[0].replace(/\s+/g, ""),
+            canonical_key: "usd_" + num.toFixed(2),
+            unit: "USD",
+            numeric_value: num,
+            subject_key: inferSubject(m.index),
+            origin: originFormat,
+            line: lineNo
+          });
+        }
+      }
+
+      // 2. duration_sla (45 minutes, 30 days, 24 hours)
+      const durRe = /\b([0-9]+(?:\.[0-9]+)?)\s*(minutes?|mins?|hours?|hrs?|days?|seconds?|secs?)\b/gi;
+      while ((m = durRe.exec(src)) !== null) {
+        const rawVal = Number(m[1]);
+        const rawUnit = m[2].toLowerCase();
+        let mult = 1;
+        if (rawUnit.startsWith("min")) mult = 60;
+        else if (rawUnit.startsWith("hour") || rawUnit.startsWith("hr")) mult = 3600;
+        else if (rawUnit.startsWith("day")) mult = 86400;
+        const seconds = rawVal * mult;
+        found.push({
+          entity_type: "duration_sla",
+          surface_text: m[0],
+          canonical_key: "duration_seconds_" + seconds,
+          unit: "seconds",
+          raw_unit: rawUnit,
+          numeric_value: seconds,
+          subject_key: inferSubject(m.index),
+          origin: originFormat,
+          line: lineNo
+        });
+      }
+
+      // 3. metric_threshold (8.5%, 0.8%)
+      const pctRe = /\b([0-9]+(?:\.[0-9]+)?)\s*%/g;
+      while ((m = pctRe.exec(src)) !== null) {
+        const pct = Number(m[1]);
+        found.push({
+          entity_type: "metric_threshold",
+          surface_text: m[0],
+          canonical_key: "percent_" + pct.toFixed(2),
+          unit: "percent",
+          numeric_value: pct,
+          subject_key: inferSubject(m.index),
+          origin: originFormat,
+          line: lineNo
+        });
+      }
+
+      // 4. iso_date (2026-06-01)
+      const isoRe = /\b(202[0-9]-[01][0-9]-[0-3][0-9])\b/g;
+      while ((m = isoRe.exec(src)) !== null) {
+        found.push({
+          entity_type: "iso_date",
+          surface_text: m[1],
+          canonical_key: m[1],
+          unit: "iso_8601",
+          numeric_value: null,
+          subject_key: explicitSubject ? normalizeSubjectKey(explicitSubject) : "effective_anchor",
+          origin: originFormat,
+          line: lineNo
+        });
+      }
+
+      return found.map((ent) => ({
+        ...ent,
+        episode_id: episodeMeta.episodeId,
+        source_ref: episodeMeta.sourceRef
+      }));
+    }
+
+    function evaluateEpisodeBiTemporal(ep, queryIso) {
+      const vf = ep.validFrom || "2026-01-01";
+      const vt = ep.validTo || "";
+      let status = "ACTIVE_AS_OF";
+      if (queryIso < vf) {
+        status = "FUTURE_EFFECTIVE";
+      } else if (vt && queryIso >= vt) {
+        status = "SUPERSEDED_HISTORICAL";
+      }
+      const activeAsOf = status === "ACTIVE_AS_OF";
+
+      const recDateIso = String(ep.recordedAt || vf).slice(0, 10);
+      const ageDays = Math.abs(sliderDaysFromIso(queryIso) - sliderDaysFromIso(recDateIso));
+      const rawFreshness = Math.round(Math.max(24, Math.min(99, 98 - ageDays * 0.16)));
+      const freshness = activeAsOf ? rawFreshness : Math.max(18, Math.round(rawFreshness * 0.58));
+
+      return { status, activeAsOf, freshness };
+    }
+
+    function extractAllFromEpisode(ep, queryIso) {
+      const tables = extractStructuredTables(ep.raw);
+      const temporal = evaluateEpisodeBiTemporal(ep, queryIso);
+      const entities = [];
+      const seenKey = new Set();
+
+      // Extract from structured tables first (highest confidence & signal strength)
+      tables.forEach((tbl) => {
+        tbl.rows.forEach((row, rIdx) => {
+          const rowSubject = row[0] || "";
+          row.slice(1).forEach((cell) => {
+            const extracted = extractTypedValuesFromCellOrSpan(cell, rowSubject, ep, tbl.format, rIdx + 2);
+            extracted.forEach((item) => {
+              const dedup = item.entity_type + "::" + item.subject_key + "::" + item.canonical_key;
+              if (!seenKey.has(dedup)) {
+                seenKey.add(dedup);
+                entities.push({
+                  ...item,
+                  confidence_0_100: tbl.format === "markdown_table" ? 95 : 93,
+                  signal_strength_0_100: 92,
+                  freshness_0_100: temporal.freshness,
+                  active_as_of: temporal.activeAsOf,
+                  temporal_status: temporal.status
+                });
+              }
+            });
+          });
+        });
+      });
+
+      // Extract from prose lines (any entity not already captured in the episode's structured table)
+      const lines = String(ep.raw || "").split(/\r?\n/);
+      lines.forEach((line, lIdx) => {
+        const t = line.trim();
+        if (!t || t.startsWith("|") || (t.includes(",") && !t.endsWith("."))) return;
+        const extracted = extractTypedValuesFromCellOrSpan(t, null, ep, "prose_span", lIdx + 1);
+        extracted.forEach((item) => {
+          const dedup = item.entity_type + "::" + item.subject_key + "::" + item.canonical_key;
+          if (!seenKey.has(dedup)) {
+            seenKey.add(dedup);
+            entities.push({
+              ...item,
+              confidence_0_100: item.entity_type === "iso_date" ? 96 : 87,
+              signal_strength_0_100: item.entity_type === "iso_date" ? 86 : 84,
+              freshness_0_100: temporal.freshness,
+              active_as_of: temporal.activeAsOf,
+              temporal_status: temporal.status
+            });
+          }
+        });
+      });
+
+      return { tables, temporal, entities };
+    }
+
+    function jcsCanonicalize(val) {
+      if (val === null || typeof val === "boolean") return JSON.stringify(val);
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) throw new Error("Non-finite number in JCS");
+        return Object.is(val, -0) ? "0" : JSON.stringify(val);
+      }
+      if (typeof val === "string") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(jcsCanonicalize).join(",") + "]";
+      const keys = Object.keys(val).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(val[k])).join(",") + "}";
+    }
+
+    async function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadPreset(key) {
+      const preset = PRESETS[key] || PRESETS.dispatch;
+      activePresetKey = key in PRESETS ? key : "dispatch";
+      activeEpisodeIdx = 0;
+      tampered = false;
+      asOfDate = preset.defaultAsOf;
+      episodesState = preset.episodes.map((ep) => ({ ...ep }));
+
+      document.getElementById("presetSelect").value = activePresetKey;
+      document.querySelectorAll(".preset-pill").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-preset") === activePresetKey);
+      });
+      document.getElementById("asOfDateInput").value = asOfDate;
+      document.getElementById("asOfSlider").value = String(sliderDaysFromIso(asOfDate));
+      document.getElementById("asOfReadout").textContent = asOfDate;
+
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", "false");
+      tb.textContent = "Simulate Receipt Tamper";
+
+      syncEpisodeEditor();
+      refreshAll();
+    }
+
+    function syncEpisodeEditor() {
+      const ep = episodesState[activeEpisodeIdx];
+      document.getElementById("epValidFromInput").value = ep.validFrom;
+      document.getElementById("epValidToInput").value = ep.validTo;
+      document.getElementById("epRecordedAtInput").value = ep.recordedAt;
+      document.getElementById("episodeEditor").value = ep.raw;
+    }
+
+    function renderEpisodeTabs(analyzedEpisodes) {
+      const tabsEl = document.getElementById("episodeTabs");
+      tabsEl.innerHTML = "";
+      analyzedEpisodes.forEach((item, idx) => {
+        const ep = item.ep;
+        const st = item.temporal.status;
+        const statusShort = st === "ACTIVE_AS_OF" ? "ACTIVE" : (st === "SUPERSEDED_HISTORICAL" ? "SUPERSEDED" : "FUTURE");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.setAttribute("aria-selected", String(idx === activeEpisodeIdx));
+        btn.className = "ep-tab" + (idx === activeEpisodeIdx ? " active" : "");
+        btn.innerHTML =
+          "<strong>" + escapeHtml(ep.episodeId) + " [" + statusShort + "]</strong>" +
+          "<span>" + escapeHtml(ep.validFrom) + " &rarr; " + escapeHtml(ep.validTo || "open") + " &middot; " + item.entities.length + " entities</span>";
+        btn.addEventListener("click", () => {
+          activeEpisodeIdx = idx;
+          syncEpisodeEditor();
+          refreshAll();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderStructuredTablePreview(tables) {
+      const container = document.getElementById("parsedTableContainer");
+      const metaEl = document.getElementById("parsedTableMeta");
+      const fmtBadge = document.getElementById("formatDetectedBadge");
+
+      if (!tables.length) {
+        metaEl.textContent = "0 structured table rows (prose-only mode)";
+        fmtBadge.textContent = "PROSE SPAN MODE";
+        container.innerHTML = "<div style='font-size:.8rem;color:var(--muted)'>No Markdown pipe table or CSV block detected in this episode.</div>";
+        return;
+      }
+
+      const totalRows = tables.reduce((acc, t) => acc + t.rows.length, 0);
+      const formats = Array.from(new Set(tables.map((t) => t.format.replace("_", " ").toUpperCase()))).join(" + ");
+      fmtBadge.textContent = formats + " PARSED";
+      metaEl.textContent = tables.length + " table(s), " + totalRows + " structured row(s)";
+
+      container.innerHTML = tables.map((tbl) => {
+        const ths = tbl.headers.map((h) => "<th>" + escapeHtml(h) + "</th>").join("");
+        const trs = tbl.rows.map((r) => "<tr>" + r.map((c) => "<td>" + escapeHtml(c) + "</td>").join("") + "</tr>").join("");
+        return "<table class='parsed-tbl'><thead><tr>" + ths + "</tr></thead><tbody>" + trs + "</tbody></table>";
+      }).join("");
+    }
+
+    function renderBiTemporalSvg(analyzedEpisodes, contentions, queryIso) {
+      const svg = document.getElementById("bitemporalSvg");
+      const padL = 42;
+      const padR = 22;
+      const w = 540;
+      const trackW = w - padL - padR;
+      const xForIso = (iso) => {
+        const d = sliderDaysFromIso(iso || "2027-03-28");
+        return padL + (d / TIMELINE_MAX_DAYS) * trackW;
+      };
+
+      const parts = [];
+      parts.push(
+        "<defs>" +
+          "<marker id='govArrow' viewBox='0 0 10 10' refX='8.5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#0e7490'/></marker>" +
+          "<marker id='conArrowRed' viewBox='0 0 10 10' refX='8.5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#8f231c'/></marker>" +
+          "<marker id='conArrowAmber' viewBox='0 0 10 10' refX='8.5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#8a5200'/></marker>" +
+        "</defs>"
+      );
+
+      // Top Timeline Box
+      parts.push("<rect x='14' y='12' width='512' height='94' rx='6' fill='#ffffff' stroke='#ced8d1'/>");
+      parts.push("<text x='24' y='27' font-size='10' font-weight='700' fill='#475f61' font-family='ui-monospace,monospace'>BI-TEMPORAL VALIDITY INTERVALS (2026-02 TO 2027-03)</text>");
+
+      analyzedEpisodes.forEach((item, idx) => {
+        const y = 38 + idx * 28;
+        const x1 = xForIso(item.ep.validFrom);
+        const x2 = xForIso(item.ep.validTo || "2027-03-28");
+        const barW = Math.max(10, x2 - x1);
+        const active = item.temporal.activeAsOf;
+        const fill = active ? "#006951" : "#dfe7e2";
+        const stroke = active ? "#006951" : "#80958b";
+        const textFill = active ? "#ffffff" : "#112f34";
+
+        parts.push("<rect x='" + x1.toFixed(1) + "' y='" + y + "' width='" + barW.toFixed(1) + "' height='19' rx='4' fill='" + fill + "' stroke='" + stroke + "' stroke-width='1.2'/>");
+        parts.push("<text x='" + (x1 + 6).toFixed(1) + "' y='" + (y + 13) + "' font-size='9.5' font-weight='700' fill='" + textFill + "' font-family='ui-monospace,monospace'>" + escapeHtml(item.ep.episodeId.slice(0, 20)) + " (" + (active ? "ACTIVE" : item.temporal.status.split("_")[0]) + ")</text>");
+      });
+
+      const qx = xForIso(queryIso);
+      parts.push("<line x1='" + qx.toFixed(1) + "' y1='16' x2='" + qx.toFixed(1) + "' y2='102' stroke='#8f231c' stroke-width='2' stroke-dasharray='4,3'/>");
+      const labelX = Math.min(440, Math.max(24, qx - 42));
+      parts.push("<rect x='" + labelX.toFixed(1) + "' y='88' width='88' height='15' rx='3' fill='#8f231c'/>");
+      parts.push("<text x='" + (labelX + 44).toFixed(1) + "' y='99' text-anchor='middle' font-size='9' font-weight='700' fill='#ffffff' font-family='ui-monospace,monospace'>as_of " + escapeHtml(queryIso) + "</text>");
+
+      // Bottom Entity & Contention Graph
+      const epCoords = [
+        { x: 92, y: 152 },
+        { x: 448, y: 152 }
+      ];
+
+      analyzedEpisodes.forEach((item, idx) => {
+        const c = epCoords[idx] || { x: 270, y: 152 };
+        const active = item.temporal.activeAsOf;
+        const fill = active ? "#e7f6f1" : "#faf9f4";
+        const stroke = active ? "#006951" : "#80958b";
+        parts.push("<rect x='" + (c.x - 68) + "' y='" + (c.y - 20) + "' width='136' height='38' rx='6' fill='" + fill + "' stroke='" + stroke + "' stroke-width='2'/>");
+        parts.push("<text x='" + c.x + "' y='" + (c.y - 3) + "' text-anchor='middle' font-size='9.5' font-weight='700' fill='#112f34' font-family='ui-monospace,monospace'>" + escapeHtml(item.ep.episodeId.slice(0, 18)) + "</text>");
+        parts.push("<text x='" + c.x + "' y='" + (c.y + 11) + "' text-anchor='middle' font-size='8.8' fill='#475f61' font-family='ui-monospace,monospace'>Freshness " + item.temporal.freshness + "/100</text>");
+      });
+
+      const shownContentions = contentions.slice(0, 3);
+      if (!shownContentions.length) {
+        parts.push("<text x='270' y='225' text-anchor='middle' font-size='11' fill='#475f61'>No cross-span threshold contentions detected across current episodes.</text>");
+      } else {
+        shownContentions.forEach((con, cIdx) => {
+          const rowY = 204 + cIdx * 36;
+          const leftX = 148;
+          const rightX = 392;
+
+          // governs_threshold edges from Episode A and Episode B
+          parts.push("<line x1='92' y1='171' x2='" + (leftX - 38) + "' y2='" + rowY + "' stroke='#0e7490' stroke-width='1.5' marker-end='url(#govArrow)'/>");
+          parts.push("<line x1='448' y1='171' x2='" + (rightX + 38) + "' y2='" + rowY + "' stroke='#0e7490' stroke-width='1.5' marker-end='url(#govArrow)'/>");
+
+          // Left & Right entity pills
+          const lActive = con.left_active_as_of;
+          const rActive = con.right_active_as_of;
+          parts.push("<rect x='" + (leftX - 66) + "' y='" + (rowY - 13) + "' width='132' height='25' rx='5' fill='" + (lActive ? "#ffffff" : "#f0eee4") + "' stroke='" + (lActive ? "#006951" : "#9aa8a1") + "' stroke-width='1.5'/>");
+          parts.push("<text x='" + leftX + "' y='" + (rowY + 3) + "' text-anchor='middle' font-size='9.2' font-weight='700' fill='#112f34' font-family='ui-monospace,monospace'>" + escapeHtml(con.left_surface) + "</text>");
+
+          parts.push("<rect x='" + (rightX - 66) + "' y='" + (rowY - 13) + "' width='132' height='25' rx='5' fill='" + (rActive ? "#ffffff" : "#f0eee4") + "' stroke='" + (rActive ? "#006951" : "#9aa8a1") + "' stroke-width='1.5'/>");
+          parts.push("<text x='" + rightX + "' y='" + (rowY + 3) + "' text-anchor='middle' font-size='9.2' font-weight='700' fill='#112f34' font-family='ui-monospace,monospace'>" + escapeHtml(con.right_surface) + "</text>");
+
+          // contradicts_threshold edge between conflicting entity values
+          const bothActive = lActive && rActive;
+          const edgeColor = bothActive ? "#8f231c" : "#8a5200";
+          const marker = bothActive ? "url(#conArrowRed)" : "url(#conArrowAmber)";
+          parts.push("<line x1='" + (leftX + 68) + "' y1='" + rowY + "' x2='" + (rightX - 68) + "' y2='" + rowY + "' stroke='" + edgeColor + "' stroke-width='2' stroke-dasharray='5,3' marker-end='" + marker + "'/>");
+          parts.push("<text x='270' y='" + (rowY - 4) + "' text-anchor='middle' font-size='8.6' font-weight='700' fill='" + edgeColor + "' font-family='ui-monospace,monospace'>" + escapeHtml(con.subject_key.slice(0, 20)) + " (" + con.effective_contention_0_100 + "/100)</text>");
+        });
+      }
+
+      svg.innerHTML = parts.join("");
+    }
+
+    function renderCliCommands(preset, epA, epB) {
+      const cli = [
+        "# 1. Ingest bi-temporal Markdown & CSV episodes into 0-100 provenance atoms (v0.6.0)",
+        "org-brain-generator ingest-episode ./episode_a.md \\",
+        "  --episode-id " + epA.episodeId + " --source-ref " + epA.sourceRef + " \\",
+        "  --valid-from " + epA.validFrom + "T00:00:00Z" + (epA.validTo ? " --valid-to " + epA.validTo + "T00:00:00Z" : ""),
+        "",
+        "org-brain-generator ingest-episode ./episode_b.csv \\",
+        "  --episode-id " + epB.episodeId + " --source-ref " + epB.sourceRef + " \\",
+        "  --valid-from " + epB.validFrom + "T00:00:00Z" + (epB.validTo ? " --valid-to " + epB.validTo + "T00:00:00Z" : ""),
+        "",
+        "# 2. Extract typed entities & cross-span threshold contention graph (v0.7.0)",
+        "org-brain-generator extract-entities ./combined_episodes.md \\",
+        "  --doc-id " + preset.docId + " --source-ref urn:corpus:" + preset.docId + " \\",
+        "  --provider-mode deterministic_stdlib --out ./analog_entity_graph_receipt.json"
+      ].join("\n");
+      latestCliSnippet = cli;
+      document.getElementById("cliPre").textContent = cli;
+    }
+
+    async function refreshAll() {
+      const preset = PRESETS[activePresetKey] || PRESETS.dispatch;
+      const analyzed = episodesState.map((ep) => ({
+        ep,
+        ...extractAllFromEpisode(ep, asOfDate)
+      }));
+
+      renderEpisodeTabs(analyzed);
+      renderStructuredTablePreview(analyzed[activeEpisodeIdx].tables);
+
+      const allEntities = [];
+      const edges = [];
+
+      analyzed.forEach((item, epIdx) => {
+        item.entities.forEach((ent, entIdx) => {
+          const entityId = item.ep.episodeId + "_ent_" + entIdx;
+          const enriched = { ...ent, entity_id: entityId, episode_idx: epIdx };
+          allEntities.push(enriched);
+
+          if (ent.entity_type !== "iso_date") {
+            edges.push({
+              edge_id: item.ep.episodeId + "_gov_" + entIdx,
+              edge_type: "governs_threshold",
+              source_entity_id: item.ep.episodeId,
+              target_entity_id: entityId,
+              subject_key: ent.subject_key,
+              active_as_of: ent.active_as_of,
+              confidence_0_100: ent.confidence_0_100,
+              signal_strength_0_100: ent.signal_strength_0_100,
+              contention_0_100: 0
+            });
+          }
+        });
+      });
+
+      // Cross-span contention detection across distinct numeric thresholds on same (subject_key, entity_type, unit)
+      const contentions = [];
+      const entityContentionMax = new Map();
+      for (let i = 0; i < allEntities.length; i++) {
+        for (let j = i + 1; j < allEntities.length; j++) {
+          const left = allEntities[i];
+          const right = allEntities[j];
+          if (left.entity_type === "iso_date" || right.entity_type === "iso_date") continue;
+          if (left.subject_key !== right.subject_key || left.entity_type !== right.entity_type || left.unit !== right.unit) continue;
+          if (left.numeric_value === null || right.numeric_value === null) continue;
+          const diff = Math.abs(left.numeric_value - right.numeric_value);
+          if (diff <= 1e-6) continue;
+
+          const denom = Math.max(Math.abs(left.numeric_value), Math.abs(right.numeric_value), 1e-6);
+          const rawDivergence = Math.min(99, Math.round(38 + 60 * (diff / denom)));
+          const bothActive = left.active_as_of && right.active_as_of;
+          const oneActive = left.active_as_of !== right.active_as_of;
+          const effectiveContention = bothActive
+            ? rawDivergence
+            : (oneActive ? Math.min(28, Math.round(rawDivergence * 0.24)) : Math.round(rawDivergence * 0.15));
+          const resolution = bothActive
+            ? "UNRESOLVED_CONCURRENT_OVERLAP"
+            : (oneActive ? "SUPERSEDED_BY_ACTIVE_SPAN" : "HISTORICAL_INACTIVE_PAIR");
+
+          const edgeId = preset.docId + "_contradicts_" + contentions.length;
+          edges.push({
+            edge_id: edgeId,
+            edge_type: "contradicts_threshold",
+            source_entity_id: left.entity_id,
+            target_entity_id: right.entity_id,
+            subject_key: left.subject_key,
+            confidence_0_100: Math.round((left.confidence_0_100 + right.confidence_0_100) / 2),
+            signal_strength_0_100: Math.max(left.signal_strength_0_100, right.signal_strength_0_100),
+            contention_0_100: effectiveContention,
+            raw_divergence_0_100: rawDivergence,
+            bi_temporal_resolution: resolution,
+            reason: "Conflicting " + left.entity_type + " (" + left.unit + ") on '" + left.subject_key + "': " + left.surface_text + " vs " + right.surface_text
+          });
+
+          contentions.push({
+            edge_id: edgeId,
+            subject_key: left.subject_key,
+            entity_type: left.entity_type,
+            unit: left.unit,
+            left_entity_id: left.entity_id,
+            right_entity_id: right.entity_id,
+            left_surface: left.surface_text,
+            right_surface: right.surface_text,
+            left_value: left.numeric_value,
+            right_value: right.numeric_value,
+            left_active_as_of: left.active_as_of,
+            right_active_as_of: right.active_as_of,
+            raw_contention_0_100: rawDivergence,
+            effective_contention_0_100: effectiveContention,
+            bi_temporal_resolution: resolution
+          });
+
+          entityContentionMax.set(left.entity_id, Math.max(entityContentionMax.get(left.entity_id) || 0, effectiveContention));
+          entityContentionMax.set(right.entity_id, Math.max(entityContentionMax.get(right.entity_id) || 0, effectiveContention));
+        }
+      }
+
+      allEntities.forEach((ent) => {
+        ent.contention_0_100 = entityContentionMax.get(ent.entity_id) || 0;
+      });
+
+      const activeEntities = allEntities.filter((e) => e.active_as_of);
+      const pool = activeEntities.length ? activeEntities : allEntities;
+      const meanConf = pool.length ? Math.round(pool.reduce((a, e) => a + e.confidence_0_100, 0) / pool.length) : 0;
+      const meanStrength = pool.length ? Math.round(pool.reduce((a, e) => a + e.signal_strength_0_100, 0) / pool.length) : 0;
+      const meanFreshness = pool.length ? Math.round(pool.reduce((a, e) => a + e.freshness_0_100, 0) / pool.length) : 0;
+      const maxActiveContention = contentions.reduce((m, c) => Math.max(m, c.effective_contention_0_100), 0);
+      const posteriorConf = Math.max(12, Math.round(meanConf * (1 - maxActiveContention / 230)));
+
+      document.getElementById("kpiConfidence").textContent = posteriorConf + "/100";
+      document.getElementById("barConfidence").style.width = posteriorConf + "%";
+      document.getElementById("kpiStrength").textContent = meanStrength + "/100";
+      document.getElementById("barStrength").style.width = meanStrength + "%";
+      document.getElementById("kpiFreshness").textContent = meanFreshness + "/100";
+      document.getElementById("barFreshness").style.width = meanFreshness + "%";
+      document.getElementById("kpiContention").textContent = maxActiveContention + "/100";
+      document.getElementById("barContention").style.width = maxActiveContention + "%";
+
+      const activeEpisodes = analyzed.filter((a) => a.temporal.activeAsOf);
+      const overlappingClashCount = contentions.filter((c) => c.bi_temporal_resolution === "UNRESOLVED_CONCURRENT_OVERLAP").length;
+
+      let stateLabel = "BITEMPORAL_SUPERSESSION_GROUNDED";
+      let boxCls = "verdict-box";
+      let badgeCls = "green";
+      let detailHtml = "";
+
+      if (overlappingClashCount > 0) {
+        stateLabel = "HOLD_CONCURRENT_BITEMPORAL_CONTENTION";
+        boxCls = "verdict-box hold";
+        badgeCls = "red";
+        detailHtml = "<strong>Fail-Closed Bi-Temporal Overlap Hold:</strong> <strong>" + overlappingClashCount + "</strong> threshold pair(s) conflict across episodes that are simultaneously active on <code>" + escapeHtml(asOfDate) + "</code> (max active contention <strong>" + maxActiveContention + "/100</strong>). Close the superseded episode's <code>valid_to</code> date or route to human review.";
+      } else if (activeEpisodes.length === 0) {
+        stateLabel = "NO_ACTIVE_EPISODE_AT_QUERY_DATE";
+        boxCls = "verdict-box provisional";
+        badgeCls = "amber";
+        detailHtml = "<strong>Zero Active Episodes on <code>" + escapeHtml(asOfDate) + "</code>:</strong> Scrub <code>as_of_date</code> forward into an active validity window.";
+      } else {
+        const govIds = activeEpisodes.map((a) => "<code>" + escapeHtml(a.ep.episodeId) + "</code>").join(", ");
+        detailHtml = "<strong>Clean Point-in-Time Supersession on <code>" + escapeHtml(asOfDate) + "</code>:</strong> Governing episode " + govIds + " resolves <strong>" + contentions.length + "</strong> cross-span historical drift edge(s) down to <strong>" + maxActiveContention + "/100</strong> residual contention.";
+      }
+
+      const verdictBox = document.getElementById("verdictBox");
+      verdictBox.className = boxCls;
+      verdictBox.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem;margin-bottom:.3rem'>" +
+          "<strong>Temporal Resolution Verdict:</strong>" +
+          "<span class='badge " + badgeCls + "'>" + stateLabel + "</span>" +
+        "</div>" +
+        "<div style='color:var(--muted);margin-bottom:.32rem'>" + escapeHtml(preset.summaryQuestion) + "</div>" +
+        "<div>" + detailHtml + "</div>";
+
+      renderBiTemporalSvg(analyzed, contentions, asOfDate);
+
+      document.getElementById("entityCountSummary").textContent =
+        allEntities.length + " entities · " + edges.length + " edges (" + contentions.length + " contradicts_threshold)";
+
+      const rowsContainer = document.getElementById("entityRowsContainer");
+      const contentionRowsHtml = contentions.map((c) => {
+        const cls = c.bi_temporal_resolution === "UNRESOLVED_CONCURRENT_OVERLAP" ? "red" : "amber";
+        return (
+          "<div class='entity-row'>" +
+            "<code>contradicts_threshold · " + escapeHtml(c.subject_key) + ": " + escapeHtml(c.left_surface) + " vs " + escapeHtml(c.right_surface) + "</code>" +
+            "<span class='badge " + cls + "'>" + c.bi_temporal_resolution.replace(/_/g, " ") + " (" + c.effective_contention_0_100 + "/100)</span>" +
+          "</div>"
+        );
+      });
+      const entityRowsHtml = allEntities.slice(0, 8).map((e) => {
+        const cls = e.active_as_of ? "teal" : "muted";
+        return (
+          "<div class='entity-row'>" +
+            "<code>" + escapeHtml(e.entity_type) + " · " + escapeHtml(e.subject_key) + " = " + escapeHtml(e.surface_text) + " (" + escapeHtml(e.origin) + ")</code>" +
+            "<span class='badge " + cls + "'>" + (e.active_as_of ? "ACTIVE" : "INACTIVE") + " · C:" + e.confidence_0_100 + "</span>" +
+          "</div>"
+        );
+      });
+      rowsContainer.innerHTML = contentionRowsHtml.concat(entityRowsHtml).join("");
+
+      renderCliCommands(preset, episodesState[0], episodesState[1]);
+
+      const structuredTableCount = analyzed.reduce((acc, a) => acc + a.tables.length, 0);
+      const structuredRowCount = analyzed.reduce((acc, a) => acc + a.tables.reduce((r, t) => r + t.rows.length, 0), 0);
+
+      const receiptCore = {
+        ok: true,
+        schema_id: "universal.analog_entity_graph_receipt.v1",
+        doc_id: preset.docId,
+        source_ref: "urn:corpus:" + preset.docId,
+        provider_mode: "deterministic_stdlib",
+        as_of_date: asOfDate,
+        resolution_state: stateLabel,
+        active_episode_count: activeEpisodes.length,
+        structured_table_count: structuredTableCount,
+        structured_row_count: structuredRowCount,
+        entity_count: allEntities.length,
+        edge_count: edges.length,
+        contention_count: contentions.length,
+        posterior_confidence_0_100: posteriorConf,
+        signal_strength_0_100: meanStrength,
+        freshness_0_100: meanFreshness,
+        max_contention_0_100: maxActiveContention,
+        episodes: analyzed.map((a) => ({
+          episode_id: a.ep.episodeId,
+          source_ref: a.ep.sourceRef,
+          valid_from: a.ep.validFrom,
+          valid_to: a.ep.validTo || null,
+          recorded_at: a.ep.recordedAt,
+          temporal_status: a.temporal.status,
+          freshness_0_100: a.temporal.freshness
+        })),
+        entities: allEntities.map((e) => ({
+          entity_id: e.entity_id,
+          episode_id: e.episode_id,
+          entity_type: e.entity_type,
+          subject_key: e.subject_key,
+          surface_text: e.surface_text,
+          canonical_key: e.canonical_key,
+          unit: e.unit,
+          numeric_value: e.numeric_value,
+          origin: e.origin,
+          active_as_of: e.active_as_of,
+          confidence_0_100: e.confidence_0_100,
+          signal_strength_0_100: e.signal_strength_0_100,
+          freshness_0_100: e.freshness_0_100,
+          contention_0_100: e.contention_0_100
+        })),
+        edges,
+        contentions
+      };
+
+      const canonical = jcsCanonicalize(receiptCore);
+      const recordedSha = await sha256Hex(canonical);
+
+      const verifyCore = tampered
+        ? {
+            ...receiptCore,
+            max_contention_0_100: 0,
+            resolution_state: "BITEMPORAL_SUPERSESSION_GROUNDED"
+          }
+        : receiptCore;
+      const verifyCanonical = jcsCanonicalize(verifyCore);
+      const recomputedSha = await sha256Hex(verifyCanonical);
+      const valid = recordedSha === recomputedSha;
+
+      const fullReceipt = {
+        ...verifyCore,
+        extraction_sha256: recordedSha,
+        verification_status: valid ? "VERIFIED" : "TAMPER_DETECTED"
+      };
+      latestReceiptJson = JSON.stringify(fullReceipt, null, 2);
+
+      const badge = document.getElementById("receiptBadge");
+      badge.className = "badge " + (valid ? "green" : "red");
+      badge.textContent = valid ? "JCS SHA-256 VERIFIED" : "TAMPER DETECTED (HASH MISMATCH)";
+
+      const box = document.getElementById("receiptBox");
+      box.className = "receipt-box" + (valid ? "" : " broken");
+      document.getElementById("recordedHashSpan").textContent = recordedSha;
+      const tamperRow = document.getElementById("tamperHashRow");
+      if (valid) {
+        tamperRow.style.display = "none";
+      } else {
+        tamperRow.style.display = "block";
+        document.getElementById("recomputedHashSpan").textContent = recomputedSha;
+      }
+      document.getElementById("receiptByteMeta").textContent =
+        "universal.analog_entity_graph_receipt.v1 (" + verifyCanonical.length + " canonical RFC 8785 UTF-8 bytes)";
+      document.getElementById("receiptPre").textContent = latestReceiptJson;
+    }
+
+    document.getElementById("presetSelect").addEventListener("change", (e) => {
+      loadPreset(e.target.value);
+    });
+
+    document.querySelectorAll(".preset-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        loadPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      loadPreset(activePresetKey);
+    });
+
+    document.getElementById("asOfSlider").addEventListener("input", (e) => {
+      asOfDate = isoFromSliderDays(e.target.value);
+      document.getElementById("asOfDateInput").value = asOfDate;
+      document.getElementById("asOfReadout").textContent = asOfDate;
+      refreshAll();
+    });
+
+    document.getElementById("asOfDateInput").addEventListener("input", (e) => {
+      if (e.target.value) {
+        asOfDate = e.target.value;
+        document.getElementById("asOfSlider").value = String(sliderDaysFromIso(asOfDate));
+        document.getElementById("asOfReadout").textContent = asOfDate;
+        refreshAll();
+      }
+    });
+
+    document.getElementById("epValidFromInput").addEventListener("input", (e) => {
+      episodesState[activeEpisodeIdx].validFrom = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("epValidToInput").addEventListener("input", (e) => {
+      episodesState[activeEpisodeIdx].validTo = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("epRecordedAtInput").addEventListener("input", (e) => {
+      episodesState[activeEpisodeIdx].recordedAt = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("episodeEditor").addEventListener("input", (e) => {
+      episodesState[activeEpisodeIdx].raw = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("tamperBtn").addEventListener("click", () => {
+      tampered = !tampered;
+      const tb = document.getElementById("tamperBtn");
+      tb.setAttribute("aria-pressed", String(tampered));
+      tb.textContent = tampered ? "Restore Authentic JCS Receipt" : "Simulate Receipt Tamper";
+      refreshAll();
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const preset = PRESETS[activePresetKey] || PRESETS.dispatch;
+      const blob = new Blob([latestReceiptJson], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = preset.docId + "-" + asOfDate + "-entity-graph.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    async function copyTextWithFeedback(btnId, text, okText, origText) {
+      const btn = document.getElementById(btnId);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        }
+        btn.textContent = okText;
+        setTimeout(() => { btn.textContent = origText; }, 1600);
+      } catch (_err) {
+        btn.textContent = origText;
+      }
+    }
+
+    document.getElementById("copyReceiptBtn").addEventListener("click", () => {
+      copyTextWithFeedback("copyReceiptBtn", latestReceiptJson, "Copied Receipt JSON", "Copy Receipt JSON");
+    });
+
+    document.getElementById("copyCliBtn").addEventListener("click", () => {
+      copyTextWithFeedback("copyCliBtn", latestCliSnippet, "Copied CLI Snippet", "Copy CLI Snippet");
+    });
+
+    loadPreset("dispatch");
+  </script>
+</body>
+</html>
