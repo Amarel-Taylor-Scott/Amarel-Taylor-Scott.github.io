@@ -48,7 +48,7 @@
       <a href="https://teleionlabs.com/" target="_blank" rel="noopener">Teleion Labs</a>
       <a href="https://app.teleionlabs.com/start" target="_blank" rel="noopener">Start Org Brain</a>
       <a href="https://huggingface.co/spaces/TaylorScottAmarel/teleion-org-brain-sandbox" target="_blank" rel="noopener">Live HF Space</a>
-      <a href="https://github.com/Amarel-Taylor-Scott/medallion-org-brain-kit" target="_blank" rel="noopener">MIT Repo</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator" target="_blank" rel="noopener">org-brain-generator (MIT)</a>
     </nav>
   </header>
   <main>
@@ -81,11 +81,12 @@
 
     <section class="panel" style="margin-bottom:1.4rem">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.7rem">
-        <h2 style="margin:0">Export Blueprint &amp; Remote MCP Config</h2>
+        <h2 style="margin:0">Export Blueprint, 1-Click MCP Config &amp; Local CLI Install</h2>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn out" id="copyMcpBtn" type="button">Copy MCP Config</button>
           <button class="btn out" id="dlJsonBtn" type="button">Download JSON Seed</button>
           <button class="btn out" id="dlMdBtn" type="button">Download Markdown</button>
-          <a class="btn out" href="https://teleionlabs.com/" target="_blank" rel="noopener">Teleion Labs</a>
+          <a class="btn out" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator" target="_blank" rel="noopener">GitHub MIT Repo</a>
           <a class="btn" href="https://app.teleionlabs.com/start" target="_blank" rel="noopener">Start Org Brain</a>
         </div>
       </div>
@@ -94,12 +95,18 @@
     "teleion-org-brain": {
       "url": "https://app.teleionlabs.com/mcp/v1",
       "transport": "streamable-http"
+    },
+    "org-brain-generator-local": {
+      "command": "org-brain-generator",
+      "args": ["serve-mcp"],
+      "transport": "stdio"
     }
   }
 }</pre>
+      <p style="margin:.7rem 0 0;font-size:.86rem;color:var(--muted)">Install pure-stdlib MIT local server: <code>pip install git+https://github.com/Amarel-Taylor-Scott/org-brain-generator.git</code> &middot; <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator/blob/main/server.json" target="_blank" rel="noopener" style="color:var(--green)">MCP Registry server.json</a></p>
     </section>
   </main>
-  <footer>Pure client-side MIT module from Teleion Labs. Zero cookies and zero uploads. · <a href="https://teleionlabs.com/" style="color:var(--green)">Teleion Labs</a> · <a href="https://app.teleionlabs.com/start" style="color:var(--green)">Start Org Brain</a></footer>
+  <footer>Pure client-side MIT module from Teleion Labs. Zero cookies and zero uploads. · <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator" style="color:var(--green)">org-brain-generator (MIT)</a> · <a href="https://teleionlabs.com/" style="color:var(--green)">Teleion Labs</a> · <a href="https://app.teleionlabs.com/start" style="color:var(--green)">Start Org Brain</a></footer>
 
   <script type="module">
     import { STARTER_BLUEPRINTS, searchAndTraverse, exportBlueprintMarkdown } from "./graph-engine.mjs";
@@ -183,6 +190,16 @@
     presetSel.addEventListener("change", render);
     hopSel.addEventListener("change", render);
     queryInput.addEventListener("keydown", (e) => { if (e.key === "Enter") render(); });
+    document.getElementById("copyMcpBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyMcpBtn");
+      try {
+        await navigator.clipboard.writeText(document.getElementById("mcpBox").textContent.trim());
+        btn.textContent = "Copied MCP JSON!";
+        setTimeout(() => { btn.textContent = "Copy MCP Config"; }, 1600);
+      } catch (_) {
+        btn.textContent = "Select & Copy Above";
+      }
+    });
     document.getElementById("dlJsonBtn").addEventListener("click", () => {
       const slug = presetSel.value;
       downloadFile(`${slug}.org-brain.json`, JSON.stringify(STARTER_BLUEPRINTS[slug], null, 2) + "\n", "application/json");

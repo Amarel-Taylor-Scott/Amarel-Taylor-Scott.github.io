@@ -52,13 +52,14 @@
     <a href="/playgrounds/">&larr; All Playgrounds</a>
     <nav style="display:flex;gap:1.1rem;flex-wrap:wrap">
       <a href="/forge/">3D Game Forge</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator (MIT)</a>
       <a href="https://teleionlabs.com/">Teleion Labs (Free)</a>
       <a href="https://app.teleionlabs.com/start">Launch Free Org Brain</a>
     </nav>
   </header>
   <main>
     <h1>Canonical Org Brain &amp; 12-Trade SMB Demo Playground</h1>
-    <p class="lead">Zero-PII, client-side FTS-style explorer built from Teleion Labs' canonical <strong>7,342-organization testbed</strong> (official PA/NY/CT public registries + SEC EDGAR + synthetic enterprises) and <strong>200,000-set (600,000-probe) question catalog</strong>. Every SMB onboarding pack below passed <code>6/6</code> automated smoke verification in <code>org-brain-generator v0.2.0</code>.</p>
+    <p class="lead">Zero-PII, client-side FTS-style explorer built from Teleion Labs' canonical <strong>7,342-organization testbed</strong> (official PA/NY/CT public registries + SEC EDGAR + synthetic enterprises) and <strong>200,000-set (600,000-probe) question catalog</strong>. Every SMB onboarding pack below passed <code>6/6</code> automated smoke verification in <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator" style="color:var(--green)"><code>org-brain-generator</code> (MIT)</a>.</p>
     <div class="kpis">
       <div class="kpi"><b>12 / 12</b><span>Verified SMB Trades</span></div>
       <div class="kpi"><b>72 / 72</b><span>Smoke Assertions Pass</span></div>
@@ -91,7 +92,29 @@
           <h3 style="margin:.2rem 0 .4rem;font-size:1rem">Normalized Org Brain Blueprint &amp; Roles</h3>
           <div id="insRoles" style="margin-bottom:.6rem"></div>
           <pre id="insJson"></pre>
-          <div style="font-size:.82rem;color:var(--muted)">Remote MCP endpoint for Grok Bot, Cursor, Claude &amp; Codex: <code>https://app.teleionlabs.com/mcp/v1</code> (free setup, no card required).</div>
+          <div style="margin-top:.8rem;padding:.75rem;border:1px solid var(--rule);border-radius:8px;background:#f7fbf9">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem">
+              <strong style="font-size:.86rem">1-Click MCP Config (Hosted + Local MIT STDIO)</strong>
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                <button class="btn sec" id="copyMcpBtn" type="button" style="padding:.32rem .65rem;font-size:.78rem">Copy server.json Snippet</button>
+                <a class="btn sec" href="https://github.com/Amarel-Taylor-Scott/org-brain-generator" target="_blank" rel="noopener" style="padding:.32rem .65rem;font-size:.78rem">Install on GitHub</a>
+              </div>
+            </div>
+            <pre id="mcpSnippet" style="margin:.35rem 0;max-height:170px">{
+  "mcpServers": {
+    "teleion-org-brain": {
+      "url": "https://app.teleionlabs.com/mcp/v1",
+      "transport": "streamable-http"
+    },
+    "org-brain-generator-local": {
+      "command": "org-brain-generator",
+      "args": ["serve-mcp"],
+      "transport": "stdio"
+    }
+  }
+}</pre>
+            <div style="font-size:.78rem;color:var(--muted)">Local MIT CLI: <code>pip install git+https://github.com/Amarel-Taylor-Scott/org-brain-generator.git</code> &middot; <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator/blob/main/server.json" target="_blank" rel="noopener" style="color:var(--green)">MCP server.json</a></div>
+          </div>
         </div>
       </div>
     </div>
@@ -215,6 +238,17 @@
     qInput.addEventListener("input", renderTable);
     tierFilter.addEventListener("change", renderTable);
     vertFilter.addEventListener("change", renderTable);
+
+    document.getElementById("copyMcpBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyMcpBtn");
+      try {
+        await navigator.clipboard.writeText(document.getElementById("mcpSnippet").textContent.trim());
+        btn.textContent = "Copied MCP JSON!";
+        setTimeout(() => { btn.textContent = "Copy server.json Snippet"; }, 1600);
+      } catch (_) {
+        btn.textContent = "Select & Copy Below";
+      }
+    });
 
     renderInspector(DATA.packs[0]);
     renderTable();
