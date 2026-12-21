@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agency Multi-Client Vault Margin &amp; 12-Trade ROI Simulator | Teleion Labs Playground</title>
+  <meta name="description" content="Zero-upload agency and SMB ROI simulator: model 1-50 isolated client vaults across 12 trades, 0-100 analog context signals, wholesale tier fit ($0 to $1,750+), 90-98% gross agency margins, and export printable client scope tear-sheets.">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/agency-vault-roi-simulator/">
+  <style>
+    *{box-sizing:border-box}
+    :root{--paper:#fbfaf6;--ink:#112f34;--muted:#475f61;--border:#ced8d1;--green:#006951;--teal:#0e7490;--tan:#f0eee4;--rust:#97431d;--amber:#8a5200;--amber-bg:#fff6e5;--ok-bg:#e7f6f1;--white:#fff}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header,main,footer{width:min(1140px,92%);margin:auto}
+    header{padding:1.15rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.92rem}
+    a{color:var(--green);text-underline-offset:3px}
+    a:hover{color:var(--rust)}
+    main{padding:1.9rem 0 2.6rem}
+    h1{font:400 clamp(1.8rem,3.5vw,2.65rem)/1.12 Georgia,serif;margin:0 0 .55rem;letter-spacing:-.02em}
+    h2{font:400 1.32rem/1.25 Georgia,serif;margin:0 0 .65rem}
+    h3{font:600 .98rem/1.3 system-ui,sans-serif;margin:0 0 .25rem}
+    .lead{color:var(--muted);max-width:76ch;margin:0 0 1.35rem}
+    .layout{display:grid;grid-template-columns:1.05fr .95fr;gap:1.25rem;align-items:start}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}}
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.2rem;min-width:0;max-width:100%}
+    .control-group{padding:.8rem .9rem;border:1px solid var(--border);border-radius:7px;background:#faf9f4;margin-bottom:.75rem}
+    .slider-label{display:flex;justify-content:space-between;align-items:center;font-size:.86rem;font-weight:600;margin-bottom:.25rem;gap:.5rem;flex-wrap:wrap}
+    .slider-label span:last-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--green)}
+    input[type="range"]{width:100%;accent-color:var(--green);margin:0;cursor:pointer}
+    select,button,.cta-btn{font:inherit;font-size:.88rem;border-radius:6px;padding:.52rem .85rem;border:1px solid #80958b;background:var(--white);color:var(--ink);cursor:pointer;min-height:40px;max-width:100%}
+    button.primary,.cta-btn{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:normal;text-align:center}
+    .toggle-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.85rem}
+    .toggle-btn{flex:1;min-width:140px;font-weight:600}
+    .toggle-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+    .kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-bottom:.95rem}
+    @media (max-width:520px){.kpi-grid{grid-template-columns:1fr}}
+    .kpi-box{padding:.75rem .85rem;border-radius:7px;background:var(--tan);border:1px solid var(--border);min-width:0}
+    .kpi-label{font-size:.76rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+    .kpi-val{font:700 1.65rem/1.15 Georgia,serif;margin-top:.18rem}
+    .tier-banner{padding:.85rem .95rem;border-radius:7px;background:var(--ok-bg);border:1px solid #a8d5c6;margin-bottom:.95rem;font-size:.88rem;overflow-wrap:anywhere}
+    .badge{display:inline-block;padding:.15rem .48rem;border-radius:4px;font:700 .72rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;background:var(--green);color:#fff}
+    .badge.teal{background:var(--teal)}
+    .code-box{padding:.75rem .85rem;border:1px solid var(--border);border-radius:6px;background:#faf9f4;font:12.5px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;word-break:break-word;margin-top:.6rem}
+    .cta-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+    footer{padding:1.4rem 0 2.4rem;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/playgrounds/" style="font-weight:700;text-decoration:none;color:var(--ink)">Teleion Labs | Playgrounds</a>
+    <nav>
+      <a href="/playgrounds/analog-calibration-lab/">Analog 0-100 Lab</a>
+      <a href="/playgrounds/canonical-smb-demo/">12-Trade SMB Brain</a>
+      <a href="https://app.teleionlabs.com/partners">Agency Partners</a>
+      <a href="https://app.teleionlabs.com/pricing">SaaS Pricing</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">MIT Open-Core CLI</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Agency Multi-Client Vault Margin &amp; 12-Trade ROI Simulator</h1>
+    <p class="lead">Model isolated client vaults, 0-100 analog context signal budgets, wholesale plan fit (zero per-human-seat tax), and recurring agency retainer margins across 12 operational SMB trades. Export a ready-to-share client scope tear-sheet or open-core CLI command with zero uploads.</p>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="inputsHeading">
+        <h2 id="inputsHeading">1. Portfolio, Trade Mix &amp; Retainer Inputs</h2>
+
+        <div class="toggle-row" role="group" aria-label="Billing cycle">
+          <button type="button" class="toggle-btn active" id="annualBtn" aria-pressed="true">Annual Wholesale (2 Months Free)</button>
+          <button type="button" class="toggle-btn" id="monthlyBtn" aria-pressed="false">Monthly Wholesale</button>
+        </div>
+
+        <div class="control-group">
+          <label for="tradeSelect" style="display:block;font-size:.85rem;font-weight:600;margin-bottom:.35rem">Primary SMB Client Trade Vertical (12 Verified Packs):</label>
+          <select id="tradeSelect" style="width:100%">
+            <option value="hvac">HVAC &amp; Mechanical Dispatch (avg 14 hrs/mo saved on fee &amp; SLA holds)</option>
+            <option value="plumbing">Emergency Plumbing &amp; Mitigation (avg 15 hrs/mo saved)</option>
+            <option value="electrical">Commercial &amp; Residential Electrical (avg 12 hrs/mo saved)</option>
+            <option value="roofing">Storm Restoration &amp; Roofing (avg 16 hrs/mo saved)</option>
+            <option value="gc">General Contracting &amp; Change-Order Control (avg 18 hrs/mo saved)</option>
+            <option value="prop_mgmt">Multi-Family Property Management (avg 19 hrs/mo saved)</option>
+            <option value="real_estate">Brokerage &amp; Transaction Coordination (avg 14 hrs/mo saved)</option>
+            <option value="cnc">Precision 5-Axis CNC &amp; Defense Shop (avg 21 hrs/mo saved)</option>
+            <option value="freight">Regional Freight &amp; Dispatch Brokerage (avg 17 hrs/mo saved)</option>
+            <option value="accounting">CPA &amp; Bookkeeping Practice Ops (avg 16 hrs/mo saved)</option>
+            <option value="auto">Multi-Bay Auto Repair &amp; Warranty Ops (avg 11 hrs/mo saved)</option>
+            <option value="landscaping">Commercial Grounds &amp; Snow Fleet (avg 12 hrs/mo saved)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="slider-label">
+            <label for="vaultsSlider">Isolated Client Vaults Managed</label>
+            <span id="vaultsVal">10 vaults</span>
+          </div>
+          <input type="range" id="vaultsSlider" min="1" max="50" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="slider-label">
+            <label for="signalsSlider">Indexed Context Signals per Vault (0-100 Confidence)</label>
+            <span id="signalsVal">180 signals / vault</span>
+          </div>
+          <input type="range" id="signalsSlider" min="15" max="600" step="5" value="180">
+        </div>
+
+        <div class="control-group">
+          <div class="slider-label">
+            <label for="retainerSlider">Monthly AI Ops Retainer Charged per Client</label>
+            <span id="retainerVal">$500 / mo</span>
+          </div>
+          <input type="range" id="retainerSlider" min="150" max="2500" step="50" value="500">
+        </div>
+
+        <div class="control-group">
+          <div class="slider-label">
+            <label for="sprintSlider">One-Time Onboarding Setup Fee Charged per Client</label>
+            <span id="sprintVal">$750 one-time</span>
+          </div>
+          <input type="range" id="sprintSlider" min="0" max="3000" step="50" value="750">
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="outputsHeading">
+        <h2 id="outputsHeading">2. Wholesale Tier Fit, Net Profit &amp; CLI Pipe</h2>
+
+        <div id="tierBanner" class="tier-banner"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Monthly Retainer Revenue</div>
+            <div class="kpi-val" id="kpiGrossRev">--</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Effective Wholesale Cost</div>
+            <div class="kpi-val" id="kpiWholesale">--</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Gross Agency Margin</div>
+            <div class="kpi-val" id="kpiMarginPct">--</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Year-1 Net Profit (incl. Sprints)</div>
+            <div class="kpi-val" id="kpiYear1Net">--</div>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom:.85rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+            <h3>Open-Core MIT CLI Bulk-Upsert Command</h3>
+            <span class="badge teal">org-brain-generator v0.4.0</span>
+          </div>
+          <div id="cliPreview" class="code-box"></div>
+        </div>
+
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <button type="button" class="primary" id="downloadProposalBtn">Download Printable Client Scope HTML</button>
+          <button type="button" id="copyCliBtn">Copy CLI Command</button>
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-btn" href="https://app.teleionlabs.com/partners">Open Agency Partner Portal</a>
+          <a class="cta-btn" style="background:var(--ink);border-color:var(--ink)" href="https://app.teleionlabs.com/pricing">Compare All 6 Vault Tiers</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>MIT Open-Source Client-Side Simulator | Modeled financial projections, zero cookies or uploads.</span>
+    <span>
+      <a href="https://teleionlabs.com/">Teleion Labs</a> &middot;
+      <a href="https://app.teleionlabs.com/grader">Contradiction Grader</a> &middot;
+      <a href="https://github.com/Amarel-Taylor-Scott/org-brain-generator">org-brain-generator</a> &middot;
+      <a href="/playgrounds/">All 13 Playgrounds</a>
+    </span>
+  </footer>
+
+  <script>
+    const TRADES = {
+      hvac: { label: "HVAC & Mechanical Dispatch", hoursSaved: 14, slug: "hvac_dispatch" },
+      plumbing: { label: "Emergency Plumbing & Mitigation", hoursSaved: 15, slug: "plumbing_mitigation" },
+      electrical: { label: "Commercial & Residential Electrical", hoursSaved: 12, slug: "electrical_ops" },
+      roofing: { label: "Storm Restoration & Roofing", hoursSaved: 16, slug: "roofing_restoration" },
+      gc: { label: "General Contracting & Change-Order Control", hoursSaved: 18, slug: "general_contracting" },
+      prop_mgmt: { label: "Multi-Family Property Management", hoursSaved: 19, slug: "property_management" },
+      real_estate: { label: "Brokerage & Transaction Coordination", hoursSaved: 14, slug: "real_estate_brokerage" },
+      cnc: { label: "Precision 5-Axis CNC & Defense Shop", hoursSaved: 21, slug: "precision_cnc" },
+      freight: { label: "Regional Freight & Dispatch Brokerage", hoursSaved: 17, slug: "freight_dispatch" },
+      accounting: { label: "CPA & Bookkeeping Practice Ops", hoursSaved: 16, slug: "accounting_practice" },
+      auto: { label: "Multi-Bay Auto Repair & Warranty Ops", hoursSaved: 11, slug: "auto_service" },
+      landscaping: { label: "Commercial Grounds & Snow Fleet", hoursSaved: 12, slug: "commercial_grounds" }
+    };
+
+    const PLANS = [
+      { id: "free_sandbox", name: "Free Sandbox", maxVaults: 1, maxSignals: 25, monthly: 0, annualYr: 0, checks: "500/mo" },
+      { id: "pro", name: "Pro Single-Vault", maxVaults: 1, maxSignals: 250, monthly: 49, annualYr: 490, checks: "25,000/mo" },
+      { id: "team_ops", name: "Team Multi-Vault", maxVaults: 3, maxSignals: 1000, monthly: 129, annualYr: 1290, checks: "100,000/mo" },
+      { id: "agency", name: "Agency Partner (10 Vaults)", maxVaults: 10, maxSignals: 2500, monthly: 199, annualYr: 1990, checks: "500,000/mo" },
+      { id: "agency_scale", name: "Agency Scale (35 Vaults)", maxVaults: 35, maxSignals: 10000, monthly: 499, annualYr: 4990, checks: "2,000,000/mo" },
+      { id: "enterprise_fleet", name: "Enterprise Dedicated Fleet", maxVaults: 999, maxSignals: 999999, monthly: 1750, annualYr: 17500, checks: "Custom SLA" }
+    ];
+
+    let isAnnual = true;
+    let latestState = null;
+
+    function fmtUsd(n) {
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function selectWholesalePlan(vaults, totalSignals) {
+      for (const p of PLANS) {
+        if (vaults <= p.maxVaults && totalSignals <= p.maxSignals) return p;
+      }
+      return PLANS[PLANS.length - 1];
+    }
+
+    function recalculate() {
+      const tradeKey = document.getElementById("tradeSelect").value;
+      const trade = TRADES[tradeKey] || TRADES.hvac;
+      const vaults = Number(document.getElementById("vaultsSlider").value);
+      const signalsPerVault = Number(document.getElementById("signalsSlider").value);
+      const retainer = Number(document.getElementById("retainerSlider").value);
+      const sprintFee = Number(document.getElementById("sprintSlider").value);
+
+      document.getElementById("vaultsVal").textContent = vaults + (vaults === 1 ? " vault" : " vaults");
+      document.getElementById("signalsVal").textContent = signalsPerVault + " signals / vault";
+      document.getElementById("retainerVal").textContent = fmtUsd(retainer) + " / mo";
+      document.getElementById("sprintVal").textContent = fmtUsd(sprintFee) + " one-time";
+
+      const totalSignals = vaults * signalsPerVault;
+      const plan = selectWholesalePlan(vaults, totalSignals);
+      const effMonthlyCost = isAnnual ? plan.annualYr / 12 : plan.monthly;
+      const annualCost = isAnnual ? plan.annualYr : plan.monthly * 12;
+
+      const monthlyGrossRev = vaults * retainer;
+      const annualRecurringNet = monthlyGrossRev * 12 - annualCost;
+      const year1TotalNet = annualRecurringNet + vaults * sprintFee;
+      const marginPct = monthlyGrossRev > 0 ? ((monthlyGrossRev - effMonthlyCost) / monthlyGrossRev) * 100 : 0;
+
+      document.getElementById("kpiGrossRev").textContent = fmtUsd(monthlyGrossRev) + "/mo";
+      document.getElementById("kpiWholesale").textContent = fmtUsd(effMonthlyCost) + "/mo";
+      document.getElementById("kpiMarginPct").textContent = marginPct.toFixed(1) + "%";
+      document.getElementById("kpiYear1Net").textContent = fmtUsd(year1TotalNet);
+
+      document.getElementById("tierBanner").innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.3rem'>" +
+          "<strong>Recommended Tier Fit: " + plan.name + "</strong>" +
+          "<span class='badge'>" + plan.id + "</span>" +
+        "</div>" +
+        "<div>Covers <strong>" + vaults + "</strong> isolated vault(s) and <strong>" + totalSignals.toLocaleString("en-US") + "</strong> total 0-100 analog context signals (" + plan.checks + " verifications, RFC 8785 JCS SHA-256 decision receipts, zero per-seat surcharge).</div>";
+
+      const cliCmd =
+        "python3 -m pip install org-brain-generator && " +
+        "org-brain-generator export-edge-bundle --workspace-dir ./" + trade.slug + "_brain " +
+        "--vault-count " + vaults + " --out ./" + trade.slug + "_edge_bundle.json";
+      document.getElementById("cliPreview").textContent = cliCmd;
+
+      latestState = { trade, vaults, signalsPerVault, totalSignals, retainer, sprintFee, plan, effMonthlyCost, annualCost, monthlyGrossRev, year1TotalNet, marginPct, cliCmd };
+    }
+
+    document.getElementById("annualBtn").addEventListener("click", () => {
+      isAnnual = true;
+      document.getElementById("annualBtn").classList.add("active");
+      document.getElementById("annualBtn").setAttribute("aria-pressed", "true");
+      document.getElementById("monthlyBtn").classList.remove("active");
+      document.getElementById("monthlyBtn").setAttribute("aria-pressed", "false");
+      recalculate();
+    });
+
+    document.getElementById("monthlyBtn").addEventListener("click", () => {
+      isAnnual = false;
+      document.getElementById("monthlyBtn").classList.add("active");
+      document.getElementById("monthlyBtn").setAttribute("aria-pressed", "true");
+      document.getElementById("annualBtn").classList.remove("active");
+      document.getElementById("annualBtn").setAttribute("aria-pressed", "false");
+      recalculate();
+    });
+
+    ["tradeSelect", "vaultsSlider", "signalsSlider", "retainerSlider", "sprintSlider"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", recalculate);
+    });
+
+    document.getElementById("copyCliBtn").addEventListener("click", async () => {
+      if (!latestState) return;
+      try {
+        await navigator.clipboard.writeText(latestState.cliCmd);
+        document.getElementById("copyCliBtn").textContent = "Copied CLI Command";
+        setTimeout(() => { document.getElementById("copyCliBtn").textContent = "Copy CLI Command"; }, 1800);
+      } catch (_) {}
+    });
+
+    document.getElementById("downloadProposalBtn").addEventListener("click", () => {
+      if (!latestState) return;
+      const s = latestState;
+      const htmlDoc =
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Isolated Analog Org Brain Scope - " + s.trade.label + "</title>" +
+        "<style>body{font:15px/1.55 system-ui,sans-serif;max-width:780px;margin:2rem auto;color:#112f34;padding:0 1rem}h1{font-family:Georgia,serif}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #ced8d1;padding:.55rem .7rem;text-align:left}</style></head><body>" +
+        "<h1>Isolated Analog Org Brain &amp; Contradiction Shield Scope</h1>" +
+        "<p><strong>Vertical Focus:</strong> " + s.trade.label + " (Modeled operational time reclaimed: ~" + s.trade.hoursSaved + " hrs/month per client workspace)</p>" +
+        "<table><tr><th>Metric</th><th>Modeled Value</th></tr>" +
+        "<tr><td>Isolated Client Vaults</td><td>" + s.vaults + "</td></tr>" +
+        "<tr><td>0-100 Analog Context Signals</td><td>" + s.signalsPerVault + " per vault (" + s.totalSignals.toLocaleString("en-US") + " total)</td></tr>" +
+        "<tr><td>Teleion Labs Wholesale Plan Fit</td><td>" + s.plan.name + " (" + fmtUsd(s.effMonthlyCost) + "/mo effective)</td></tr>" +
+        "<tr><td>Client Monthly Retainer</td><td>" + fmtUsd(s.retainer) + "/mo per client (" + fmtUsd(s.monthlyGrossRev) + "/mo portfolio)</td></tr>" +
+        "<tr><td>Modeled Gross Margin &amp; Year-1 Net</td><td>" + s.marginPct.toFixed(1) + "% (" + fmtUsd(s.year1TotalNet) + " Year-1 net incl. setup sprints)</td></tr>" +
+        "</table><p><em>Note: Financial figures are modeled estimates based on user-selected inputs. Powered by Teleion Labs (https://app.teleionlabs.com/partners).</em></p></body></html>";
+      const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "teleion_agency_scope_" + s.trade.slug + ".html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    recalculate();
+  </script>
+</body>
+</html>
