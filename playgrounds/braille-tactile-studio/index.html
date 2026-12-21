@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Braille Ready Format (.BRF) Embosser Studio | Teleion Labs</title>
+  <meta name="description" content="Convert text into paginated Grade 1 North American ASCII Braille (.brf) and 6-dot Unicode Braille, inspect each cell's dot pattern, verify the round trip, and download an embosser-ready file. Runs entirely in your browser.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/braille-tactile-studio/">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js"></script>
+  <style>
+    .braille-out { font-size: 1.45rem; line-height: 1.35; letter-spacing: 0.04em; white-space: pre; }
+    .bcell { display: inline-block; min-width: 1ch; border-radius: 3px; cursor: pointer; }
+    .bcell:hover, .bcell.is-active { background: var(--warn-bg); outline: 1px solid var(--warn-ink); }
+    .page-break { display: block; font: 600 0.7rem/2 var(--mono); color: var(--muted); letter-spacing: 0.08em; }
+    .dot-grid { display: inline-grid; grid-template-columns: repeat(2, 18px); grid-template-rows: repeat(3, 18px); gap: 4px; vertical-align: middle; margin-right: 0.8rem; }
+    .dot-grid span { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--rule); display: grid; place-items: center; font: 600 0.6rem/1 var(--mono); color: var(--muted); }
+    .dot-grid span.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .inspector { display: flex; align-items: center; gap: 0.6rem; min-height: 86px; margin-top: 0.8rem; padding: 0.7rem; background: var(--paper); border-radius: var(--radius-md); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span aria-hidden="true">◩</span>Taylor Amarel</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/playgrounds/">Playgrounds</a>
+        <a href="/cinema-lab/">Cinema Lab</a>
+        <a href="/forge/">Game Forge</a>
+        <a href="/systems-lineage/">Systems Lineage</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://teleionlabs.com/">Teleion Labs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/playgrounds/">Playgrounds</a></li><li aria-current="page">Braille Studio</li></ol></nav>
+    <div class="page-head">
+      <p class="eyebrow">Accessibility</p>
+      <h1>Braille Ready Format (.BRF) Embosser Studio</h1>
+      <p class="lede">Turn short notices into embosser-ready Grade 1 (uncontracted) Braille. Lines wrap at word boundaries, capitals and numbers get their indicators, and an independent decoder checks that the file reads back to your original text.</p>
+      <p class="privacy-note"><span aria-hidden="true">●</span> Your text never leaves this page.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group" role="group" aria-label="Example texts">
+        <button type="button" class="btn btn-secondary" data-preset="rights">Worker Rights Card</button>
+        <button type="button" class="btn btn-secondary" data-preset="safety">Lab Safety Sign</button>
+        <button type="button" class="btn btn-secondary" data-preset="numbers">Capitals &amp; Numbers</button>
+      </div>
+      <span class="spacer"></span>
+      <label class="field" for="geom">Page geometry
+        <select id="geom" name="geom">
+          <option value="40x25">40 cells × 25 lines (11 × 11.5 in)</option>
+          <option value="32x25">32 cells × 25 lines (8.5 × 11 in)</option>
+          <option value="42x28">42 cells × 28 lines (A4)</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field" for="src" style="margin-bottom:0.3rem">Text to convert</label>
+    <textarea id="src" name="src" spellcheck="true" autocomplete="off" placeholder="Type or paste a notice, for example “Emergency exit on the left”…"></textarea>
+
+    <div id="unsupported" class="notice is-warn" style="margin-top:0.8rem" role="status" hidden></div>
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+
+    <div class="split">
+      <section class="panel" aria-labelledby="uni-title">
+        <div class="panel-head">
+          <h2 id="uni-title">Tactile Preview</h2>
+          <p>Hover, tap, or tab to any cell</p>
+        </div>
+        <div class="table-wrap" style="border:0"><pre class="braille-out" id="uni-out" aria-describedby="cell-info"></pre></div>
+        <div class="inspector" id="cell-info" aria-live="polite">
+          <span class="dot-grid" aria-hidden="true"><span>1</span><span>4</span><span>2</span><span>5</span><span>3</span><span>6</span></span>
+          <span>Select a cell to see which of its 6 dots are raised and the matching .brf character.</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="brf-title">
+        <div class="panel-head">
+          <h2 id="brf-title">Embosser File (.brf)</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" data-copy-target="#brf-out" data-copy-label="BRF text">Copy</button>
+            <button type="button" class="btn" id="download">Download .brf</button>
+          </div>
+        </div>
+        <pre class="code" id="brf-out" aria-label="ASCII Braille output"></pre>
+        <h3 style="margin-top:1rem">Round-Trip Check</h3>
+        <p id="rt-status" style="margin:0 0 0.4rem"></p>
+        <pre class="code" id="rt-out" style="white-space:pre-wrap" aria-label="Decoded text"></pre>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Client-side accessibility utility (MIT). Grade 1 uncontracted only; review with a certified transcriber before distribution.</span>
+      <nav aria-label="Footer"><a href="/playgrounds/">All Playgrounds</a><a href="/systems-lineage/">Systems Lineage</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var LETTER_DOTS = {
+        a:[1], b:[1,2], c:[1,4], d:[1,4,5], e:[1,5], f:[1,2,4], g:[1,2,4,5], h:[1,2,5], i:[2,4], j:[2,4,5],
+        k:[1,3], l:[1,2,3], m:[1,3,4], n:[1,3,4,5], o:[1,3,5], p:[1,2,3,4], q:[1,2,3,4,5], r:[1,2,3,5], s:[2,3,4], t:[2,3,4,5],
+        u:[1,3,6], v:[1,2,3,6], w:[2,4,5,6], x:[1,3,4,6], y:[1,3,4,5,6], z:[1,3,5,6]
+      };
+      var DIGIT_TO_LETTER = { "1":"a","2":"b","3":"c","4":"d","5":"e","6":"f","7":"g","8":"h","9":"i","0":"j" };
+      var LETTER_TO_DIGIT = { a:"1",b:"2",c:"3",d:"4",e:"5",f:"6",g:"7",h:"8",i:"9",j:"0" };
+      var PUNCT = {
+        ".": { brf: "4", dots: [2,5,6] }, ",": { brf: "1", dots: [2] }, ";": { brf: "2", dots: [2,3] },
+        ":": { brf: "3", dots: [2,5] }, "!": { brf: "6", dots: [2,3,5] }, "?": { brf: "8", dots: [2,3,6] },
+        "-": { brf: "-", dots: [3,6] }, "'": { brf: "'", dots: [3] }, "/": { brf: "/", dots: [3,4] }
+      };
+      var REV_PUNCT = { "4": ".", "1": ",", "2": ";", "3": ":", "6": "!", "8": "?", "-": "-", "'": "'", "/": "/" };
+      var PRESETS = {
+        rights: "Worker Pocket Notice 2026\nKeep your original passport and signed contract.\nEmergency helpline: 24 hours, 7 days.\nRecruitment fees above the legal cap are not allowed.",
+        safety: "High Voltage Test Bay 04\nLock out the main breaker before opening the enclosure.\nVerify 0 volts across phases A, B, and C.",
+        numbers: "Batch ID 9042: 18 crates, 360 units, checked at 07:15 UTC."
+      };
+      var src = document.getElementById("src");
+      var geom = document.getElementById("geom");
+      var currentBrf = "";
+
+      function uni(dots) { var m = 0; dots.forEach(function (d) { m |= 1 << (d - 1); }); return String.fromCodePoint(0x2800 + m); }
+
+      function encodeWord(word, unsupported) {
+        var cells = [], inNum = false;
+        for (var i = 0; i < word.length; i++) {
+          var ch = word[i];
+          if (ch >= "0" && ch <= "9") {
+            if (!inNum) { cells.push({ brf: "#", dots: [3,4,5,6], label: "Number sign" }); inNum = true; }
+            var l = DIGIT_TO_LETTER[ch];
+            cells.push({ brf: l.toUpperCase(), dots: LETTER_DOTS[l], label: "Digit " + ch });
+          } else if (/[a-z]/i.test(ch)) {
+            var low = ch.toLowerCase();
+            if (inNum && LETTER_TO_DIGIT[low]) cells.push({ brf: ";", dots: [5,6], label: "Letter indicator" });
+            inNum = false;
+            if (ch !== low) cells.push({ brf: ",", dots: [6], label: "Capital indicator" });
+            cells.push({ brf: low.toUpperCase(), dots: LETTER_DOTS[low], label: "Letter " + ch });
+          } else if (PUNCT[ch]) {
+            inNum = false;
+            cells.push({ brf: PUNCT[ch].brf, dots: PUNCT[ch].dots, label: "Punctuation " + ch });
+          } else {
+            unsupported[ch] = (unsupported[ch] || 0) + 1;
+          }
+        }
+        return cells;
+      }
+
+      function decode(brf) {
+        var out = "", cap = false, num = false;
+        for (var i = 0; i < brf.length; i++) {
+          var ch = brf[i];
+          if (ch === "\f") continue;
+          if (ch === "\n" || ch === " ") { out += " "; num = false; cap = false; continue; }
+          if (ch === ",") { cap = true; continue; }
+          if (ch === "#") { num = true; continue; }
+          if (ch === ";") { num = false; continue; }
+          var low = ch.toLowerCase();
+          if (low >= "a" && low <= "z") {
+            if (num && LETTER_TO_DIGIT[low]) out += LETTER_TO_DIGIT[low];
+            else { out += cap ? low.toUpperCase() : low; cap = false; num = false; }
+          } else { out += REV_PUNCT[ch] || "?"; num = false; cap = false; }
+        }
+        return out.replace(/\s+/g, " ").trim();
+      }
+
+      function render() {
+        var parts = geom.value.split("x"), cols = +parts[0], perPage = +parts[1];
+        var unsupported = {};
+        var lines = [];
+        src.value.replace(/\r\n/g, "\n").split("\n").forEach(function (para) {
+          var words = para.trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return;
+          var cur = [];
+          words.forEach(function (w) {
+            var cells = encodeWord(w, unsupported);
+            if (!cells.length) return;
+            while (cells.length > cols) {            // hard-break words longer than a full line
+              if (cur.length) { lines.push(cur); cur = []; }
+              lines.push(cells.slice(0, cols)); cells = cells.slice(cols);
+            }
+            if (cur.length && cur.length + 1 + cells.length > cols) { lines.push(cur); cur = []; }
+            if (cur.length) cur.push({ brf: " ", dots: [], label: "Space" });
+            cur = cur.concat(cells);
+          });
+          if (cur.length) lines.push(cur);
+        });
+
+        var pages = [];
+        for (var i = 0; i < lines.length; i += perPage) pages.push(lines.slice(i, i + perPage));
+        if (!pages.length) pages.push([]);
+
+        var cellCount = 0, pinCount = 0;
+        currentBrf = pages.map(function (pg) {
+          return pg.map(function (ln) { cellCount += ln.length; ln.forEach(function (c) { pinCount += c.dots.length; }); return ln.map(function (c) { return c.brf; }).join(""); }).join("\n");
+        }).join("\n\f");
+
+        var html = pages.map(function (pg, pi) {
+          var body = pg.map(function (ln) {
+            return ln.map(function (c) {
+              var info = c.label + " | .brf \"" + c.brf + "\" | " + (c.dots.length ? "dots " + c.dots.join("-") : "no dots");
+              return '<span class="bcell" tabindex="0" role="button" data-dots="' + c.dots.join(",") + '" data-info="' + info.replace(/"/g, "&quot;") + '" aria-label="' + info.replace(/"/g, "&quot;") + '">' + uni(c.dots) + '</span>';
+            }).join("");
+          }).join("\n");
+          return body + (pi < pages.length - 1 ? '\n<span class="page-break">Page ' + (pi + 2) + '</span>' : "");
+        }).join("");
+        document.getElementById("uni-out").innerHTML = html || '<span style="font-size:0.9rem;color:var(--muted)">Type some text above to see the tactile preview.</span>';
+        document.getElementById("brf-out").textContent = currentBrf || "(empty)";
+
+        var supportedSource = src.value.replace(/[^A-Za-z0-9.,;:!?\-'\/\s]/g, "").replace(/\s+/g, " ").trim();
+        var back = decode(currentBrf);
+        var ok = back === supportedSource;
+        var bad = Object.keys(unsupported);
+        var unsup = document.getElementById("unsupported");
+        if (bad.length) {
+          unsup.hidden = false;
+          unsup.textContent = "Skipped " + bad.length + " character" + (bad.length > 1 ? "s" : "") + " not in the Grade 1 table: " + bad.map(function (c) { return "“" + c + "”"; }).join(" ") + ". Spell them out (for example “percent”) to keep them in the file.";
+        } else { unsup.hidden = true; }
+
+        var est = Math.max(1, Math.round(cellCount / 60));
+        document.getElementById("kpis").innerHTML =
+          '<div class="kpi"><div class="val">' + pages.length + '</div><div class="lbl">' + (pages.length === 1 ? "Page" : "Pages") + ' (' + lines.length + ' lines at ' + cols + ' cells)</div></div>' +
+          '<div class="kpi"><div class="val">' + new Intl.NumberFormat().format(cellCount) + '</div><div class="lbl">Cells, ' + new Intl.NumberFormat().format(pinCount) + ' raised dots</div></div>' +
+          '<div class="kpi"><div class="val">≈' + est + '&nbsp;s</div><div class="lbl">Embossing time at 60 cells per second</div></div>' +
+          '<div class="kpi"><div class="val"><span class="tag ' + (ok ? "is-pass" : "is-fail") + '">' + (ok ? "Matches" : "Mismatch") + '</span></div><div class="lbl">Round-trip decode</div></div>';
+        document.getElementById("rt-status").innerHTML = ok
+          ? '<span class="tag is-pass">Pass</span> The decoded file matches your text (ignoring line wraps and skipped characters).'
+          : '<span class="tag is-fail">Check</span> The decoded file differs from your text. Compare the two below.';
+        document.getElementById("rt-out").textContent = back || "(empty)";
+        TL.state.set({ g: geom.value === "40x25" ? "" : geom.value });
+      }
+
+      function showCell(el) {
+        document.querySelectorAll(".bcell.is-active").forEach(function (n) { n.classList.remove("is-active"); });
+        el.classList.add("is-active");
+        var on = el.getAttribute("data-dots").split(",").filter(Boolean).map(Number);
+        var order = [1, 4, 2, 5, 3, 6];
+        document.getElementById("cell-info").innerHTML =
+          '<span class="dot-grid" aria-hidden="true">' + order.map(function (d) { return '<span class="' + (on.indexOf(d) !== -1 ? "on" : "") + '">' + d + '</span>'; }).join("") + '</span>' +
+          '<span><strong>' + el.textContent + '</strong> ' + el.getAttribute("data-info") + '</span>';
+      }
+      var out = document.getElementById("uni-out");
+      ["mouseover", "focusin", "click"].forEach(function (evt) {
+        out.addEventListener(evt, function (e) { var c = e.target.closest(".bcell"); if (c) showCell(c); });
+      });
+
+      document.querySelectorAll("[data-preset]").forEach(function (b) {
+        b.addEventListener("click", function () { src.value = PRESETS[b.getAttribute("data-preset")]; render(); });
+      });
+      document.getElementById("download").addEventListener("click", function () {
+        if (!currentBrf) { TL.toast("Add some text first"); return; }
+        TL.download("document-grade1.brf", currentBrf + "\n", "text/plain;charset=us-ascii");
+      });
+      geom.addEventListener("change", render);
+      src.addEventListener("input", TL.debounce(render, 150));
+      if (/^\d+x\d+$/.test(TL.state.get("g"))) geom.value = TL.state.get("g");
+      src.value = PRESETS.rights;
+      render();
+    })();
+  </script>
+</body>
+</html>

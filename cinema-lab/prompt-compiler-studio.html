@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TELEION v12.0 // Text-to-3D-Spec, Continuity Packs &amp; Cross-Engine Prompt Compiler</title>
+<style>
+  :root {
+    --bg: #090d16; --panel: #101726; --card: rgba(255,255,255,0.035);
+    --border: rgba(116,184,255,0.22); --cyan: #38e2ff; --gold: #ffbf57;
+    --mint: #3be8a0; --rose: #ff578c; --text: #f0f5ff; --muted: #93a7c6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: "Inter","Segoe UI",system-ui,sans-serif; overflow: hidden; }
+  .app { display: grid; grid-template-columns: 300px 1fr 420px; grid-template-rows: 58px 1fr; height: 100vh; }
+  header {
+    grid-column: 1 / 4; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: #0c1220; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .dot {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--cyan), var(--gold)); color: #08101c; font-weight: 900;
+  }
+  .brand h1 { font-size: 14px; letter-spacing: 0.08em; }
+  .brand small { display: block; font-size: 10px; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
+  .stats-pill {
+    font-size: 11px; color: var(--cyan); background: rgba(56,226,255,0.10);
+    border: 1px solid rgba(56,226,255,0.28); padding: 6px 12px; border-radius: 99px; font-weight: 700;
+  }
+  aside, main { overflow-y: auto; padding: 14px; }
+  aside { background: var(--panel); border-right: 1px solid var(--border); }
+  aside.right { border-right: none; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  main { display: flex; flex-direction: column; gap: 12px; }
+  .sec { font-size: 10px; font-weight: 800; letter-spacing: 0.18em; color: var(--cyan); text-transform: uppercase; margin-bottom: 7px; }
+  .box { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; }
+  .pack-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+  .pack-btn {
+    text-align: left; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03);
+    color: var(--text); border-radius: 9px; padding: 8px 10px; cursor: pointer; transition: 0.14s ease;
+  }
+  .pack-btn:hover { border-color: var(--cyan); background: rgba(56,226,255,0.10); }
+  .pack-btn.active { border-color: var(--gold); background: rgba(255,191,87,0.16); }
+  .pack-btn b { display: block; font-size: 11.5px; }
+  .pack-btn span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .mini-sw { display: flex; gap: 3px; margin-top: 5px; }
+  .mini-sw i { height: 7px; flex: 1; border-radius: 2px; display: block; }
+  textarea {
+    width: 100%; min-height: 76px; resize: vertical; background: #0a101d; color: #fff;
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px;
+    font-family: inherit; line-height: 1.45;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  select, input[type=text] {
+    width: 100%; background: #0a101d; color: #fff; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px; padding: 6px 8px; font-size: 11.5px;
+  }
+  label.fld { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+  .vis-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; }
+  canvas { width: 100%; height: 260px; display: block; border-radius: 10px; background: #070b14; border: 1px solid rgba(255,255,255,0.08); }
+  .swatch-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+  .sw-cell { border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); text-align: center; cursor: pointer; }
+  .sw-col { height: 34px; }
+  .sw-meta { font-size: 9.5px; padding: 4px 2px; background: rgba(0,0,0,0.4); color: #dce8ff; }
+  .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11.5px; }
+  .kv { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; padding: 7px 9px; }
+  .kv small { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .kv b { color: #fff; font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .tab {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+    color: var(--muted); font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,226,255,0.22); border-color: var(--cyan); color: #fff; }
+  pre.out {
+    flex: 1; min-height: 220px; max-height: 430px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    background: #070b14; border: 1px solid rgba(255,255,255,0.10); border-radius: 10px;
+    padding: 11px; font-size: 11.5px; line-height: 1.5; color: #dbeeff; font-family: ui-monospace,SFMono-Regular,monospace;
+  }
+  .copy-btn {
+    border: 1px solid var(--mint); background: rgba(59,232,160,0.16); color: #d8ffef;
+    font-size: 11px; font-weight: 800; padding: 8px 12px; border-radius: 8px; cursor: pointer; width: 100%;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .tag { font-size: 10px; padding: 3px 7px; border-radius: 99px; background: rgba(56,226,255,0.14); color: #bfefff; border: 1px solid rgba(56,226,255,0.28); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="dot">T</div>
+      <div>
+        <h1>TELEION v13.0 · TEXT-TO-3D-SPEC &amp; PROMPT PACK COMPILER STUDIO</h1>
+        <small>Deterministic Text → Real-World Meters · PBR Texture Vectors · Camera Framing · 5-Engine Continuity Prompts</small>
+      </div>
+    </div>
+    <div class="stats-pill" id="statsPill">29 STYLE PACKS · 27 PALETTES · 46 PBR/GLSL TEXTURES · 24 LIGHTING RIGS · 18 PROMPT PACKS</div>
+  </header>
+
+  <aside>
+    <div class="sec">18 Curated Prompt Packs</div>
+    <div class="pack-list" id="promptPackList"></div>
+    <div class="sec" style="margin-top:14px;">29 Style Continuity Packs</div>
+    <div class="pack-list" id="stylePackList"></div>
+  </aside>
+
+  <main>
+    <div class="box">
+      <div class="sec">Natural-Language Scene Prompt (Translates Live Into Dimensions, Shaders, Lens &amp; Prompts)</div>
+      <textarea id="promptInput">Towering 15m cracked obsidian monolith with molten fissures, whipping crimson banners, billowing smoke plume, lightning and wheeling bird flock, heroic low-angle, 120s</textarea>
+      <div class="row">
+        <div>
+          <label class="fld">Style Override</label>
+          <select id="selStyle"><option value="">Auto-Detect from Text</option></select>
+        </div>
+        <div>
+          <label class="fld">Color Pack</label>
+          <select id="selColor"><option value="">Style Default (60/30/10)</option></select>
+        </div>
+        <div>
+          <label class="fld">Series Continuity Lock</label>
+          <input type="text" id="inpSeries" value="teleion_epic_s01" placeholder="e.g. catviz_s01" />
+        </div>
+      </div>
+      <div class="tags" id="traceTags"></div>
+    </div>
+
+    <div class="vis-grid">
+      <div class="box">
+        <div class="sec">Live 3D Physical Bounding Envelope &amp; Camera Rig (Meters)</div>
+        <canvas id="dimCanvas"></canvas>
+      </div>
+      <div class="box">
+        <div class="sec">Live Procedural PBR Material &amp; Lighting Sphere</div>
+        <canvas id="pbrCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="sec">Locked 60 / 30 / 10 Continuity Color Harmony (Click Swatch to Copy Hex)</div>
+      <div class="swatch-strip" id="swatchStrip"></div>
+    </div>
+
+    <div class="kv-grid" id="kvGrid"></div>
+  </main>
+
+  <aside class="right">
+    <div class="sec">Compiled Cross-Engine Production Directives</div>
+    <div class="tabs" id="outTabs">
+      <button class="tab active" data-k="image_gen_positive">Nano Banana / TensorArt</button>
+      <button class="tab" data-k="blender_4_3_directive">Blender 4.3</button>
+      <button class="tab" data-k="daedala_webgpu_directive">Daedala WebGPU</button>
+      <button class="tab" data-k="threejs_webgl2_directive">Three.js WebGL2</button>
+      <button class="tab" data-k="audio_mastering_directive">Kokoro Audio</button>
+      <button class="tab" data-k="full_json">Full JSON Spec</button>
+    </div>
+    <pre class="out" id="outBox"></pre>
+    <div class="box">
+      <div class="sec">Universal Anti-Slop Negative Prompt (Zero Clutter / Zero Intersections)</div>
+      <div style="font-size:11px;line-height:1.45;color:#ffd0dc;" id="negBox"></div>
+    </div>
+    <button class="copy-btn" id="btnCopy">Copy Active Output to Clipboard</button>
+  </aside>
+</div>
+
+<script>
+const PACKS = {"schema_id": "teleion.cinema.production_continuity_packs.v1", "grid_id": "teleion_v13_universal_style_texture_color_lighting_and_threejs_packs", "generation": 3, "ledger_state": "verified", "boundary_policy": "unbounded_operational_axes_with_auto_expansion", "parameters": {"min_style_packs": {"type": "integer_range", "low": 1, "high": null, "unbounded": true, "value": 29}, "min_color_packs": {"type": "integer_range", "low": 1, "high": null, "unbounded": true, "value": 27}, "min_texture_packs": {"type": "integer_range", "low": 1, "high": null, "unbounded": true, "value": 46}, "min_lighting_packs": {"type": "integer_range", "low": 1, "high": null, "unbounded": true, "value": 24}, "min_epic_duration_sec": {"type": "float_range", "low": 90.0, "high": null, "unbounded": true, "value": 90.0}, "sha256_prefix_chars": {"type": "integer_range", "low": 8, "high": 64, "hard_limit": true, "value": 16}}, "style_packs": {"softclay_3d": {"label": "Softclay 3D Stop-Motion Polymer", "default_color_pack": "pastel_clay_morning", "default_lighting_pack": "soft_studio_clay", "default_textures": ["clay_thumbprint", "weathered_terracotta", "knitted_wool_fuzzy"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 64}, "camera_rules": {"lens_mm_min": 36.0, "lens_mm_max": 52.0, "dof_fstop": 2.4, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "fuzzy_velvet_sanctuary": {"label": "Fuzzy Velvet & Warm Sanctuary Realism", "default_color_pack": "warm_moss_cedar", "default_lighting_pack": "twilight_moss_mist", "default_textures": ["knitted_wool_fuzzy", "velvet_moss_organic", "brushed_matte_cedar", "glazed_stoneware_ceramic"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 56}, "camera_rules": {"lens_mm_min": 34.0, "lens_mm_max": 50.0, "dof_fstop": 2.8, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "flat_cartoon_editorial": {"label": "Flat Cartoon Graphic Explainer (Kurzgesagt / Beepo-Peepo)", "default_color_pack": "bold_cartoon_sunny", "default_lighting_pack": "sunny_editorial_flat", "default_textures": ["clay_thumbprint", "riso_grain_paper"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 60}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 48.0, "dof_fstop": 4.0, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "af_bella"}, "blueprint_architectural": {"label": "Architectural Cyanotype Blueprint Cutaway", "default_color_pack": "cyanotype_blueprint", "default_lighting_pack": "blueprint_drafting_lab", "default_textures": ["prussian_blueprint_grid", "luminous_math_wire"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 72}, "camera_rules": {"lens_mm_min": 38.0, "lens_mm_max": 55.0, "dof_fstop": 5.6, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "am_adam"}, "riso_print_zine": {"label": "Risograph Indie Duotone Print Motion", "default_color_pack": "riso_coral_teal", "default_lighting_pack": "riso_print_studio", "default_textures": ["riso_grain_paper", "clay_thumbprint"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 58}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 50.0, "dof_fstop": 3.5, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "pixel_16bit_hd2d": {"label": "16-Bit Pixel HD-2D Theatrical Diorama", "default_color_pack": "snes_hd2d_jewel", "default_lighting_pack": "hd2d_theatrical_rim", "default_textures": ["pixel_diorama_matte", "velvet_moss_organic"], "geometry_rules": {"subsurf_levels": 0, "bevel_segments": 2, "smooth_shading": false, "all_quad_spheres": false, "max_hero_elements": 80}, "camera_rules": {"lens_mm_min": 42.0, "lens_mm_max": 60.0, "dof_fstop": 2.2, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "ink_silhouette_shadow": {"label": "Sumi-e Ink Silhouette & Backlit Lantern Shadow Play", "default_color_pack": "sumi_parchment_ink", "default_lighting_pack": "shadow_lantern_backlight", "default_textures": ["ink_silhouette_obsidian", "riso_grain_paper"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 48}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 50.0, "dof_fstop": 3.2, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "rubber_hose_1930s": {"label": "1930s Vintage Rubber-Hose Ink & Sepia Cartoon", "default_color_pack": "vintage_1930s_sepia", "default_lighting_pack": "vintage_projector_1930s", "default_textures": ["rubber_hose_cream", "ink_silhouette_obsidian", "riso_grain_paper"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 52}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 48.0, "dof_fstop": 4.0, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "am_adam"}, "cardboard_ascii_cutout": {"label": "Corrugated Cardboard Cutout & Phosphor ASCII Diorama", "default_color_pack": "kraft_cardboard_terminal", "default_lighting_pack": "soft_studio_clay", "default_textures": ["corrugated_cardboard", "luminous_math_wire"], "geometry_rules": {"subsurf_levels": 0, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 66}, "camera_rules": {"lens_mm_min": 38.0, "lens_mm_max": 52.0, "dof_fstop": 2.8, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "am_adam"}, "lowpoly_90s_ps1": {"label": "1990s Cozy PS1 Low-Poly Twilight Nostalgia", "default_color_pack": "ps1_twilight_dusk", "default_lighting_pack": "twilight_moss_mist", "default_textures": ["pixel_diorama_matte", "brushed_matte_cedar"], "geometry_rules": {"subsurf_levels": 0, "bevel_segments": 1, "smooth_shading": false, "all_quad_spheres": false, "max_hero_elements": 74}, "camera_rules": {"lens_mm_min": 28.0, "lens_mm_max": 42.0, "dof_fstop": 4.0, "interpolation": "BEZIER"}, "recommended_engine": "threejs_webgl2_shader", "kokoro_voice": "bm_george"}, "botanical_gardening_macro": {"label": "Botanical Cozy Greenhouse & Terracotta Gardening Macro", "default_color_pack": "botanical_terracotta", "default_lighting_pack": "soft_studio_clay", "default_textures": ["weathered_terracotta", "velvet_moss_organic", "garden_humus_soil", "glazed_stoneware_ceramic"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 64}, "camera_rules": {"lens_mm_min": 38.0, "lens_mm_max": 55.0, "dof_fstop": 2.4, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "af_bella"}, "math_physics_museum": {"label": "Visual Math, Fractals & Physics Precision Museum", "default_color_pack": "museum_gold_obsidian", "default_lighting_pack": "museum_obsidian_gallery", "default_textures": ["luminous_math_wire", "ink_silhouette_obsidian", "glazed_stoneware_ceramic"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 62}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 52.0, "dof_fstop": 3.2, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "am_adam"}, "cel_anime_meme_skit": {"label": "Bold-Ink 2-Tone Cel-Shaded Anime Meme Skit (Golden Sunset & Split-Screen Comic)", "default_color_pack": "cel_sunset_anime_skit", "default_lighting_pack": "cel_sunset_comic_stage", "default_textures": ["cel_toon_ink_flat", "cel_ink_outline_black", "painted_sunset_backdrop"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "cel_ink_outline": true, "max_hero_elements": 48}, "camera_rules": {"lens_mm_min": 38.0, "lens_mm_max": 58.0, "dof_fstop": 2.8, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "af_bella"}, "meme_cosmos_plush_3d": {"label": "Stylized 3D Internet Meme Lounge (Frog, Penguin, Cozy Alien & Editorial Muse)", "default_color_pack": "meme_lounge_frog_neon", "default_lighting_pack": "cozy_neon_meme_lounge", "default_textures": ["meme_plush_vinyl", "clay_thumbprint", "knitted_wool_fuzzy", "luminous_math_wire"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 72}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 52.0, "dof_fstop": 2.4, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "daedala_canyon_hydrology": {"label": "Daedala GPU Eroded Canyon & Glacial Flash-Flood Realism", "default_color_pack": "canyon_ochre_glacial", "default_lighting_pack": "golden_storm_canyon", "default_textures": ["stratified_sandstone", "wet_river_basalt", "turbulent_foam_water"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "erode+shallow", "max_hero_elements": 120}, "camera_rules": {"lens_mm_min": 24.0, "lens_mm_max": 42.0, "dof_fstop": 5.6, "interpolation": "BEZIER"}, "recommended_engine": "daedala_webgpu_scene", "kokoro_voice": "am_adam"}, "volcanic_obsidian_monolith": {"label": "Fractured Obsidian Monolith, Molten Fissures & Storm Ash", "default_color_pack": "obsidian_crimson_ember", "default_lighting_pack": "volcanic_lightning_storm", "default_textures": ["fractured_obsidian_lava", "weathered_crimson_cloth", "storm_ember_smoke"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": false, "all_quad_spheres": true, "gpu_solver": "fracture+cables+smoke", "max_hero_elements": 96}, "camera_rules": {"lens_mm_min": 24.0, "lens_mm_max": 45.0, "dof_fstop": 3.5, "interpolation": "BEZIER"}, "recommended_engine": "daedala_webgpu_scene", "kokoro_voice": "am_adam"}, "alpine_travertine_monument": {"label": "Classical Travertine Sanctuary, Voronoi Destruction & MPM Avalanche", "default_color_pack": "travertine_alpine_gold", "default_lighting_pack": "alpine_golden_raking", "default_textures": ["pentelic_travertine", "fresh_fracture_limestone", "granular_alpine_snow"], "geometry_rules": {"subsurf_levels": 0, "bevel_segments": 2, "smooth_shading": false, "all_quad_spheres": true, "gpu_solver": "fracture+rigid+mpm", "max_hero_elements": 110}, "camera_rules": {"lens_mm_min": 28.0, "lens_mm_max": 50.0, "dof_fstop": 4.0, "interpolation": "BEZIER"}, "recommended_engine": "daedala_webgpu_scene", "kokoro_voice": "am_adam"}, "cyber_rain_noir_neon": {"label": "Wet Midnight Asphalt, Clearcoat Reflections & Rainstorm Neon", "default_color_pack": "midnight_cyan_magenta_rain", "default_lighting_pack": "midnight_rain_neon", "default_textures": ["wet_specular_asphalt", "metallic_clearcoat_body", "neon_emissive_glass"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 84}, "camera_rules": {"lens_mm_min": 24.0, "lens_mm_max": 40.0, "dof_fstop": 2.0, "interpolation": "BEZIER"}, "recommended_engine": "threejs_webgl2_shader", "kokoro_voice": "am_adam"}, "kodak_2383_editorial_portrait": {"label": "Kodak 2383 Anamorphic Editorial Portrait & Living Photo Micro-Drama", "default_color_pack": "kodak_2383_teal_amber", "default_lighting_pack": "anamorphic_studio_rim", "default_textures": ["kodak_skin_subsurface", "satin_silk_drape", "brushed_chrome_studio"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 44}, "camera_rules": {"lens_mm_min": 50.0, "lens_mm_max": 85.0, "dof_fstop": 1.8, "interpolation": "BEZIER"}, "recommended_engine": "image_gen_nano_banana_tensorart", "kokoro_voice": "af_bella"}, "hyper_tactile_stopmotion_felt": {"label": "Micro-Fuzz Needle-Felted Wool, Carved Beechwood & Blown Glass Macro", "default_color_pack": "nordic_felt_honey", "default_lighting_pack": "miniature_softbox_macro", "default_textures": ["needle_felted_wool", "carved_beechwood_grain", "frosted_blown_glass"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "max_hero_elements": 54}, "camera_rules": {"lens_mm_min": 45.0, "lens_mm_max": 68.0, "dof_fstop": 2.0, "interpolation": "BEZIER"}, "recommended_engine": "blender_4_3_cycles_eevee", "kokoro_voice": "bm_george"}, "tactical_sim_cam": {"label": "Tactical Sim-Cam (Matte Charcoal Topo + Glowing Cyan Fluids + Rim)", "default_color_pack": "tactical_storm", "default_lighting_pack": "tactical_sim_rim", "default_textures": ["animated_topo_contour_glow", "animated_caustic_water", "diorama_soil_strata_cutaway"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "erode+shallow+ez_tree", "max_hero_elements": 140}, "camera_rules": {"lens_mm_min": 26.0, "lens_mm_max": 45.0, "dof_fstop": 4.0, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "am_adam", "border_style": "tactical_reticle_scan"}, "tabletop_diorama_tiltshift": {"label": "Tabletop Diorama Tilt-Shift (Cutaway Soil Strata Block in Dark Void)", "default_color_pack": "tactical_storm", "default_lighting_pack": "tabletop_tiltshift_studio", "default_textures": ["diorama_soil_strata_cutaway", "animated_caustic_water", "stratified_sandstone"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 3, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "erode+shallow+cutaway", "max_hero_elements": 110}, "camera_rules": {"lens_mm_min": 42.0, "lens_mm_max": 68.0, "dof_fstop": 2.2, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "am_adam", "border_style": "diorama_editorial_frame"}, "blueprint_cad_lab": {"label": "Architectural Blueprint / CAD Lab (Navy Grid + Luminous Cyan/Magenta Stress)", "default_color_pack": "blueprint_lab", "default_lighting_pack": "blueprint_drafting_lab", "default_textures": ["animated_blueprint_scan_grid", "animated_caustic_water", "luminous_math_wire"], "geometry_rules": {"subsurf_levels": 0, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "shallow+rigid+stress_cad", "max_hero_elements": 120}, "camera_rules": {"lens_mm_min": 35.0, "lens_mm_max": 58.0, "dof_fstop": 5.6, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "am_adam", "border_style": "blueprint_ruler_hud"}, "thermal_flir_recon": {"label": "Thermal / FLIR Night Vision (Indigo -> Magenta -> White-Hot Velocity Ramp)", "default_color_pack": "caldera_inferno", "default_lighting_pack": "thermal_flir_night", "default_textures": ["animated_thermal_flir_heat", "animated_lava_fissure_flow", "storm_ember_smoke"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "smoke+fire+cables+ez_tree", "max_hero_elements": 130}, "camera_rules": {"lens_mm_min": 28.0, "lens_mm_max": 50.0, "dof_fstop": 2.8, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "am_adam", "border_style": "flir_crosshair_heatbar"}, "clay_museum_brutalist": {"label": "Claymation / Brutalist Minimalist Museum (Warm Softbox + Cobalt/Terracotta Fluid)", "default_color_pack": "clay_museum", "default_lighting_pack": "soft_studio_clay", "default_textures": ["clay_thumbprint", "animated_caustic_water", "animated_sand_ripple_sheet"], "geometry_rules": {"subsurf_levels": 2, "bevel_segments": 4, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "erode+mpm+shallow", "max_hero_elements": 84}, "camera_rules": {"lens_mm_min": 38.0, "lens_mm_max": 58.0, "dof_fstop": 2.8, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "bm_george", "border_style": "museum_gallery_mat"}, "dark_nordic_a24": {"label": "Dark Nordic Cinema (Heavy Fog, Low Cold Sun & International Rescue Orange Beacon)", "default_color_pack": "arctic_whiteout", "default_lighting_pack": "dark_nordic_fog", "default_textures": ["animated_snow_wind_drift", "pentelic_travertine", "weathered_crimson_cloth"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "mpm+rigid+ez_tree", "max_hero_elements": 120}, "camera_rules": {"lens_mm_min": 28.0, "lens_mm_max": 48.0, "dof_fstop": 2.4, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "bm_george", "border_style": "nordic_cinema_letterbox"}, "satellite_recon_nadir": {"label": "Satellite Recon / Google Earth Pro (Monochrome Terrain + Red/Amber Hazard Vectors)", "default_color_pack": "tactical_storm", "default_lighting_pack": "satellite_nadir_recon", "default_textures": ["animated_topo_contour_glow", "stratified_sandstone", "animated_caustic_water"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "erode+shallow+watershed", "max_hero_elements": 110}, "camera_rules": {"lens_mm_min": 32.0, "lens_mm_max": 60.0, "dof_fstop": 5.6, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "am_adam", "border_style": "satellite_grid_telemetry"}, "retro_recon_vhs_1990s": {"label": "Retro Recon VHS / 1990s Telemetry (Olive/Amber CRT Scanlines & Blocky Timestamp)", "default_color_pack": "dune_monolith", "default_lighting_pack": "vintage_projector_1930s", "default_textures": ["animated_vhs_telemetry_crt", "animated_sand_ripple_sheet", "storm_ember_smoke"], "geometry_rules": {"subsurf_levels": 0, "bevel_segments": 2, "smooth_shading": false, "all_quad_spheres": true, "gpu_solver": "mpm+smoke+cables", "max_hero_elements": 96}, "camera_rules": {"lens_mm_min": 28.0, "lens_mm_max": 46.0, "dof_fstop": 3.5, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "am_adam", "border_style": "vhs_crt_rec_frame"}, "neon_cyber_topo": {"label": "Neon Cyber-Topo (Obsidian Wireframe Ridges + Electric Fluid Trails in Zero Daylight)", "default_color_pack": "blueprint_lab", "default_lighting_pack": "neon_cyber_topo_void", "default_textures": ["animated_neon_circuit_pulse", "animated_caustic_water", "neon_emissive_glass"], "geometry_rules": {"subsurf_levels": 1, "bevel_segments": 2, "smooth_shading": true, "all_quad_spheres": true, "gpu_solver": "flocks+shallow+wireframe", "max_hero_elements": 150}, "camera_rules": {"lens_mm_min": 24.0, "lens_mm_max": 42.0, "dof_fstop": 2.2, "interpolation": "BEZIER"}, "recommended_engine": "threejs_daedala_eztree_studio", "kokoro_voice": "af_bella", "border_style": "cyber_neon_pulse_frame"}}, "color_packs": {"pastel_clay_morning": {"dominant_60": [0.64, 0.52, 0.4], "secondary_30": [0.68, 0.28, 0.14], "accent_10": [0.12, 0.44, 0.2], "hero_char": [0.88, 0.46, 0.16], "hero_trim": [0.94, 0.88, 0.78], "sky_horizon": [0.96, 0.72, 0.48], "sky_zenith": [0.22, 0.42, 0.68]}, "warm_moss_cedar": {"dominant_60": [0.11, 0.24, 0.13], "secondary_30": [0.36, 0.22, 0.12], "accent_10": [1.0, 0.68, 0.3], "hero_char": [0.72, 0.31, 0.12], "hero_trim": [0.82, 0.77, 0.68], "sky_horizon": [0.78, 0.58, 0.44], "sky_zenith": [0.06, 0.12, 0.19]}, "velvet_midnight_lantern": {"dominant_60": [0.03, 0.08, 0.16], "secondary_30": [0.34, 0.2, 0.11], "accent_10": [1.0, 0.66, 0.28], "hero_char": [0.94, 0.66, 0.7], "hero_trim": [0.84, 0.78, 0.68], "sky_horizon": [0.72, 0.44, 0.36], "sky_zenith": [0.03, 0.06, 0.14]}, "bold_cartoon_sunny": {"dominant_60": [0.14, 0.52, 0.78], "secondary_30": [0.98, 0.76, 0.22], "accent_10": [0.94, 0.28, 0.32], "hero_char": [0.98, 0.96, 0.9], "hero_trim": [0.16, 0.18, 0.24], "sky_horizon": [0.96, 0.88, 0.72], "sky_zenith": [0.22, 0.56, 0.88]}, "cyanotype_blueprint": {"dominant_60": [0.04, 0.16, 0.36], "secondary_30": [0.1, 0.3, 0.56], "accent_10": [0.9, 0.96, 1.0], "hero_char": [0.36, 0.84, 1.0], "hero_trim": [1.0, 0.78, 0.24], "sky_horizon": [0.06, 0.2, 0.42], "sky_zenith": [0.02, 0.08, 0.22]}, "riso_coral_teal": {"dominant_60": [0.95, 0.91, 0.84], "secondary_30": [0.06, 0.48, 0.52], "accent_10": [0.96, 0.34, 0.3], "hero_char": [0.96, 0.74, 0.18], "hero_trim": [0.14, 0.18, 0.28], "sky_horizon": [0.96, 0.84, 0.74], "sky_zenith": [0.1, 0.42, 0.48]}, "snes_hd2d_jewel": {"dominant_60": [0.12, 0.22, 0.34], "secondary_30": [0.46, 0.32, 0.18], "accent_10": [0.98, 0.62, 0.16], "hero_char": [0.16, 0.66, 0.42], "hero_trim": [0.9, 0.84, 0.7], "sky_horizon": [0.9, 0.52, 0.28], "sky_zenith": [0.06, 0.12, 0.28]}, "sumi_parchment_ink": {"dominant_60": [0.9, 0.84, 0.72], "secondary_30": [0.04, 0.04, 0.05], "accent_10": [0.84, 0.22, 0.14], "hero_char": [0.03, 0.03, 0.04], "hero_trim": [0.96, 0.72, 0.34], "sky_horizon": [0.94, 0.74, 0.46], "sky_zenith": [0.44, 0.38, 0.32]}, "vintage_1930s_sepia": {"dominant_60": [0.86, 0.79, 0.66], "secondary_30": [0.14, 0.12, 0.1], "accent_10": [0.68, 0.24, 0.18], "hero_char": [0.94, 0.9, 0.8], "hero_trim": [0.08, 0.07, 0.06], "sky_horizon": [0.88, 0.8, 0.66], "sky_zenith": [0.58, 0.52, 0.42]}, "kraft_cardboard_terminal": {"dominant_60": [0.58, 0.44, 0.28], "secondary_30": [0.36, 0.26, 0.16], "accent_10": [0.16, 0.96, 0.42], "hero_char": [0.84, 0.74, 0.58], "hero_trim": [0.12, 0.14, 0.14], "sky_horizon": [0.32, 0.28, 0.24], "sky_zenith": [0.06, 0.08, 0.08]}, "ps1_twilight_dusk": {"dominant_60": [0.18, 0.2, 0.3], "secondary_30": [0.42, 0.34, 0.26], "accent_10": [0.94, 0.58, 0.24], "hero_char": [0.28, 0.54, 0.48], "hero_trim": [0.76, 0.74, 0.68], "sky_horizon": [0.58, 0.42, 0.46], "sky_zenith": [0.08, 0.1, 0.22]}, "botanical_terracotta": {"dominant_60": [0.14, 0.36, 0.18], "secondary_30": [0.72, 0.34, 0.2], "accent_10": [0.96, 0.74, 0.24], "hero_char": [0.88, 0.2, 0.22], "hero_trim": [0.88, 0.84, 0.76], "sky_horizon": [0.96, 0.8, 0.6], "sky_zenith": [0.26, 0.5, 0.72]}, "museum_gold_obsidian": {"dominant_60": [0.05, 0.06, 0.09], "secondary_30": [0.16, 0.2, 0.28], "accent_10": [0.96, 0.74, 0.24], "hero_char": [0.16, 0.84, 0.96], "hero_trim": [0.94, 0.92, 0.88], "sky_horizon": [0.08, 0.12, 0.2], "sky_zenith": [0.02, 0.03, 0.06]}, "cel_sunset_anime_skit": {"dominant_60": [0.96, 0.78, 0.6], "secondary_30": [0.36, 0.56, 0.92], "accent_10": [0.96, 0.3, 0.42], "hero_char": [0.98, 0.84, 0.74], "hero_trim": [0.03, 0.03, 0.05], "sky_horizon": [0.98, 0.66, 0.44], "sky_zenith": [0.46, 0.34, 0.62]}, "meme_lounge_frog_neon": {"dominant_60": [0.1, 0.13, 0.24], "secondary_30": [0.24, 0.68, 0.28], "accent_10": [1.0, 0.68, 0.24], "hero_char": [0.3, 0.78, 0.32], "hero_trim": [0.94, 0.94, 0.96], "sky_horizon": [0.46, 0.24, 0.52], "sky_zenith": [0.04, 0.07, 0.18]}, "canyon_ochre_glacial": {"dominant_60": [0.66, 0.38, 0.24], "secondary_30": [0.12, 0.38, 0.46], "accent_10": [0.95, 0.97, 0.99], "hero_char": [0.22, 0.52, 0.58], "hero_trim": [0.88, 0.64, 0.42], "sky_horizon": [0.85, 0.58, 0.38], "sky_zenith": [0.07, 0.14, 0.28]}, "obsidian_crimson_ember": {"dominant_60": [0.1, 0.11, 0.16], "secondary_30": [0.78, 0.14, 0.16], "accent_10": [1.0, 0.56, 0.14], "hero_char": [0.16, 0.17, 0.22], "hero_trim": [1.0, 0.72, 0.26], "sky_horizon": [0.62, 0.18, 0.12], "sky_zenith": [0.04, 0.05, 0.11]}, "travertine_alpine_gold": {"dominant_60": [0.86, 0.79, 0.67], "secondary_30": [0.95, 0.96, 0.98], "accent_10": [0.26, 0.24, 0.23], "hero_char": [0.92, 0.86, 0.74], "hero_trim": [0.98, 0.95, 0.88], "sky_horizon": [0.95, 0.78, 0.6], "sky_zenith": [0.14, 0.3, 0.54]}, "midnight_cyan_magenta_rain": {"dominant_60": [0.03, 0.04, 0.08], "secondary_30": [0.1, 0.86, 0.96], "accent_10": [0.98, 0.22, 0.58], "hero_char": [0.86, 0.12, 0.24], "hero_trim": [0.94, 0.96, 1.0], "sky_horizon": [0.1, 0.14, 0.28], "sky_zenith": [0.01, 0.02, 0.06]}, "kodak_2383_teal_amber": {"dominant_60": [0.08, 0.18, 0.22], "secondary_30": [0.82, 0.56, 0.38], "accent_10": [0.96, 0.76, 0.42], "hero_char": [0.92, 0.74, 0.62], "hero_trim": [0.94, 0.9, 0.84], "sky_horizon": [0.84, 0.58, 0.42], "sky_zenith": [0.06, 0.16, 0.24]}, "nordic_felt_honey": {"dominant_60": [0.84, 0.78, 0.7], "secondary_30": [0.46, 0.54, 0.46], "accent_10": [0.92, 0.62, 0.24], "hero_char": [0.88, 0.46, 0.34], "hero_trim": [0.96, 0.94, 0.9], "sky_horizon": [0.94, 0.86, 0.76], "sky_zenith": [0.46, 0.58, 0.68]}, "tactical_storm": {"dominant_60": [0.11, 0.137, 0.169], "secondary_30": [0.275, 0.325, 0.384], "accent_10": [0.0, 0.831, 1.0], "hero_char": [1.0, 0.718, 0.012], "hero_trim": [1.0, 0.231, 0.188], "sky_horizon": [0.141, 0.2, 0.259], "sky_zenith": [0.043, 0.059, 0.078]}, "caldera_inferno": {"dominant_60": [0.102, 0.086, 0.09], "secondary_30": [0.239, 0.208, 0.208], "accent_10": [1.0, 0.42, 0.0], "hero_char": [1.0, 0.953, 0.69], "hero_trim": [0.22, 0.741, 0.973], "sky_horizon": [0.553, 0.231, 0.141], "sky_zenith": [0.051, 0.035, 0.039]}, "arctic_whiteout": {"dominant_60": [0.141, 0.169, 0.208], "secondary_30": [0.91, 0.945, 0.973], "accent_10": [0.298, 0.788, 0.941], "hero_char": [1.0, 0.329, 0.0], "hero_trim": [1.0, 0.82, 0.4], "sky_horizon": [0.169, 0.231, 0.306], "sky_zenith": [0.075, 0.106, 0.149]}, "dune_monolith": {"dominant_60": [0.761, 0.533, 0.306], "secondary_30": [0.18, 0.161, 0.149], "accent_10": [0.608, 0.114, 0.125], "hero_char": [0.91, 0.753, 0.533], "hero_trim": [1.0, 0.973, 0.922], "sky_horizon": [0.851, 0.51, 0.169], "sky_zenith": [0.11, 0.078, 0.055]}, "blueprint_lab": {"dominant_60": [0.039, 0.098, 0.184], "secondary_30": [0.067, 0.133, 0.251], "accent_10": [0.0, 0.961, 0.831], "hero_char": [0.392, 1.0, 0.855], "hero_trim": [1.0, 0.18, 0.388], "sky_horizon": [0.118, 0.227, 0.373], "sky_zenith": [0.039, 0.098, 0.184]}, "clay_museum": {"dominant_60": [0.918, 0.902, 0.875], "secondary_30": [0.788, 0.753, 0.694], "accent_10": [0.114, 0.306, 0.847], "hero_char": [0.761, 0.255, 0.047], "hero_trim": [0.094, 0.094, 0.106], "sky_horizon": [0.957, 0.941, 0.91], "sky_zenith": [0.839, 0.808, 0.761]}}, "texture_packs": {"clay_thumbprint": {"roughness": 0.76, "sheen": 0.45, "sheen_rough": 0.58, "subsurface": 0.22, "bump_scale": 34.0, "bump_strength": 0.16, "metallic": 0.0, "clearcoat": 0.0}, "knitted_wool_fuzzy": {"roughness": 0.92, "sheen": 0.96, "sheen_rough": 0.56, "subsurface": 0.14, "bump_scale": 54.0, "bump_strength": 0.22, "metallic": 0.0, "clearcoat": 0.0}, "velvet_moss_organic": {"roughness": 0.88, "sheen": 0.9, "sheen_rough": 0.6, "subsurface": 0.16, "bump_scale": 28.0, "bump_strength": 0.18, "metallic": 0.0, "clearcoat": 0.0}, "corrugated_cardboard": {"roughness": 0.86, "sheen": 0.3, "sheen_rough": 0.65, "subsurface": 0.0, "bump_scale": 42.0, "bump_strength": 0.24, "metallic": 0.0, "clearcoat": 0.0}, "riso_grain_paper": {"roughness": 0.88, "sheen": 0.38, "sheen_rough": 0.62, "subsurface": 0.1, "bump_scale": 64.0, "bump_strength": 0.14, "metallic": 0.0, "clearcoat": 0.0}, "brushed_matte_cedar": {"roughness": 0.8, "sheen": 0.18, "sheen_rough": 0.6, "subsurface": 0.0, "bump_scale": 14.0, "bump_strength": 0.12, "metallic": 0.0, "clearcoat": 0.0}, "weathered_terracotta": {"roughness": 0.84, "sheen": 0.28, "sheen_rough": 0.62, "subsurface": 0.08, "bump_scale": 30.0, "bump_strength": 0.18, "metallic": 0.0, "clearcoat": 0.0}, "glazed_stoneware_ceramic": {"roughness": 0.18, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 12.0, "bump_strength": 0.03, "metallic": 0.0, "clearcoat": 0.88}, "prussian_blueprint_grid": {"roughness": 0.82, "sheen": 0.22, "sheen_rough": 0.6, "subsurface": 0.0, "bump_scale": 20.0, "bump_strength": 0.06, "metallic": 0.0, "clearcoat": 0.0}, "luminous_math_wire": {"roughness": 0.2, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 0.0, "bump_strength": 0.0, "metallic": 0.2, "clearcoat": 0.5, "emission_strength": 2.8}, "ink_silhouette_obsidian": {"roughness": 0.68, "sheen": 0.12, "sheen_rough": 0.55, "subsurface": 0.0, "bump_scale": 18.0, "bump_strength": 0.06, "metallic": 0.08, "clearcoat": 0.0}, "rubber_hose_cream": {"roughness": 0.42, "sheen": 0.25, "sheen_rough": 0.5, "subsurface": 0.18, "bump_scale": 24.0, "bump_strength": 0.06, "metallic": 0.0, "clearcoat": 0.2}, "pixel_diorama_matte": {"roughness": 0.72, "sheen": 0.15, "sheen_rough": 0.55, "subsurface": 0.0, "bump_scale": 8.0, "bump_strength": 0.08, "metallic": 0.0, "clearcoat": 0.0}, "garden_humus_soil": {"roughness": 0.94, "sheen": 0.2, "sheen_rough": 0.7, "subsurface": 0.0, "bump_scale": 48.0, "bump_strength": 0.26, "metallic": 0.0, "clearcoat": 0.0}, "cel_toon_ink_flat": {"roughness": 0.95, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 0.0, "bump_strength": 0.0, "metallic": 0.0, "clearcoat": 0.0, "cel_threshold": 0.36}, "cel_ink_outline_black": {"roughness": 1.0, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 0.0, "bump_strength": 0.0, "metallic": 0.0, "clearcoat": 0.0}, "painted_sunset_backdrop": {"roughness": 0.88, "sheen": 0.24, "sheen_rough": 0.6, "subsurface": 0.08, "bump_scale": 12.0, "bump_strength": 0.05, "metallic": 0.0, "clearcoat": 0.0}, "meme_plush_vinyl": {"roughness": 0.46, "sheen": 0.52, "sheen_rough": 0.48, "subsurface": 0.24, "bump_scale": 26.0, "bump_strength": 0.07, "metallic": 0.0, "clearcoat": 0.16}, "stratified_sandstone": {"roughness": 0.86, "sheen": 0.1, "sheen_rough": 0.7, "subsurface": 0.04, "bump_scale": 22.0, "bump_strength": 0.32, "metallic": 0.04, "clearcoat": 0.0}, "wet_river_basalt": {"roughness": 0.24, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 26.0, "bump_strength": 0.22, "metallic": 0.14, "clearcoat": 0.72}, "turbulent_foam_water": {"roughness": 0.18, "sheen": 0.0, "sheen_rough": 0.4, "subsurface": 0.32, "bump_scale": 38.0, "bump_strength": 0.14, "metallic": 0.18, "clearcoat": 0.9}, "fractured_obsidian_lava": {"roughness": 0.38, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 30.0, "bump_strength": 0.28, "metallic": 0.46, "clearcoat": 0.3, "emission_strength": 2.4}, "weathered_crimson_cloth": {"roughness": 0.74, "sheen": 0.82, "sheen_rough": 0.52, "subsurface": 0.18, "bump_scale": 44.0, "bump_strength": 0.16, "metallic": 0.04, "clearcoat": 0.0}, "storm_ember_smoke": {"roughness": 0.96, "sheen": 0.45, "sheen_rough": 0.75, "subsurface": 0.42, "bump_scale": 10.0, "bump_strength": 0.04, "metallic": 0.0, "clearcoat": 0.0, "emission_strength": 1.6}, "pentelic_travertine": {"roughness": 0.66, "sheen": 0.14, "sheen_rough": 0.62, "subsurface": 0.12, "bump_scale": 28.0, "bump_strength": 0.18, "metallic": 0.03, "clearcoat": 0.06}, "fresh_fracture_limestone": {"roughness": 0.82, "sheen": 0.18, "sheen_rough": 0.68, "subsurface": 0.06, "bump_scale": 52.0, "bump_strength": 0.26, "metallic": 0.0, "clearcoat": 0.0}, "granular_alpine_snow": {"roughness": 0.52, "sheen": 0.64, "sheen_rough": 0.46, "subsurface": 0.48, "bump_scale": 60.0, "bump_strength": 0.15, "metallic": 0.0, "clearcoat": 0.22}, "wet_specular_asphalt": {"roughness": 0.14, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 46.0, "bump_strength": 0.12, "metallic": 0.16, "clearcoat": 0.92}, "metallic_clearcoat_body": {"roughness": 0.12, "sheen": 0.0, "sheen_rough": 0.45, "subsurface": 0.0, "bump_scale": 0.0, "bump_strength": 0.0, "metallic": 0.88, "clearcoat": 0.98}, "neon_emissive_glass": {"roughness": 0.08, "sheen": 0.0, "sheen_rough": 0.4, "subsurface": 0.1, "bump_scale": 0.0, "bump_strength": 0.0, "metallic": 0.1, "clearcoat": 0.96, "emission_strength": 4.2}, "kodak_skin_subsurface": {"roughness": 0.44, "sheen": 0.22, "sheen_rough": 0.54, "subsurface": 0.42, "bump_scale": 68.0, "bump_strength": 0.04, "metallic": 0.0, "clearcoat": 0.12}, "satin_silk_drape": {"roughness": 0.28, "sheen": 0.84, "sheen_rough": 0.34, "subsurface": 0.12, "bump_scale": 36.0, "bump_strength": 0.05, "metallic": 0.14, "clearcoat": 0.24}, "brushed_chrome_studio": {"roughness": 0.22, "sheen": 0.0, "sheen_rough": 0.45, "subsurface": 0.0, "bump_scale": 40.0, "bump_strength": 0.06, "metallic": 0.96, "clearcoat": 0.4}, "needle_felted_wool": {"roughness": 0.95, "sheen": 0.98, "sheen_rough": 0.62, "subsurface": 0.2, "bump_scale": 72.0, "bump_strength": 0.28, "metallic": 0.0, "clearcoat": 0.0}, "carved_beechwood_grain": {"roughness": 0.62, "sheen": 0.16, "sheen_rough": 0.56, "subsurface": 0.04, "bump_scale": 20.0, "bump_strength": 0.14, "metallic": 0.0, "clearcoat": 0.18}, "frosted_blown_glass": {"roughness": 0.24, "sheen": 0.0, "sheen_rough": 0.4, "subsurface": 0.54, "bump_scale": 16.0, "bump_strength": 0.04, "metallic": 0.0, "clearcoat": 0.86}, "animated_caustic_water": {"roughness": 0.14, "sheen": 0.0, "sheen_rough": 0.4, "subsurface": 0.36, "bump_scale": 42.0, "bump_strength": 0.16, "metallic": 0.12, "clearcoat": 0.94, "animated_shader": "dual_octave_caustic_foam_scroll"}, "animated_topo_contour_glow": {"roughness": 0.84, "sheen": 0.08, "sheen_rough": 0.65, "subsurface": 0.0, "bump_scale": 24.0, "bump_strength": 0.22, "metallic": 0.06, "clearcoat": 0.0, "emission_strength": 1.4, "animated_shader": "pulsing_elevation_contour_scan"}, "animated_thermal_flir_heat": {"roughness": 0.42, "sheen": 0.1, "sheen_rough": 0.5, "subsurface": 0.2, "bump_scale": 18.0, "bump_strength": 0.1, "metallic": 0.0, "clearcoat": 0.25, "emission_strength": 3.4, "animated_shader": "flir_velocity_heat_ramp"}, "animated_blueprint_scan_grid": {"roughness": 0.72, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.0, "bump_scale": 16.0, "bump_strength": 0.04, "metallic": 0.08, "clearcoat": 0.2, "emission_strength": 2.2, "animated_shader": "cad_orthographic_laser_sweep"}, "animated_lava_fissure_flow": {"roughness": 0.44, "sheen": 0.0, "sheen_rough": 0.5, "subsurface": 0.12, "bump_scale": 34.0, "bump_strength": 0.34, "metallic": 0.28, "clearcoat": 0.26, "emission_strength": 4.2, "animated_shader": "magma_convection_crust_pulse"}, "animated_snow_wind_drift": {"roughness": 0.48, "sheen": 0.72, "sheen_rough": 0.44, "subsurface": 0.52, "bump_scale": 64.0, "bump_strength": 0.14, "metallic": 0.0, "clearcoat": 0.28, "animated_shader": "wind_scour_sparkle_drift"}, "animated_sand_ripple_sheet": {"roughness": 0.78, "sheen": 0.24, "sheen_rough": 0.58, "subsurface": 0.08, "bump_scale": 52.0, "bump_strength": 0.22, "metallic": 0.02, "clearcoat": 0.0, "animated_shader": "aeolian_saltation_wave"}, "animated_vhs_telemetry_crt": {"roughness": 0.58, "sheen": 0.1, "sheen_rough": 0.6, "subsurface": 0.0, "bump_scale": 80.0, "bump_strength": 0.08, "metallic": 0.05, "clearcoat": 0.12, "emission_strength": 1.2, "animated_shader": "crt_scanline_chroma_jitter"}, "animated_neon_circuit_pulse": {"roughness": 0.18, "sheen": 0.0, "sheen_rough": 0.4, "subsurface": 0.0, "bump_scale": 20.0, "bump_strength": 0.08, "metallic": 0.42, "clearcoat": 0.88, "emission_strength": 3.8, "animated_shader": "cyber_wireframe_flow_pulse"}, "diorama_soil_strata_cutaway": {"roughness": 0.9, "sheen": 0.12, "sheen_rough": 0.68, "subsurface": 0.02, "bump_scale": 36.0, "bump_strength": 0.28, "metallic": 0.0, "clearcoat": 0.0, "animated_shader": "sedimentary_strata_banded"}}, "lighting_packs": {"soft_studio_clay": {"world_strength": 0.46, "key_energy": 2.3, "key_color": [1.0, 0.84, 0.64], "key_angle": 0.1, "fill_energy": 0.52, "fill_color": [0.64, 0.78, 1.0], "agx_look": "AgX - High Contrast", "glare_threshold": 1.38, "glare_mix": -0.48}, "twilight_moss_mist": {"world_strength": 0.62, "key_energy": 2.4, "key_color": [1.0, 0.78, 0.56], "key_angle": 0.08, "fill_energy": 0.74, "fill_color": [0.58, 0.74, 0.92], "agx_look": "AgX - Medium High Contrast", "glare_threshold": 1.35, "glare_mix": -0.45}, "midnight_lantern_pond": {"world_strength": 0.56, "key_energy": 1.65, "key_color": [0.64, 0.78, 1.0], "key_angle": 0.08, "fill_energy": 1.35, "fill_color": [1.0, 0.74, 0.54], "agx_look": "AgX - Medium High Contrast", "glare_threshold": 1.3, "glare_mix": -0.42}, "sunny_editorial_flat": {"world_strength": 0.88, "key_energy": 2.8, "key_color": [1.0, 0.94, 0.86], "key_angle": 0.16, "fill_energy": 1.25, "fill_color": [0.8, 0.9, 1.0], "agx_look": "AgX - Base Contrast", "glare_threshold": 1.6, "glare_mix": -0.55}, "blueprint_drafting_lab": {"world_strength": 0.48, "key_energy": 2.0, "key_color": [0.86, 0.94, 1.0], "key_angle": 0.1, "fill_energy": 0.9, "fill_color": [0.42, 0.72, 1.0], "agx_look": "AgX - High Contrast", "glare_threshold": 1.25, "glare_mix": -0.4}, "riso_print_studio": {"world_strength": 0.84, "key_energy": 2.4, "key_color": [1.0, 0.9, 0.8], "key_angle": 0.14, "fill_energy": 1.15, "fill_color": [0.76, 0.88, 0.9], "agx_look": "AgX - Medium Contrast", "glare_threshold": 1.55, "glare_mix": -0.55}, "hd2d_theatrical_rim": {"world_strength": 0.58, "key_energy": 3.2, "key_color": [1.0, 0.8, 0.5], "key_angle": 0.06, "fill_energy": 0.8, "fill_color": [0.46, 0.64, 0.96], "agx_look": "AgX - High Contrast", "glare_threshold": 1.25, "glare_mix": -0.38}, "shadow_lantern_backlight": {"world_strength": 0.7, "key_energy": 3.0, "key_color": [1.0, 0.78, 0.44], "key_angle": 0.1, "fill_energy": 0.45, "fill_color": [0.82, 0.74, 0.62], "agx_look": "AgX - High Contrast", "glare_threshold": 1.2, "glare_mix": -0.36}, "vintage_projector_1930s": {"world_strength": 0.74, "key_energy": 2.5, "key_color": [1.0, 0.88, 0.7], "key_angle": 0.12, "fill_energy": 0.95, "fill_color": [0.88, 0.82, 0.7], "agx_look": "AgX - Medium High Contrast", "glare_threshold": 1.45, "glare_mix": -0.48}, "museum_obsidian_gallery": {"world_strength": 0.36, "key_energy": 2.4, "key_color": [1.0, 0.92, 0.8], "key_angle": 0.06, "fill_energy": 0.65, "fill_color": [0.48, 0.74, 1.0], "agx_look": "AgX - High Contrast", "glare_threshold": 1.18, "glare_mix": -0.36}, "cel_sunset_comic_stage": {"world_strength": 0.86, "key_energy": 3.1, "key_color": [1.0, 0.92, 0.8], "key_angle": 0.04, "fill_energy": 0.95, "fill_color": [0.96, 0.74, 0.82], "agx_look": "AgX - Base Contrast", "glare_threshold": 1.85, "glare_mix": -0.68}, "cozy_neon_meme_lounge": {"world_strength": 0.52, "key_energy": 2.2, "key_color": [1.0, 0.82, 0.6], "key_angle": 0.1, "fill_energy": 0.95, "fill_color": [0.48, 0.72, 1.0], "agx_look": "AgX - High Contrast", "glare_threshold": 1.22, "glare_mix": -0.38}, "golden_storm_canyon": {"world_strength": 0.58, "key_energy": 3.2, "key_color": [1.0, 0.8, 0.55], "key_angle": 0.06, "fill_energy": 0.85, "fill_color": [0.54, 0.66, 0.86], "agx_look": "AgX - High Contrast", "glare_threshold": 1.32, "glare_mix": -0.44}, "volcanic_lightning_storm": {"world_strength": 0.34, "key_energy": 3.4, "key_color": [1.0, 0.46, 0.14], "key_angle": 0.05, "fill_energy": 1.1, "fill_color": [0.44, 0.56, 1.0], "agx_look": "AgX - High Contrast", "glare_threshold": 1.12, "glare_mix": -0.32}, "alpine_golden_raking": {"world_strength": 0.72, "key_energy": 3.4, "key_color": [1.0, 0.9, 0.75], "key_angle": 0.04, "fill_energy": 1.0, "fill_color": [0.66, 0.82, 1.0], "agx_look": "AgX - Medium High Contrast", "glare_threshold": 1.44, "glare_mix": -0.5}, "midnight_rain_neon": {"world_strength": 0.24, "key_energy": 2.8, "key_color": [0.16, 0.9, 1.0], "key_angle": 0.05, "fill_energy": 1.45, "fill_color": [1.0, 0.24, 0.62], "agx_look": "AgX - Very High Contrast", "glare_threshold": 1.05, "glare_mix": -0.28}, "anamorphic_studio_rim": {"world_strength": 0.38, "key_energy": 2.9, "key_color": [1.0, 0.82, 0.62], "key_angle": 0.08, "fill_energy": 0.82, "fill_color": [0.3, 0.64, 0.74], "agx_look": "AgX - Medium High Contrast", "glare_threshold": 1.28, "glare_mix": -0.4}, "miniature_softbox_macro": {"world_strength": 0.66, "key_energy": 2.4, "key_color": [1.0, 0.92, 0.8], "key_angle": 0.18, "fill_energy": 0.98, "fill_color": [0.76, 0.86, 0.96], "agx_look": "AgX - Medium Contrast", "glare_threshold": 1.48, "glare_mix": -0.52}, "tactical_sim_rim": {"world_strength": 0.42, "key_energy": 2.9, "key_color": [0.92, 0.96, 1.0], "key_angle": 0.06, "fill_energy": 0.88, "fill_color": [0.0, 0.83, 1.0], "agx_look": "AgX - High Contrast", "glare_threshold": 1.15, "glare_mix": -0.34}, "tabletop_tiltshift_studio": {"world_strength": 0.54, "key_energy": 3.0, "key_color": [1.0, 0.92, 0.82], "key_angle": 0.12, "fill_energy": 0.96, "fill_color": [0.58, 0.78, 1.0], "agx_look": "AgX - Medium High Contrast", "glare_threshold": 1.32, "glare_mix": -0.44}, "thermal_flir_night": {"world_strength": 0.12, "key_energy": 2.6, "key_color": [1.0, 0.42, 0.0], "key_angle": 0.05, "fill_energy": 1.2, "fill_color": [0.46, 0.12, 0.86], "agx_look": "AgX - Very High Contrast", "glare_threshold": 0.95, "glare_mix": -0.22}, "dark_nordic_fog": {"world_strength": 0.36, "key_energy": 2.7, "key_color": [0.96, 0.82, 0.68], "key_angle": 0.04, "fill_energy": 0.92, "fill_color": [0.34, 0.48, 0.66], "agx_look": "AgX - High Contrast", "glare_threshold": 1.24, "glare_mix": -0.38}, "satellite_nadir_recon": {"world_strength": 0.72, "key_energy": 3.2, "key_color": [0.96, 0.97, 1.0], "key_angle": 0.03, "fill_energy": 0.68, "fill_color": [0.7, 0.76, 0.84], "agx_look": "AgX - High Contrast", "glare_threshold": 1.48, "glare_mix": -0.52}, "neon_cyber_topo_void": {"world_strength": 0.14, "key_energy": 2.4, "key_color": [0.0, 0.96, 0.84], "key_angle": 0.05, "fill_energy": 1.35, "fill_color": [1.0, 0.18, 0.39], "agx_look": "AgX - Very High Contrast", "glare_threshold": 0.92, "glare_mix": -0.24}}, "model_packs_3d": {"pack_a_scale_anchors": {"purpose": "Makes 100m-500m terrain read as colossal rather than a 5cm puddle; >=1 required in every establishing shot", "assets": ["a_frame_survival_tent_with_guylines", "pulsing_orange_radio_beacon_mast", "wooden_fire_lookout_tower", "expedition_pickup_rover", "instanced_eztree_pine_oak_forest_clusters", "suspension_footbridge_and_sandbag_wall"], "cc0_sources": ["Kenney.nl Nature/Survival/City Kits", "Quaternius Low-Poly Survival", "Poly Pizza / Sketchfab CC0", "@dgreenheck/ez-tree MIT"]}, "pack_b_engineering_structures": {"purpose": "Mega-structure failure and Will-It-Hold testing assemblies", "assets": ["concrete_arch_dam", "concrete_gravity_dam_with_spillway", "highway_overpass_pillars_and_retaining_walls", "coastal_seawall_tetrapods", "voronoi_stone_ruin_colonnade_and_wedge_deflector"]}, "pack_c_daedala_procedural_elements": {"purpose": "Live GPU-driven narrative storytelling props", "assets": ["xpbd_tattered_rescue_banners_and_windsocks", "boids_circling_vultures_and_fleeing_flocks", "extruded_tabletop_diorama_soil_cutaway_skirt", "glowing_vertical_laser_pins_and_animated_route_vectors"]}}};
+const COMP  = {"schema_id": "teleion.cinema.semantic_spec_compiler_grid.v1", "grid_id": "teleion_v12_text_to_dimensions_style_texture_prompt_compiler", "generation": 2, "ledger_state": "verified", "boundary_policy": "unbounded_operational_axes_with_auto_expansion", "parameters": {"default_width_px": {"type": "integer_range", "low": 360, "high": null, "unbounded": true, "value": 1280}, "default_height_px": {"type": "integer_range", "low": 360, "high": null, "unbounded": true, "value": 720}, "vertical_width_px": {"type": "integer_range", "low": 360, "high": null, "unbounded": true, "value": 720}, "vertical_height_px": {"type": "integer_range", "low": 640, "high": null, "unbounded": true, "value": 1280}, "full_hd_width_px": {"type": "integer_range", "low": 1280, "high": null, "unbounded": true, "value": 1920}, "full_hd_height_px": {"type": "integer_range", "low": 720, "high": null, "unbounded": true, "value": 1080}, "uhd_width_px": {"type": "integer_range", "low": 1920, "high": null, "unbounded": true, "value": 3840}, "uhd_height_px": {"type": "integer_range", "low": 1080, "high": null, "unbounded": true, "value": 2160}, "default_fps": {"type": "integer_range", "low": 12, "high": null, "unbounded": true, "value": 24}, "default_duration_sec": {"type": "float_range", "low": 10.0, "high": null, "unbounded": true, "value": 150.0}, "default_framing_margin": {"type": "float_range", "low": 1.05, "high": 4.0, "value": 1.48}, "sensor_height_mm": {"type": "float_range", "low": 12.0, "high": 36.0, "value": 24.0}, "deg_per_rad": {"type": "float_range", "low": 57.0, "high": 58.0, "value": 57.29577951308232}, "half_factor": {"type": "float_range", "low": 0.4, "high": 0.6, "value": 0.5}, "double_factor": {"type": "float_range", "low": 1.5, "high": 2.5, "value": 2.0}, "rgb_byte_max": {"type": "integer_range", "low": 1, "high": 255, "hard_limit": true, "value": 255}, "cm_per_meter": {"type": "float_range", "low": 100.0, "high": 100.0, "value": 100.0}, "mm_per_meter": {"type": "float_range", "low": 1000.0, "high": 1000.0, "value": 1000.0}, "feet_to_meters": {"type": "float_range", "low": 0.3, "high": 0.31, "value": 0.3048}, "sec_per_minute": {"type": "float_range", "low": 60.0, "high": 60.0, "value": 60.0}, "round_digits": {"type": "integer_range", "low": 1, "high": 6, "value": 3}, "sha256_prefix_chars": {"type": "integer_range", "low": 8, "high": 64, "hard_limit": true, "value": 16}, "json_indent": {"type": "integer_range", "low": 0, "high": 8, "value": 2}, "default_target_lufs": {"type": "float_range", "low": -24.0, "high": -10.0, "value": -14.0}, "default_true_peak_dbtp": {"type": "float_range", "low": -3.0, "high": -1.0, "value": -1.5}, "swatch_cols": {"type": "integer_range", "low": 2, "high": null, "unbounded": true, "value": 4}, "swatch_card_w": {"type": "integer_range", "low": 280, "high": null, "unbounded": true, "value": 420}, "swatch_card_h": {"type": "integer_range", "low": 180, "high": null, "unbounded": true, "value": 248}, "swatch_pad": {"type": "integer_range", "low": 8, "high": null, "unbounded": true, "value": 18}, "swatch_header_h": {"type": "integer_range", "low": 48, "high": null, "unbounded": true, "value": 84}, "hex_base": {"type": "integer_range", "low": 16, "high": 16, "hard_limit": true, "value": 16}, "seed_modulus": {"type": "integer_range", "low": 1000, "high": null, "unbounded": true, "value": 2147483648}, "min_sin_half_fov": {"type": "float_range", "low": 0.01, "high": 0.5, "value": 0.05}, "default_max_elements": {"type": "integer_range", "low": 1, "high": null, "unbounded": true, "value": 64}, "label_truncate_chars": {"type": "integer_range", "low": 16, "high": null, "unbounded": true, "value": 48}, "regex_unit_group_idx": {"type": "integer_range", "low": 1, "high": 4, "value": 2}}, "atlas_theme_rgb": {"bg": [0.05, 0.07, 0.11], "card_bg": [0.09, 0.12, 0.19], "border": [0.24, 0.34, 0.48], "white": [0.96, 0.97, 1.0], "muted": [0.7, 0.78, 0.9], "bar_bg": [0.14, 0.18, 0.26], "bar_fg": [0.24, 0.84, 0.98]}, "scale_classes": {"micro_tabletop": {"label": "Micro Tabletop / Miniature Macro", "keywords": ["tiny", "miniature", "tabletop", "diorama", "bonsai", "terrarium", "teacup", "mug", "seedling", "pot", "succulent", "figurine", "dollhouse", "macro"], "bbox_m": [0.32, 0.32, 0.24], "prop_clearance_m": 0.012, "bevel_width_m": 0.004, "camera_elevation_deg": 24.0, "stage_radius_m": 0.9}, "handheld_artifact": {"label": "Handheld Artifact / Hero Prop", "keywords": ["lantern", "clock", "shell", "nautilus", "compass", "book", "helmet", "artifact", "crystal", "trophy", "coffee", "duck", "mug"], "bbox_m": [0.45, 0.45, 0.52], "prop_clearance_m": 0.025, "bevel_width_m": 0.008, "camera_elevation_deg": 18.0, "stage_radius_m": 1.6}, "stylized_character": {"label": "Stylized Character / Mascot / Plush Hero", "keywords": ["cat", "kitten", "frog", "peepo", "beepo", "pepe", "penguin", "pingu", "alien", "plush", "puppet", "chibi", "mascot", "creature", "anime", "character", "muse", "vtuber"], "bbox_m": [0.85, 0.78, 1.35], "prop_clearance_m": 0.06, "bevel_width_m": 0.018, "camera_elevation_deg": 14.0, "stage_radius_m": 3.4}, "human_portrait_editorial": {"label": "Human Scale Portrait / Micro-Drama Stage", "keywords": ["portrait", "person", "woman", "man", "model", "host", "presenter", "editorial", "fashion", "microdrama", "actor", "classroom", "desk"], "bbox_m": [0.95, 0.85, 1.78], "prop_clearance_m": 0.12, "bevel_width_m": 0.015, "camera_elevation_deg": 8.0, "stage_radius_m": 4.2}, "vehicle_machinery": {"label": "Vehicle / Racer / Heavy Machine", "keywords": ["car", "racer", "hypercar", "truck", "tornado", "vehicle", "aircraft", "jet", "glider", "ship", "boat", "mech", "submarine", "turbine", "tank"], "bbox_m": [2.2, 4.85, 1.38], "prop_clearance_m": 0.25, "bevel_width_m": 0.025, "camera_elevation_deg": 12.0, "stage_radius_m": 12.0}, "room_sanctuary": {"label": "Interior Room / Workshop / Lounge / Studio", "keywords": ["room", "studio", "lounge", "workshop", "greenhouse", "cabin", "bunker", "vault", "gallery", "museum", "theatre", "theater", "observatory", "lighthouse", "kitchen"], "bbox_m": [8.4, 8.4, 4.6], "prop_clearance_m": 0.18, "bevel_width_m": 0.032, "camera_elevation_deg": 16.0, "stage_radius_m": 11.5}, "monument_architecture": {"label": "Monument / Spire / Temple / Colonnade / Tower", "keywords": ["monolith", "temple", "colonnade", "sanctuary", "tower", "cathedral", "castle", "fortress", "bridge", "pagoda", "ruins", "pillar", "statue", "obelisk", "porch"], "bbox_m": [12.0, 10.0, 14.5], "prop_clearance_m": 0.35, "bevel_width_m": 0.05, "camera_elevation_deg": 20.0, "stage_radius_m": 24.0}, "landscape_basin": {"label": "Landscape / Canyon / Island / Mountain / City", "keywords": ["canyon", "gorge", "flood", "river", "ocean", "island", "archipelago", "mountain", "avalanche", "glacier", "volcano", "forest", "desert", "city", "valley", "circuit", "highway"], "bbox_m": [112.0, 112.0, 28.0], "prop_clearance_m": 1.0, "bevel_width_m": 0.12, "camera_elevation_deg": 28.0, "stage_radius_m": 64.0}}, "size_modifiers": {"micro": 0.45, "tiny": 0.55, "miniature": 0.5, "chibi": 0.65, "compact": 0.8, "cozy": 0.88, "large": 1.35, "grand": 1.55, "tall": 1.65, "towering": 1.9, "giant": 2.25, "colossal": 3.0, "monumental": 2.6, "epic": 1.4}, "style_keyword_routing": {"softclay_3d": ["softclay", "clay", "polymer", "plasticine", "claymation", "catviz", "stop-motion", "thumbprint"], "fuzzy_velvet_sanctuary": ["fuzzy", "velvet", "sanctuary", "moss", "cozy", "lantern", "lighthouse", "cedar", "wool", "warm"], "flat_cartoon_editorial": ["flat", "cartoon", "kurzgesagt", "explainer", "infographic", "vector", "clean"], "blueprint_architectural": ["blueprint", "cyanotype", "cad", "schematic", "technical", "cutaway", "engineering", "architectural"], "riso_print_zine": ["riso", "risograph", "duotone", "zine", "halftone", "print", "beepo"], "pixel_16bit_hd2d": ["16-bit", "16bit", "pixel", "snes", "hd-2d", "hd2d", "sprite", "voxel", "octopath"], "ink_silhouette_shadow": ["sumi-e", "sumie", "ink", "silhouette", "shadow", "origami", "paper", "shoji", "fable"], "rubber_hose_1930s": ["rubber", "hose", "1930s", "vintage", "sepia", "cuphead", "fleischer"], "cardboard_ascii_cutout": ["cardboard", "corrugated", "ascii", "cutout", "kraft", "maquette", "terminal"], "lowpoly_90s_ps1": ["lowpoly", "low-poly", "ps1", "psx", "90s", "retro", "dither"], "botanical_gardening_macro": ["garden", "gardening", "botanical", "greenhouse", "terracotta", "plant", "flower", "herb", "succulent", "soil"], "math_physics_museum": ["math", "fractal", "menger", "paradox", "physics", "torus", "shell", "raup", "gradient", "museum", "algorithm", "quantum"], "cel_anime_meme_skit": ["cel", "anime", "skit", "comic", "manga", "bold-ink", "2-tone", "toon", "jazzon", "classroom"], "meme_cosmos_plush_3d": ["meme", "peepo", "pepe", "frog", "penguin", "pingu", "alien", "ufo", "lounge"], "daedala_canyon_hydrology": ["flood", "canyon", "erosion", "hydrology", "shallow", "river", "gorge", "waterfall", "dam", "rainstorm"], "volcanic_obsidian_monolith": ["monolith", "burning", "fire", "wildfire", "smoke", "lava", "obsidian", "volcanic", "banner", "flock", "lightning"], "alpine_travertine_monument": ["avalanche", "collapse", "temple", "colonnade", "voronoi", "fracture", "marble", "travertine", "boulder", "mpm", "snow", "sand"], "cyber_rain_noir_neon": ["racer", "racing", "cyber", "cyberpunk", "neon", "noir", "asphalt", "puddle", "hypercar", "midnight", "rain"], "kodak_2383_editorial_portrait": ["kodak", "2383", "tensorart", "editorial", "portrait", "microdrama", "micro-drama", "anamorphic", "fashion", "commercial", "ad"], "hyper_tactile_stopmotion_felt": ["felt", "felted", "beechwood", "woodcarving", "blown-glass", "nordic", "handmade", "craft"], "tactical_sim_cam": ["tactical", "sim-cam", "contour", "topo", "camp", "survival", "watershed", "day", "ridge"], "tabletop_diorama_tiltshift": ["tabletop", "tilt-shift", "cutaway", "strata", "block", "diorama", "cross-section"], "blueprint_cad_lab": ["dam", "arch", "gravity", "seawall", "stress", "will-it-hold", "structural", "cad"], "thermal_flir_recon": ["thermal", "flir", "infrared", "heat-map", "night-vision", "wildfire", "caldera"], "clay_museum_brutalist": ["claymation", "brutalist", "plaster", "museum", "turntable", "zen", "asmr"], "dark_nordic_a24": ["nordic", "a24", "whiteout", "blizzard", "rescue-orange", "frost", "fog", "glacier"], "satellite_recon_nadir": ["satellite", "nadir", "google-earth", "recon", "historical", "overhead"], "retro_recon_vhs_1990s": ["vhs", "crt", "scanline", "1990s", "telemetry", "analog", "found-footage"], "neon_cyber_topo": ["cyber-topo", "wireframe", "swarm", "exoplanet", "tidal-locked", "sci-fi"]}, "material_keyword_overrides": {"wet": {"roughness": 0.16, "clearcoat": 0.9}, "glossy": {"roughness": 0.14, "clearcoat": 0.92}, "chrome": {"roughness": 0.12, "metallic": 0.96, "clearcoat": 0.45}, "metallic": {"roughness": 0.24, "metallic": 0.88}, "fuzzy": {"roughness": 0.94, "sheen": 0.96, "subsurface": 0.16}, "plush": {"roughness": 0.86, "sheen": 0.9, "subsurface": 0.22}, "matte": {"roughness": 0.88, "clearcoat": 0.0, "metallic": 0.0}, "translucent": {"subsurface": 0.48, "roughness": 0.34}, "wax": {"subsurface": 0.56, "roughness": 0.38}, "glowing": {"emission_strength": 3.0}, "molten": {"emission_strength": 3.6, "roughness": 0.32}, "weathered": {"bump_strength": 0.28, "roughness": 0.84}, "cracked": {"bump_strength": 0.32, "roughness": 0.78}, "smooth": {"bump_strength": 0.04, "roughness": 0.36}}, "camera_keyword_overrides": {"macro": {"lens_mm": 65.0, "dof_fstop": 1.8, "framing_margin": 1.22, "elevation_deg": 16.0}, "close-up": {"lens_mm": 58.0, "dof_fstop": 2.0, "framing_margin": 1.18, "elevation_deg": 10.0}, "portrait": {"lens_mm": 75.0, "dof_fstop": 1.8, "framing_margin": 1.26, "elevation_deg": 6.0}, "wide": {"lens_mm": 24.0, "dof_fstop": 5.6, "framing_margin": 1.75, "elevation_deg": 22.0}, "aerial": {"lens_mm": 26.0, "dof_fstop": 5.6, "framing_margin": 1.85, "elevation_deg": 38.0}, "drone": {"lens_mm": 26.0, "dof_fstop": 5.6, "framing_margin": 1.85, "elevation_deg": 36.0}, "low-angle": {"lens_mm": 28.0, "dof_fstop": 3.2, "framing_margin": 1.42, "elevation_deg": 4.0}, "heroic": {"lens_mm": 32.0, "dof_fstop": 2.8, "framing_margin": 1.38, "elevation_deg": 6.0}, "isometric": {"lens_mm": 55.0, "dof_fstop": 4.0, "framing_margin": 1.65, "elevation_deg": 35.264}, "bullet-time": {"lens_mm": 35.0, "dof_fstop": 2.4, "framing_margin": 1.4, "elevation_deg": 16.0, "time_scale": 0.15}, "slow-motion": {"lens_mm": 40.0, "dof_fstop": 2.4, "framing_margin": 1.42, "elevation_deg": 16.0, "time_scale": 0.25}}, "universal_negative_prompt": "cluttered composition, chaotic background, overlapping intersecting geometry, floating ungrounded props, clipped blown-out highlights, flat muddy ambient lighting, plastic default shader sheen, distorted anatomy, garbled illegible text, low-resolution blurry artifacts, watermark, frame border flicker", "prompt_templates": {"image_gen": "{subject_clean}. Style: {style_label}. Dominant 60% palette {hex_dom}, secondary 30% {hex_sec}, focal 10% accent {hex_acc}, hero finish {hex_hero}. Tactile materials: {texture_summary}. Lighting: {lighting_id} with {agx_look} tonal roll-off. Shot on {lens_mm}mm cinema lens at f/{dof_fstop}, camera elevation {elevation_deg} deg, real-world subject height {height_m}m, clean restrained composition with <= {max_elements} hero elements, millimeter-flush surface contact.", "blender_4_3": "Load pack bundle via load_production_pack('{style_id}', '{color_id}', '{lighting_id}'). Author scene inside bounding envelope {bbox_w}m x {bbox_d}m x {bbox_h}m with prop_clearance >= {clearance_m}m, bevel={bevel_m}m, subsurf={subsurf}, smooth_shading={smooth}. Lens={lens_mm}mm, f/{dof_fstop}, camera distance={cam_dist_m}m at {elevation_deg} deg elevation, BEZIER AUTO_CLAMPED tracks, strict 8/8 Zero-Defect Guard (0 BVHTree intersections, 0 degenerate faces, <= {max_elements} elements).", "daedala_webgpu": "Construct Daedala .mjs graph using {gpu_solver} inside world domain {bbox_w}m x {bbox_d}m x {bbox_h}m. Attach g.assert conservation/bounds checks, cook & bake binary packs to web/data/, render with Three.js r187 ACESFilmic tone mapping, key color {hex_key}, fill color {hex_fill}, lens {lens_mm}mm at distance {cam_dist_m}m.", "threejs_webgl2": "THREE.WebGLRenderer(antialias:true, ACESFilmicToneMapping, PCFSoftShadowMap). PerspectiveCamera(vfov={vfov_deg}deg, dist={cam_dist_m}m, elev={elevation_deg}deg). Sky zenith={hex_zenith}, horizon={hex_horizon}. Primary roughness={roughness}, metalness={metallic}, clearcoat={clearcoat}, bumpScale={bump_strength}.", "audio_mastering": "Synthesize spoken narration via Kokoro CPU ({kokoro_voice}) + 3D-synced stereo ambience ducked under dialogue. Master via true 2-pass linear EBU R128 loudnorm + alimiter to {target_lufs} LUFS / <= {true_peak_dbtp} dBTP."}, "curated_prompt_packs": [{"pack_id": "PACK_01_SOFTCLAY_COZY_ANIMALS", "title": "Softclay 3D Cozy Animals & CatViz", "style_id": "softclay_3d", "sample_text": "Tiny cute orange softclay cat tending a miniature terracotta herb garden at morning golden hour, macro 45mm lens, 150s"}, {"pack_id": "PACK_02_VELVET_SANCTUARY_LONGFORM", "title": "Velvet Moss & Warm Lantern Sanctuary", "style_id": "fuzzy_velvet_sanctuary", "sample_text": "Cozy misty stone lighthouse sanctuary room with fuzzy knitted wool rug, glowing brass lantern and sleeping silver cat, 180s"}, {"pack_id": "PACK_03_CEL_ANIME_COMEDY_SKIT", "title": "Bold-Ink 2-Tone Cel-Shaded Anime Meme Skit", "style_id": "cel_anime_meme_skit", "sample_text": "Bold-ink 2-tone cel anime classroom comedy skit at golden sunset with sunglasses duck and triple iced coffee stack, close-up 48mm, 120s"}, {"pack_id": "PACK_04_MEME_LOUNGE_PLUSH_SERIES", "title": "Midnight Meme Lounge Character Series", "style_id": "meme_cosmos_plush_3d", "sample_text": "Stylized plush 3D Peepo frog in hoodie, tuxedo emperor penguin, cozy mint UFO alien and editorial muse in a neon midnight lounge, 150s"}, {"pack_id": "PACK_05_DAEDALA_CANYON_FLASH_FLOOD", "title": "Daedala GPU Canyon Erosion & Flash Flood", "style_id": "daedala_canyon_hydrology", "sample_text": "Colossal 120m eroded red sandstone canyon gorge hit by a raging turquoise flash flood storm surge, aerial drone 26mm wide shot, 120s"}, {"pack_id": "PACK_06_DAEDALA_BURNING_MONOLITH", "title": "Daedala GPU Burning Monolith, Cloth & Flock", "style_id": "volcanic_obsidian_monolith", "sample_text": "Towering 15m cracked obsidian monolith with molten fissures, whipping crimson banners, billowing smoke plume, lightning and wheeling bird flock, heroic low-angle, 120s"}, {"pack_id": "PACK_07_DAEDALA_AVALANCHE_COLLAPSE", "title": "Daedala GPU Voronoi Temple Collapse & MPM Avalanche", "style_id": "alpine_travertine_monument", "sample_text": "Classical 12m travertine marble temple shattered by a giant boulder and granular snow avalanche in bullet-time slow-motion, 120s"}, {"pack_id": "PACK_08_MATH_PHYSICS_MUSEUM", "title": "Visual Math, Fractals & Physics Precision Museum", "style_id": "math_physics_museum", "sample_text": "Obsidian museum gallery displaying golden David Raup 3D seashells, luminous Menger fractal sponge, torus waves and 5-ball gradient descent bowl, 180s"}, {"pack_id": "PACK_09_BLUEPRINT_CARDBOARD_CUTAWAY", "title": "Cyanotype Architectural Blueprint & Cardboard Maquette", "style_id": "blueprint_architectural", "sample_text": "Floating cyanotype blueprint observatory cutaway with glowing gyroscope rings and miniature corrugated cardboard village, isometric 45mm, 150s"}, {"pack_id": "PACK_10_CYBER_RAIN_PLAYABLE_RACER", "title": "Midnight Wet-Asphalt Neon Circuit Racer", "style_id": "cyber_rain_noir_neon", "sample_text": "Sleek glossy crimson metallic hypercar speeding down a wet midnight neon rain circuit with glowing reflections and tire water spray, low-angle wide 28mm, 96s"}, {"pack_id": "PACK_11_KODAK_2383_LIVING_PORTRAIT", "title": "Kodak 2383 TensorArt Living Portrait Micro-Drama (9:16)", "style_id": "kodak_2383_editorial_portrait", "sample_text": "Anamorphic Kodak 2383 editorial vertical 9:16 portrait micro-drama with warm rim light, satin silhouette and fast cinematic cuts, 75mm portrait lens, 120s"}, {"pack_id": "PACK_12_SUMIE_LANTERN_FABLE", "title": "Sumi-e Ink Silhouette & Moonlit Lantern Theatre", "style_id": "ink_silhouette_shadow", "sample_text": "Poetic sumi-e ink silhouette arched bridge, origami crane and pagoda backlit by a giant rice-paper moon and floating peach lanterns, 120s"}, {"pack_id": "PACK_13_RISOGRAPH_RUBBERHOSE_STUDIO", "title": "Beepo & Peepo Risograph Duotone & 16-Bit Studio", "style_id": "riso_print_zine", "sample_text": "Playful risograph duotone print studio with Beepo and Peepo rubber-hose characters, coral teal ink rollers and miniature 16-bit diorama, 150s"}, {"pack_id": "PACK_14_NORDIC_FELT_STOPMOTION_CRAFT", "title": "Hyper-Tactile Needle-Felted Wool & Carved Beechwood Macro", "style_id": "hyper_tactile_stopmotion_felt", "sample_text": "Handmade needle-felted wool woodland hedgehog beside carved beechwood acorn house and frosted blown-glass lantern, macro 55mm lens, 150s"}, {"pack_id": "PACK_15_SURVIVE_THE_SIM_CAMP_AB", "title": "Survive The Sim: Camp A vs Camp B 30-Day Flash Flood", "style_id": "tactical_sim_cam", "sample_text": "Tactical sim-cam 120m eroded canyon tabletop diorama with ez-tree pine forest, Camp A valley floor vs Camp B 40m convex ridge spur, pulsing orange radio beacon, animated cyan caustic flash flood, 120s"}, {"pack_id": "PACK_16_WILL_IT_HOLD_DAM_BLUEPRINT", "title": "Will It Hold? Arch Dam vs Gravity Dam CAD Stress Test", "style_id": "blueprint_cad_lab", "sample_text": "Architectural blueprint CAD lab cutaway of a 42m concrete arch dam vs gravity dam holding back a luminous cyan flash flood with animated stress crack heatmap, 108s"}, {"pack_id": "PACK_17_THERMAL_FLIR_CALDERA_FIRE", "title": "Thermal FLIR Night Vision: Volcano & Wildfire Containment", "style_id": "thermal_flir_recon", "sample_text": "Thermal FLIR night vision caldera volcano awakening over 14 days, indigo to white-hot heat map, burning ez-tree ridge silhouettes, fleeing bird flock and crimson wind banners, 120s"}, {"pack_id": "PACK_18_DARK_NORDIC_WHITEOUT_AVALANCHE", "title": "Dark Nordic A24 Whiteout: 10-Day Mega-Blizzard & Avalanche", "style_id": "dark_nordic_a24", "sample_text": "Dark Nordic A24 arctic whiteout blizzard with 16960 MPM snow avalanche crashing into Voronoi travertine wedge shelter with international rescue orange beacon mast, slow-motion 120s"}]};
+
+const toHex = (rgb) => '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0')).join('').toUpperCase();
+const tokenize = (s) => {
+  const raw = (s.toLowerCase().match(/[a-z0-9][a-z0-9\-:]*/g) || []);
+  const out = [];
+  for (const t of raw) { out.push(t); if (t.includes('-')) out.push(...t.split('-').filter(Boolean)); }
+  return out;
+};
+function hashHex(str) {
+  let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return ((h2 >>> 0).toString(16).padStart(8,'0') + (h1 >>> 0).toString(16).padStart(8,'0'));
+}
+
+function compileSpec(text, styleOverride, colorOverride, seriesLock) {
+  const toks = tokenize(text);
+  const tset = new Set(toks);
+  const lower = text.toLowerCase();
+
+  let styleId = styleOverride;
+  let styleHits = styleOverride ? ['manual_override'] : [];
+  if (!styleId) {
+    let best = 'fuzzy_velvet_sanctuary', bestScore = 0;
+    for (const [k, kws] of Object.entries(COMP.style_keyword_routing)) {
+      const hits = kws.filter(w => tset.has(w));
+      if (hits.length > bestScore) { bestScore = hits.length; best = k; styleHits = hits; }
+    }
+    styleId = best;
+  }
+  const st = PACKS.style_packs[styleId];
+  const colorId = colorOverride || st.default_color_pack;
+  const lightId = st.default_lighting_pack;
+  const col = PACKS.color_packs[colorId];
+  const lgt = PACKS.lighting_packs[lightId];
+
+  // Scale class & explicit measurements
+  let scaleId = 'stylized_character', scBest = 0, scaleHits = [];
+  for (const [k, obj] of Object.entries(COMP.scale_classes)) {
+    const hits = obj.keywords.filter(w => tset.has(w));
+    if (hits.length > scBest) { scBest = hits.length; scaleId = k; scaleHits = hits; }
+  }
+  const sc = COMP.scale_classes[scaleId];
+  const rawSet = new Set(lower.match(/[a-z0-9][a-z0-9\-:]*/g) || []);
+  const modVals = [], modHits = [];
+  for (const [mk, mv] of Object.entries(COMP.size_modifiers)) {
+    if (rawSet.has(mk)) { modVals.push(mv); modHits.push(mk); }
+  }
+  const mult = modVals.length ? Math.exp(modVals.reduce((a, b) => a + Math.log(b), 0) / modVals.length) : 1.0;
+  let [w, d, h] = sc.bbox_m.map(v => v * mult);
+  const mSize = lower.match(/(\d+(?:\.\d+)?)\s*(meters?|metres?|m\b|cm\b|feet|ft\b)/);
+  if (mSize) {
+    let val = parseFloat(mSize[1]);
+    if (mSize[2].startsWith('cm')) val /= 100;
+    else if (mSize[2].startsWith('f')) val *= 0.3048;
+    const ratio = val / Math.max(w, d, h, 0.001);
+    w *= ratio; d *= ratio; h *= ratio;
+  }
+  const radius = Math.sqrt(w*w + d*d + h*h) * 0.5;
+  const clearM = sc.prop_clearance_m * Math.max(0.5, Math.min(2.0, mult));
+  const bevelM = sc.bevel_width_m * Math.max(0.5, Math.min(2.0, mult));
+
+  // Primary PBR + adjective overrides
+  const primTexId = st.default_textures[0];
+  const pbr = { ...PACKS.texture_packs[primTexId] };
+  const matHits = [];
+  for (const [mk, ov] of Object.entries(COMP.material_keyword_overrides)) {
+    if (tset.has(mk)) { Object.assign(pbr, ov); matHits.push(mk); }
+  }
+
+  // Camera math
+  let lens = (st.camera_rules.lens_mm_min + st.camera_rules.lens_mm_max) * 0.5;
+  let fstop = st.camera_rules.dof_fstop;
+  let margin = 1.48, elev = sc.camera_elevation_deg, timeScale = 1.0;
+  const camHits = [];
+  for (const [ck, ov] of Object.entries(COMP.camera_keyword_overrides)) {
+    if (tset.has(ck)) {
+      camHits.push(ck);
+      if (ov.lens_mm != null) lens = ov.lens_mm;
+      if (ov.dof_fstop != null) fstop = ov.dof_fstop;
+      if (ov.framing_margin != null) margin = ov.framing_margin;
+      if (ov.elevation_deg != null) elev = ov.elevation_deg;
+      if (ov.time_scale != null) timeScale = ov.time_scale;
+    }
+  }
+  const mLens = lower.match(/(\d+(?:\.\d+)?)\s*mm\b/);
+  if (mLens) lens = parseFloat(mLens[1]);
+  const vfovRad = 2 * Math.atan(24 / (2 * Math.max(1, lens)));
+  const vfovDeg = vfovRad * 57.29578;
+  const distM = (radius * margin) / Math.max(Math.sin(vfovRad * 0.5), 0.05);
+
+  let dur = 150;
+  const mDur = lower.match(/(\d+(?:\.\d+)?)\s*(seconds?|secs?|s\b|minutes?|mins?)/);
+  if (mDur) dur = parseFloat(mDur[1]) * (mDur[2].startsWith('min') ? 60 : 1);
+  const isVert = /9:16|vertical|short|reel/.test(lower);
+  const res = isVert ? [720, 1280] : (/4k|uhd/.test(lower) ? [3840, 2160] : (/1080p/.test(lower) ? [1920, 1080] : [1280, 720]));
+
+  const palHex = Object.fromEntries(Object.entries(col).map(([k,v]) => [k, toHex(v)]));
+  const ctx = {
+    subject_clean: text.trim().replace(/\s+/g,' '), style_id: styleId, style_label: st.label,
+    color_id: colorId, lighting_id: lightId, agx_look: lgt.agx_look,
+    hex_dom: palHex.dominant_60, hex_sec: palHex.secondary_30, hex_acc: palHex.accent_10, hex_hero: palHex.hero_char,
+    hex_zenith: palHex.sky_zenith, hex_horizon: palHex.sky_horizon,
+    hex_key: toHex(lgt.key_color), hex_fill: toHex(lgt.fill_color),
+    texture_summary: st.default_textures.join(', ') + (matHits.length ? ` (overrides: ${matHits.join(', ')})` : ''),
+    lens_mm: lens.toFixed(1), vfov_deg: vfovDeg.toFixed(1), dof_fstop: fstop.toFixed(1),
+    elevation_deg: elev.toFixed(1), cam_dist_m: distM.toFixed(2),
+    height_m: h.toFixed(2), bbox_w: w.toFixed(2), bbox_d: d.toFixed(2), bbox_h: h.toFixed(2),
+    clearance_m: clearM.toFixed(3), bevel_m: bevelM.toFixed(3),
+    subsurf: st.geometry_rules.subsurf_levels, smooth: st.geometry_rules.smooth_shading,
+    max_elements: st.geometry_rules.max_hero_elements || 64, gpu_solver: st.geometry_rules.gpu_solver || 'erode+shallow',
+    roughness: pbr.roughness.toFixed(2), metallic: pbr.metallic.toFixed(2), clearcoat: pbr.clearcoat.toFixed(2),
+    bump_strength: pbr.bump_strength.toFixed(2), kokoro_voice: st.kokoro_voice || 'bm_george',
+    target_lufs: -14.0, true_peak_dbtp: -1.5,
+  };
+  const fmt = (tpl) => tpl.replace(/\{(\w+)\}/g, (_, k) => (ctx[k] !== undefined ? ctx[k] : `{${k}}`));
+  const anchorHash = hashHex(seriesLock || `${styleId}:${colorId}:${lightId}`);
+  const prompts = {
+    image_gen_positive: fmt(COMP.prompt_templates.image_gen),
+    image_gen_negative: COMP.universal_negative_prompt,
+    blender_4_3_directive: fmt(COMP.prompt_templates.blender_4_3),
+    daedala_webgpu_directive: fmt(COMP.prompt_templates.daedala_webgpu),
+    threejs_webgl2_directive: fmt(COMP.prompt_templates.threejs_webgl2),
+    audio_mastering_directive: fmt(COMP.prompt_templates.audio_mastering),
+  };
+  return {
+    styleId, colorId, lightId, st, col, lgt, pbr, palHex, scaleId,
+    dims: { w, d, h, radius, clearM, bevelM },
+    cam: { lens, vfovDeg, fstop, elev, distM, res, dur, timeScale },
+    trace: { styleHits, scaleHits, modHits, matHits, camHits },
+    anchorHash, prompts,
+  };
+}
+
+// Populate selectors & lists
+const selStyle = document.getElementById('selStyle');
+const selColor = document.getElementById('selColor');
+const styleList = document.getElementById('stylePackList');
+const promptList = document.getElementById('promptPackList');
+
+for (const sid of Object.keys(PACKS.style_packs).sort()) {
+  const st = PACKS.style_packs[sid];
+  const col = PACKS.color_packs[st.default_color_pack];
+  selStyle.add(new Option(`${sid} — ${st.label}`, sid));
+  const btn = document.createElement('button');
+  btn.className = 'pack-btn'; btn.dataset.sid = sid;
+  btn.innerHTML = `<b>${sid}</b><span>${st.label.slice(0,44)}</span>` +
+    `<div class="mini-sw">${['dominant_60','secondary_30','accent_10','hero_char','sky_horizon'].map(k=>`<i style="background:${toHex(col[k])}"></i>`).join('')}</div>`;
+  btn.onclick = () => { selStyle.value = sid; selColor.value = ''; refresh(); };
+  styleList.appendChild(btn);
+}
+for (const cid of Object.keys(PACKS.color_packs).sort()) selColor.add(new Option(cid, cid));
+for (const pp of COMP.curated_prompt_packs) {
+  const btn = document.createElement('button');
+  btn.className = 'pack-btn'; btn.dataset.pid = pp.pack_id;
+  btn.innerHTML = `<b>${pp.title}</b><span>${pp.style_id}</span>`;
+  btn.onclick = () => {
+    document.getElementById('promptInput').value = pp.sample_text;
+    selStyle.value = pp.style_id; selColor.value = '';
+    document.getElementById('inpSeries').value = pp.pack_id.toLowerCase();
+    refresh();
+  };
+  promptList.appendChild(btn);
+}
+
+let activeTab = 'image_gen_positive';
+let curSpec = null;
+let animT = 0;
+
+document.querySelectorAll('#outTabs .tab').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#outTabs .tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); activeTab = b.dataset.k; renderOutputText();
+  };
+});
+
+function renderOutputText() {
+  if (!curSpec) return;
+  const box = document.getElementById('outBox');
+  if (activeTab === 'full_json') {
+    box.textContent = JSON.stringify({
+      style_id: curSpec.styleId, color_id: curSpec.colorId, lighting_id: curSpec.lightId,
+      series_anchor_hash: curSpec.anchorHash, scale_class: curSpec.scaleId,
+      dimensions_m: curSpec.dims, camera_rig: curSpec.cam,
+      primary_pbr: curSpec.pbr, palette_hex: curSpec.palHex, prompts: curSpec.prompts,
+    }, null, 2);
+  } else {
+    box.textContent = curSpec.prompts[activeTab];
+  }
+}
+
+document.getElementById('btnCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(document.getElementById('outBox').textContent); } catch (_) {}
+  const b = document.getElementById('btnCopy');
+  b.textContent = 'Copied to Clipboard!'; setTimeout(() => { b.textContent = 'Copy Active Output to Clipboard'; }, 1200);
+};
+
+function drawDimViewport(t) {
+  if (!curSpec) return;
+  const cv = document.getElementById('dimCanvas');
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.max(100, Math.floor(r.width * dpr)), H = Math.max(100, Math.floor(r.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  g.save(); g.scale(dpr, dpr);
+  const sw = r.width, sh = r.height;
+
+  const bg = g.createLinearGradient(0, 0, 0, sh);
+  bg.addColorStop(0, curSpec.palHex.sky_zenith);
+  bg.addColorStop(0.7, curSpec.palHex.sky_horizon);
+  bg.addColorStop(1, '#090e19');
+  g.fillStyle = bg; g.fillRect(0, 0, sw, sh);
+
+  const { w, d, h } = curSpec.dims;
+  const maxD = Math.max(w, d, h, 0.01);
+  const nw = w / maxD, nd = d / maxD, nh = h / maxD;
+  const yaw = 0.65 + t * 0.45, pitch = 0.42;
+  const proj = (x, y, z) => {
+    const cx = Math.cos(yaw), sx = Math.sin(yaw), cy = Math.cos(pitch), sy = Math.sin(pitch);
+    const rx = x * cx - z * sx, rz = x * sx + z * cx;
+    const ry = y * cy - rz * sy, rz2 = y * sy + rz * cy + 3.2;
+    const f = Math.min(sw, sh) * 0.78 / rz2;
+    return [sw * 0.5 + rx * f, sh * 0.61 - ry * f];
+  };
+
+  // Ground reference grid
+  g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1;
+  for (let i = -3; i <= 3; i++) {
+    const a = proj(i * 0.35, -nh * 0.5, -1.05), b = proj(i * 0.35, -nh * 0.5, 1.05);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    const c = proj(-1.05, -nh * 0.5, i * 0.35), e = proj(1.05, -nh * 0.5, i * 0.35);
+    g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(e[0], e[1]); g.stroke();
+  }
+
+  // Hero 3D Bounding Box
+  const hw = nw * 0.5, hd = nd * 0.5, hh = nh * 0.5;
+  const V = [
+    [-hw,-hh,-hd], [hw,-hh,-hd], [hw,-hh,hd], [-hw,-hh,hd],
+    [-hw, hh,-hd], [hw, hh,-hd], [hw, hh,hd], [-hw, hh,hd],
+  ].map(p => proj(p[0], p[1], p[2]));
+  const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  g.fillStyle = 'rgba(56,226,255,0.14)';
+  g.beginPath(); g.moveTo(V[0][0],V[0][1]); g.lineTo(V[1][0],V[1][1]); g.lineTo(V[2][0],V[2][1]); g.lineTo(V[3][0],V[3][1]); g.closePath(); g.fill();
+  g.strokeStyle = '#38e2ff'; g.lineWidth = 2.2;
+  for (const [a, b] of edges) { g.beginPath(); g.moveTo(V[a][0], V[a][1]); g.lineTo(V[b][0], V[b][1]); g.stroke(); }
+
+  // Crisp 2-line meter & camera callout pill (zero horizontal clip)
+  g.fillStyle = 'rgba(8,12,22,0.86)'; g.fillRect(10, 8, sw - 20, 38);
+  g.fillStyle = '#fff'; g.font = '700 10.5px system-ui,sans-serif'; g.textAlign = 'left';
+  g.fillText(`ENVELOPE: ${w.toFixed(2)} × ${d.toFixed(2)} × ${h.toFixed(2)} m (W×D×H)`, 18, 23);
+  g.fillStyle = '#8ce8ff'; g.font = '600 10px system-ui,sans-serif';
+  g.fillText(`CAM DIST: ${curSpec.cam.distM.toFixed(2)}m @ ${curSpec.cam.lens.toFixed(0)}mm · f/${curSpec.cam.fstop}`, 18, 38);
+  g.restore();
+}
+
+function drawPbrSphere(t) {
+  if (!curSpec) return;
+  const cv = document.getElementById('pbrCanvas');
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.max(100, Math.floor(r.width * dpr)), H = Math.max(100, Math.floor(r.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  g.save(); g.scale(dpr, dpr);
+  const sw = r.width, sh = r.height;
+  g.fillStyle = '#090e19'; g.fillRect(0, 0, sw, sh);
+
+  const cx = sw * 0.5, cy = sh * 0.42, rad = Math.min(sw, sh) * 0.31;
+  const pbr = curSpec.pbr;
+  const heroHex = curSpec.palHex.hero_char;
+  const domHex  = curSpec.palHex.dominant_60;
+  const keyHex  = toHex(curSpec.lgt.key_color);
+  const fillHex = toHex(curSpec.lgt.fill_color);
+
+  // Subtle backdrop glow
+  const glow = g.createRadialGradient(cx, cy, rad * 0.2, cx, cy, rad * 1.65);
+  glow.addColorStop(0, curSpec.palHex.accent_10 + '44'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, sw, sh);
+
+  // Main shaded PBR sphere
+  const lx = cx - rad * 0.38 + Math.sin(t) * rad * 0.08, ly = cy - rad * 0.36;
+  const sp = g.createRadialGradient(lx, ly, rad * 0.06, cx, cy, rad);
+  sp.addColorStop(0, pbr.metallic > 0.5 ? '#ffffff' : heroHex);
+  sp.addColorStop(0.55, domHex);
+  sp.addColorStop(1, '#080a10');
+  g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fillStyle = sp; g.fill();
+
+  // Fuzzy Sheen Rim (for velvet / wool / softclay!)
+  if (pbr.sheen > 0.2) {
+    g.strokeStyle = fillHex; g.globalAlpha = pbr.sheen * 0.62; g.lineWidth = 5;
+    g.beginPath(); g.arc(cx, cy, rad - 2.5, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 1;
+  }
+  // Subsurface Warm Core Wrap
+  if (pbr.subsurface > 0.1) {
+    const sss = g.createRadialGradient(cx + rad * 0.25, cy + rad * 0.25, 4, cx, cy, rad);
+    sss.addColorStop(0, keyHex + '66'); sss.addColorStop(1, 'rgba(0,0,0,0)');
+    g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fillStyle = sss; g.fill();
+  }
+  // Specular / Clearcoat Glint
+  const specSize = rad * (0.14 + pbr.roughness * 0.32);
+  const specAlpha = Math.max(0.12, (1 - pbr.roughness) * 0.85 + pbr.clearcoat * 0.55);
+  const sg = g.createRadialGradient(lx, ly, 2, lx, ly, specSize);
+  sg.addColorStop(0, `rgba(255,255,255,${Math.min(1, specAlpha).toFixed(2)})`);
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fillStyle = sg; g.fill();
+
+  // Footer 2-line PBR readout (zero horizontal clip)
+  g.fillStyle = '#dce8ff'; g.font = '700 10px system-ui,sans-serif'; g.textAlign = 'center';
+  g.fillText(`RGH ${pbr.roughness.toFixed(2)} · MET ${pbr.metallic.toFixed(2)} · SHN ${pbr.sheen.toFixed(2)}`, cx, sh - 24);
+  g.fillStyle = '#8eb0e0'; g.font = '600 10px system-ui,sans-serif';
+  g.fillText(`SSS ${pbr.subsurface.toFixed(2)} · CLR ${pbr.clearcoat.toFixed(2)}`, cx, sh - 10);
+  g.restore();
+}
+
+function refresh() {
+  const txt = document.getElementById('promptInput').value;
+  curSpec = compileSpec(txt, selStyle.value, selColor.value, document.getElementById('inpSeries').value.trim());
+
+  document.querySelectorAll('#stylePackList .pack-btn').forEach(b => b.classList.toggle('active', b.dataset.sid === curSpec.styleId));
+
+  // Trace tags
+  const tags = [
+    `Style: ${curSpec.styleId}`, `Scale: ${curSpec.scaleId}`,
+    `Engine: ${curSpec.st.recommended_engine || 'blender'}`,
+    `Seed Lock: #${curSpec.anchorHash.slice(0,10)}`,
+    ...curSpec.trace.matHits.map(x => `Mat: ${x}`),
+    ...curSpec.trace.camHits.map(x => `Cam: ${x}`),
+  ];
+  document.getElementById('traceTags').innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  // Swatches
+  const swLabels = [['dominant_60','60% Dom'],['secondary_30','30% Sec'],['accent_10','10% Acc'],['hero_char','Hero'],['hero_trim','Trim'],['sky_horizon','Horizon'],['sky_zenith','Zenith']];
+  const strip = document.getElementById('swatchStrip');
+  strip.innerHTML = '';
+  for (const [k, lbl] of swLabels) {
+    const hx = curSpec.palHex[k];
+    const div = document.createElement('div');
+    div.className = 'sw-cell';
+    div.innerHTML = `<div class="sw-col" style="background:${hx}"></div><div class="sw-meta">${lbl}<br/><b>${hx}</b></div>`;
+    div.onclick = () => { try { navigator.clipboard.writeText(hx); } catch (_) {} };
+    strip.appendChild(div);
+  }
+
+  // KV telemetry
+  const kvs = [
+    ['Dimensions (W × D × H)', `${curSpec.dims.w.toFixed(2)} × ${curSpec.dims.d.toFixed(2)} × ${curSpec.dims.h.toFixed(2)} m`],
+    ['Camera Lens & Framing', `${curSpec.cam.lens.toFixed(1)}mm · f/${curSpec.cam.fstop} · Dist ${curSpec.cam.distM.toFixed(2)}m`],
+    ['Clearance & Bevel', `Gap ${curSpec.dims.clearM.toFixed(3)}m · Bevel ${curSpec.dims.bevelM.toFixed(3)}m`],
+    ['Output & Timeline', `${curSpec.cam.res[0]}×${curSpec.cam.res[1]} · ${curSpec.cam.dur}s · ${curSpec.cam.timeScale}x speed`],
+  ];
+  document.getElementById('kvGrid').innerHTML = kvs.map(([k, v]) => `<div class="kv"><small>${k}</small><b>${v}</b></div>`).join('');
+  document.getElementById('negBox').textContent = curSpec.prompts.image_gen_negative;
+  renderOutputText();
+  drawDimViewport(animT);
+  drawPbrSphere(animT);
+}
+
+['promptInput', 'inpSeries'].forEach(id => document.getElementById(id).addEventListener('input', refresh));
+['selStyle', 'selColor'].forEach(id => document.getElementById(id).addEventListener('change', refresh));
+
+refresh();
+function loop() { animT += 0.016; drawDimViewport(animT); drawPbrSphere(animT); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+window.__TELEION_COMPILER__ = {
+  ready: true,
+  setText(t, styleId = '') { document.getElementById('promptInput').value = t; selStyle.value = styleId; selColor.value = ''; refresh(); },
+  setTab(k) {
+    const resolved = (k === 'full_json' || (curSpec && curSpec.prompts[k])) ? k : (curSpec && curSpec.prompts[k + '_directive'] ? k + '_directive' : 'image_gen_positive');
+    activeTab = resolved;
+    document.querySelectorAll('#outTabs .tab').forEach(x => x.classList.toggle('active', x.dataset.k === resolved));
+    renderOutputText();
+  },
+  getSpec() { return curSpec; }
+};
+</script>
+</body>
+</html>

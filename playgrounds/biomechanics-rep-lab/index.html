@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pose Biomechanics &amp; Auto-Cut Lab | Teleion Labs</title>
+  <meta name="description" content="Watch a 3-joint angle solver count full range-of-motion reps, reject shallow reps, time eccentric and concentric tempo, and generate an FFmpeg trim command for the active set. Runs entirely in your browser.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/biomechanics-rep-lab/">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js"></script>
+  <style>
+    .stage { position: relative; }
+    .stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 48 / 31; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper); }
+    .scrub { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.7rem; }
+    .scrub input[type="range"] { flex: 1; accent-color: var(--green); min-height: 32px; }
+    .scrub output { font: 600 0.8rem/1 var(--mono); min-width: 5.5ch; text-align: right; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span aria-hidden="true">◩</span>Taylor Amarel</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/playgrounds/">Playgrounds</a>
+        <a href="/cinema-lab/">Cinema Lab</a>
+        <a href="/forge/">Game Forge</a>
+        <a href="/systems-lineage/">Systems Lineage</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://teleionlabs.com/">Teleion Labs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/playgrounds/">Playgrounds</a></li><li aria-current="page">Biomechanics Lab</li></ol></nav>
+    <div class="page-head">
+      <p class="eyebrow">Motion Analysis</p>
+      <h1>Pose Biomechanics &amp; Auto-Cut Lab</h1>
+      <p class="lede">A deterministic rep counter in the style of our <a href="https://github.com/Amarel-Taylor-Scott/rep-counter">rep-counter</a> package. It measures the joint angle on every frame, counts a rep only when the angle reaches full depth and returns to lockout, and trims the idle time before and after the set. The traces below are synthetic so you can compare clean, deep, and shallow sets.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="trace-chips" role="group" aria-label="Choose an example set"></div>
+    </div>
+
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+
+    <div class="split">
+      <section class="panel" aria-labelledby="k-title">
+        <div class="panel-head"><h2 id="k-title">Joint Angle Replay</h2><p id="exercise-note"></p></div>
+        <div class="stage">
+          <canvas id="cv" width="480" height="310" role="img" aria-label="Animated limb and joint angle over time. The rep table lists the same data."></canvas>
+        </div>
+        <div class="scrub">
+          <button type="button" class="btn btn-secondary" id="play-btn" aria-pressed="true">Pause</button>
+          <label for="scrub" class="sr-only">Scrub through the set</label>
+          <input type="range" id="scrub" min="0" max="100" value="0">
+          <output id="scrub-out" for="scrub">0.00 s</output>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="r-title">
+        <div class="panel-head"><h2 id="r-title">Rep Ledger</h2><p>Full depth ≤ 92°, lockout ≥ 160°</p></div>
+        <div class="table-wrap"><table id="rep-tbl"></table></div>
+        <div class="panel-head" style="margin-top:1rem">
+          <h3 style="margin:0">FFmpeg Trim Command</h3>
+          <button type="button" class="btn btn-secondary" data-copy-target="#ffmpeg-cmd" data-copy-label="FFmpeg command">Copy Command</button>
+        </div>
+        <pre class="code" id="ffmpeg-cmd"></pre>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>On-device biomechanics demo (MIT). Related: rep-counter, media-primitives.</span>
+      <nav aria-label="Footer"><a href="/playgrounds/">All Playgrounds</a><a href="https://github.com/Amarel-Taylor-Scott/rep-counter">rep-counter</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var LOCKOUT = 160, DEPTH = 92, FPS = 30;
+      var TRACES = [
+        { id: "pushups", label: "5 Strict Push-Ups", note: "Elbow angle, 2.2 s down, 1.1 s up", top: 168, build: function (rep, idle) { idle(1.2); for (var r = 0; r < 5; r++) { rep(2.2, 0.5, 1.1, 82 + (r % 2) * 3); idle(0.4); } idle(1.5); } },
+        { id: "squats", label: "4 Deep Pause Squats", note: "Knee angle, 0.8 s pause at the bottom", top: 170, build: function (rep, idle) { idle(2.0); for (var r = 0; r < 4; r++) { rep(2.4, 0.8, 1.3, 78 + r * 2); idle(0.7); } idle(2.2); } },
+        { id: "partial", label: "Shallow Reps (Control)", note: "Elbow angle stops at 118°, above full depth", top: 168, build: function (rep, idle) { idle(1.0); for (var r = 0; r < 4; r++) { rep(1.0, 0.1, 0.9, 118); idle(0.3); } idle(1.0); } }
+      ];
+      var frames = [], reps = [], rejected = 0, cur = 0, playing = !TL.prefersReducedMotion(), trace = null;
+      var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+      var scrub = document.getElementById("scrub"), scrubOut = document.getElementById("scrub-out"), playBtn = document.getElementById("play-btn");
+
+      function angleDeg(a, b, c) {
+        var ux = a[0] - b[0], uy = a[1] - b[1], vx = c[0] - b[0], vy = c[1] - b[1];
+        var m = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1e-6;
+        return Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / m))) * 180 / Math.PI;
+      }
+
+      function synth(tr) {
+        var out = [], t = 0, top = tr.top;
+        function push(deg) { out.push({ t: t / FPS, deg: deg }); t++; }
+        function idle(sec) { for (var i = 0; i < sec * FPS; i++) push(top + Math.sin(t * 0.15) * 1.5); }
+        function rep(ecc, hold, con, bot) {
+          var e = Math.round(ecc * FPS), h = Math.round(hold * FPS), c = Math.round(con * FPS), i;
+          for (i = 0; i < e; i++) push(top + (bot - top) * (0.5 - 0.5 * Math.cos(Math.PI * i / e)));
+          for (i = 0; i < h; i++) push(bot + Math.sin(i * 0.4) * 0.8);
+          for (i = 0; i < c; i++) push(bot + (top - bot) * (0.5 - 0.5 * Math.cos(Math.PI * i / c)));
+        }
+        tr.build(rep, idle);
+        return out.map(function (f) {
+          var bend = (180 - f.deg) * Math.PI / 180, j1 = [140, 70], a = 0.35;
+          var j2 = [j1[0] + 78 * Math.cos(a), j1[1] + 78 * Math.sin(a)];
+          var j3 = [j2[0] + 72 * Math.cos(a + bend), j2[1] + 72 * Math.sin(a + bend)];
+          return { t: f.t, p: [j1, j2, j3], deg: angleDeg(j1, j2, j3) };
+        });
+      }
+
+      function detect(fr) {
+        var out = [], bad = 0, state = "up", start = 0, min = 180, minT = 0;
+        fr.forEach(function (f) {
+          if (state === "up" && f.deg < LOCKOUT - 10) { state = "down"; start = f.t; min = f.deg; minT = f.t; }
+          else if (state === "down") {
+            if (f.deg < min) { min = f.deg; minT = f.t; }
+            if (f.deg >= LOCKOUT) {
+              if (min <= DEPTH) out.push({ n: out.length + 1, start: start, end: f.t, ecc: minT - start, con: f.t - minT, min: min });
+              else bad++;
+              state = "up";
+            }
+          }
+        });
+        return { reps: out, rejected: bad };
+      }
+
+      function load(id) {
+        trace = TRACES.filter(function (t) { return t.id === id; })[0] || TRACES[0];
+        frames = synth(trace);
+        var d = detect(frames); reps = d.reps; rejected = d.rejected; cur = 0;
+        scrub.max = String(frames.length - 1);
+        TL.state.set({ set: trace.id === "pushups" ? "" : trace.id });
+        document.getElementById("trace-chips").innerHTML = TRACES.map(function (t) {
+          return '<button type="button" class="chip" data-id="' + t.id + '" aria-pressed="' + (t.id === trace.id) + '">' + t.label + '</button>';
+        }).join("");
+        document.getElementById("exercise-note").textContent = trace.note;
+
+        var total = frames[frames.length - 1].t;
+        var cs = reps.length ? Math.max(0, reps[0].start - 0.35) : 0;
+        var ce = reps.length ? Math.min(total, reps[reps.length - 1].end + 0.35) : 0;
+        var trimmed = reps.length ? Math.round((1 - (ce - cs) / total) * 100) : 0;
+        var meanRom = reps.length ? reps.reduce(function (a, r) { return a + (LOCKOUT - r.min); }, 0) / reps.length : 0;
+
+        document.getElementById("kpis").innerHTML =
+          '<div class="kpi"><div class="val">' + reps.length + '</div><div class="lbl">Full-depth reps counted</div></div>' +
+          '<div class="kpi"><div class="val">' + rejected + '</div><div class="lbl">Shallow reps rejected</div></div>' +
+          '<div class="kpi"><div class="val">' + meanRom.toFixed(1) + '°</div><div class="lbl">Average range of motion</div></div>' +
+          '<div class="kpi"><div class="val">' + trimmed + '%</div><div class="lbl">Idle footage trimmed</div></div>';
+
+        document.getElementById("rep-tbl").innerHTML = '<thead><tr><th class="num">Rep</th><th class="num">Window</th><th class="num">Down / Up</th><th class="num">Lowest</th><th>Result</th></tr></thead><tbody>' +
+          (reps.length ? reps.map(function (r) {
+            return '<tr><td class="num">' + r.n + '</td><td class="num">' + r.start.toFixed(2) + ' to ' + r.end.toFixed(2) + '&nbsp;s</td><td class="num">' + r.ecc.toFixed(1) + ' / ' + r.con.toFixed(1) + '&nbsp;s</td><td class="num">' + r.min.toFixed(1) + '°</td><td><span class="tag is-pass">Full depth</span></td></tr>';
+          }).join("") : '<tr><td colspan="5"><span class="tag is-fail">0 counted</span> All ' + rejected + ' reps stopped above ' + DEPTH + '°. Go deeper for them to count.</td></tr>') + "</tbody>";
+
+        document.getElementById("ffmpeg-cmd").textContent = reps.length
+          ? 'ffmpeg -i workout.mp4 \\\n  -vf "trim=start=' + cs.toFixed(2) + ':end=' + ce.toFixed(2) + ',setpts=PTS-STARTPTS" \\\n  -af "atrim=start=' + cs.toFixed(2) + ':end=' + ce.toFixed(2) + ',asetpts=PTS-STARTPTS,aresample=48000" \\\n  active-set-' + reps.length + '-reps.mp4'
+          : "# No full-depth reps detected, so no clip is cut.";
+        draw();
+      }
+
+      function draw() {
+        var dpr = window.devicePixelRatio || 1, W = 480, Hh = 310;
+        if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = Hh * dpr; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, Hh);
+        var f = frames[cur], deep = f.deg <= DEPTH;
+        ctx.strokeStyle = "#ced8d1"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(16, 180); ctx.lineTo(464, 180); ctx.stroke();
+        ctx.strokeStyle = "#112f34"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(f.p[0][0], f.p[0][1]); ctx.lineTo(f.p[1][0], f.p[1][1]); ctx.lineTo(f.p[2][0], f.p[2][1]); ctx.stroke();
+        f.p.forEach(function (pt, i) {
+          ctx.fillStyle = i === 1 ? (deep ? "#006951" : "#97431d") : "#112f34";
+          ctx.beginPath(); ctx.arc(pt[0], pt[1], i === 1 ? 8 : 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = "#112f34"; ctx.font = "600 14px ui-monospace, monospace";
+        ctx.fillText(f.deg.toFixed(1) + "°", 18, 26);
+        ctx.fillStyle = deep ? "#006951" : "#475f61"; ctx.font = "13px system-ui, sans-serif";
+        ctx.fillText(deep ? "Full depth reached" : "Above full depth", 18, 46);
+
+        var x0 = 24, xw = 432, y0 = 196, yh = 96;
+        function yFor(d) { return y0 + yh - ((d - 60) / 120) * yh; }
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = "#006951"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, yFor(DEPTH)); ctx.lineTo(x0 + xw, yFor(DEPTH)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#006951"; ctx.font = "10px ui-monospace, monospace"; ctx.fillText(DEPTH + "° depth line", x0 + 4, yFor(DEPTH) - 4);
+        reps.forEach(function (r) {
+          var a = x0 + (r.start * FPS / (frames.length - 1)) * xw, b = x0 + (r.end * FPS / (frames.length - 1)) * xw;
+          ctx.fillStyle = "rgba(0,105,81,0.08)"; ctx.fillRect(a, y0, b - a, yh);
+        });
+        ctx.strokeStyle = "#112f34"; ctx.lineWidth = 1.6; ctx.beginPath();
+        frames.forEach(function (fr, i) { var x = x0 + (i / (frames.length - 1)) * xw, y = yFor(fr.deg); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+        ctx.stroke();
+        var cx = x0 + (cur / (frames.length - 1)) * xw;
+        ctx.strokeStyle = "#97431d"; ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y0 + yh); ctx.stroke();
+
+        scrub.value = String(cur);
+        scrubOut.textContent = f.t.toFixed(2) + " s";
+      }
+
+      function tick() {
+        if (playing) { cur = (cur + 1) % frames.length; draw(); }
+        requestAnimationFrame(tick);
+      }
+      function setPlaying(p) { playing = p; playBtn.textContent = p ? "Pause" : "Play"; playBtn.setAttribute("aria-pressed", String(p)); }
+
+      document.getElementById("trace-chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) load(b.getAttribute("data-id")); });
+      playBtn.addEventListener("click", function () { setPlaying(!playing); });
+      scrub.addEventListener("input", function () { setPlaying(false); cur = +scrub.value; draw(); });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) setPlaying(false); });
+
+      load(TL.state.get("set") || "pushups");
+      setPlaying(playing);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

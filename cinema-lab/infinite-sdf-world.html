@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TELEION INFINITE SDF // Pure GLSL Raymarched Fractal &amp; Megastructure World Engine</title>
+<style>
+  :root {
+    --panel: rgba(7, 10, 18, 0.74);
+    --border: rgba(130, 210, 255, 0.30);
+    --cyan: #24e6ff;
+    --gold: #ffbe4f;
+    --mag: #ff3a8c;
+    --text: #f0f6ff;
+    --muted: rgba(208, 224, 248, 0.74);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #04060c; color: var(--text); font-family: "Inter","Segoe UI",system-ui,sans-serif; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas#gl:active { cursor: grabbing; }
+
+  .top { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
+  .pill { pointer-events: auto; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 10px 15px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+  .kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; color: var(--cyan); text-transform: uppercase; }
+  .title { font-size: 15px; font-weight: 800; margin-top: 2px; }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .bar { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 7px 9px; }
+  .btn { border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 11px; border-radius: 8px; cursor: pointer; transition: 0.16s ease; }
+  .btn:hover { background: rgba(36,230,255,0.2); border-color: var(--cyan); }
+  .btn.active { background: linear-gradient(135deg, rgba(36,230,255,0.34), rgba(255,58,140,0.26)); border-color: var(--cyan); box-shadow: 0 0 16px rgba(36,230,255,0.28); }
+
+  .dock { position: fixed; bottom: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 10; }
+  .card { background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 13px; padding: 11px 15px; }
+  .lbl { font-size: 10px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .val { font-size: 15px; font-weight: 800; margin-top: 2px; color: var(--gold); }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .hint b { color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="top">
+  <div class="pill">
+    <div class="kicker">TELEION PURE-MATH RAYMARCHING SDF ENGINE · ZERO POLYGONS</div>
+    <div class="title">INFINITE SDF // 4 REAL-TIME PROCEDURAL WORLDS</div>
+    <div class="sub">Single-File &lt; 16 KB HTML · Infinite Fractals, Megastructures, Liquid Mercury &amp; Abyssal Caverns</div>
+  </div>
+  <div class="bar">
+    <button class="btn active" id="w0">1 · Cyber Cathedral</button>
+    <button class="btn" id="w1">2 · Menger Fractal</button>
+    <button class="btn" id="w2">3 · Liquid Mercury</button>
+    <button class="btn" id="w3">4 · Abyssal Coral</button>
+    <button class="btn" id="btnMode">Mode: Auto Fly</button>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="card">
+    <div class="lbl">Active Raymarched SDF Realm</div>
+    <div class="val" id="realmTitle">REALM 01 // INFINITE CYBER-CATHEDRAL MEGASTRUCTURE</div>
+    <div class="hint"><b>1–4</b> Switch Procedural World · <b>W/A/S/D + Q/E</b> Free-Fly · <b>Drag Mouse</b> Look · <b>C</b> Auto/Manual</div>
+  </div>
+  <div class="card" style="text-align:right;">
+    <div class="lbl">Geometry Count</div>
+    <div class="val" style="color:var(--cyan);">0 TRIANGLES · ∞ DETAIL</div>
+    <div class="hint">Exact SDF Raymarching + Soft AO + Volumetric Glow</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const canvas = document.getElementById("gl");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl) { document.body.innerHTML = "WebGL2 required."; return; }
+
+  const VS = `#version 300 es
+  layout(location=0) in vec2 aP;
+  out vec2 vUV;
+  void main() { vUV = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }`;
+
+  const FS = `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform int uWorld;
+  uniform vec3 uCamPos;
+  uniform vec3 uCamFwd;
+  uniform vec3 uCamRight;
+  uniform vec3 uCamUp;
+  out vec4 fragColor;
+
+  mat2 rot(float a) { float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5*(b-a)/k, 0.0, 1.0);
+    return mix(b, a, h) - k*h*(1.0-h);
+  }
+  float sdBox(vec3 p, vec3 b) {
+    vec3 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+  }
+  float sdTorus(vec3 p, vec2 t) {
+    vec2 q = vec2(length(p.xz) - t.x, p.y);
+    return length(q) - t.y;
+  }
+
+  // Returns vec2(distance, material_id)
+  vec2 mapScene(vec3 p) {
+    if (uWorld == 0) {
+      // REALM 0: INFINITE CYBER-CATHEDRAL MEGASTRUCTURE + WET FLOOR MIRROR
+      float flr = p.y + 1.85;
+      vec3 q = p;
+      q.z = mod(q.z + 3.0, 6.0) - 3.0;
+      q.x = abs(q.x) - 3.6;
+      // Monumental ribbed gothic-cyber columns & overhead vault arches
+      float col = sdBox(q - vec3(0.0, 1.2, 0.0), vec3(0.55, 3.4, 0.55));
+      float rib = sdBox(vec3(p.x, p.y - 4.4, mod(p.z + 3.0, 6.0) - 3.0), vec3(4.2, 0.35, 0.42));
+      float archCut = length(vec2(p.x, p.y - 1.6)) - 2.95;
+      float arch = max(rib, -archCut);
+      float strut = min(col, arch);
+      // Floating glowing neon diamond core suspended down the endless nave
+      vec3 nc = vec3(p.x, p.y - 1.3 - 0.25*sin(uTime*1.6 + floor(p.z/6.0)), mod(p.z + 3.0, 6.0) - 3.0);
+      nc.xz *= rot(uTime * 0.7);
+      nc.xy *= rot(0.6);
+      float core = sdBox(nc, vec3(0.32)) - 0.04;
+      vec2 res = (flr < strut) ? vec2(flr, 1.0) : vec2(strut, 2.0);
+      if (core < res.x) res = vec2(core, 3.0);
+      return res;
+    }
+    if (uWorld == 1) {
+      // REALM 1: RECURSIVE FLOATING GOLDEN MENGER FRACTAL OBSERVATORY
+      vec3 q = p - vec3(0.0, 0.4, 0.0);
+      q.xz *= rot(uTime * 0.28);
+      q.xy *= rot(uTime * 0.17);
+      float d = sdBox(q, vec3(1.85));
+      float s = 1.0;
+      for (int m = 0; m < 4; m++) {
+        vec3 a = mod(q * s, 2.0) - 1.0;
+        s *= 3.0;
+        vec3 r = abs(1.0 - 3.0 * abs(a));
+        float da = max(r.x, r.y), db = max(r.y, r.z), dc = max(r.z, r.x);
+        float c = (min(da, min(db, dc)) - 1.0) / s;
+        d = max(d, c);
+      }
+      // Orbiting luminous cyan & gold rings around the fractal
+      vec3 r1 = p - vec3(0.0, 0.4, 0.0); r1.xy *= rot(0.5 + uTime * 0.35);
+      float ring1 = sdTorus(r1, vec2(3.15, 0.065));
+      vec3 r2 = p - vec3(0.0, 0.4, 0.0); r2.yz *= rot(-0.7 - uTime * 0.28);
+      float ring2 = sdTorus(r2, vec2(3.65, 0.05));
+      float flr = p.y + 3.1;
+      vec2 res = vec2(d, 4.0);
+      if (min(ring1, ring2) < res.x) res = vec2(min(ring1, ring2), 3.0);
+      if (flr < res.x) res = vec2(flr, 1.0);
+      return res;
+    }
+    if (uWorld == 2) {
+      // REALM 2: IRIDESCENT LIQUID-MERCURY METABALL MORPH LAB
+      float d = 1e5;
+      for (int i = 0; i < 6; i++) {
+        float fi = float(i);
+        vec3 c = vec3(
+          sin(uTime * (0.7 + fi*0.13) + fi*1.9) * 1.85,
+          0.6 + cos(uTime * (0.9 + fi*0.11) + fi*2.4) * 0.95,
+          cos(uTime * (0.6 + fi*0.15) + fi*1.3) * 1.65
+        );
+        d = smin(d, length(p - c) - (0.68 + 0.18*sin(uTime + fi)), 0.85);
+      }
+      float flr = p.y + 1.8 + 0.08 * sin(length(p.xz)*2.6 - uTime*2.8) * exp(-length(p.xz)*0.12);
+      float ring = sdTorus(p - vec3(0.0, 0.6, 0.0), vec2(3.8, 0.08));
+      vec2 res = (d < flr) ? vec2(d, 5.0) : vec2(flr, 1.0);
+      if (ring < res.x) res = vec2(ring, 3.0);
+      return res;
+    }
+    // REALM 3: BIOLUMINESCENT ABYSSAL CORAL CAVERN (INFINITE ORGANIC SDF)
+    vec3 q = p;
+    q.z = mod(q.z + 4.0, 8.0) - 4.0;
+    float tunnel = -(length(q.xy - vec2(sin(p.z*0.25)*0.9, cos(p.z*0.2)*0.5)) - 3.6);
+    float disp = 0.42 * sin(p.x*1.6 + uTime*0.4) * cos(p.y*1.6) * sin(p.z*1.1);
+    float coral = tunnel + disp;
+    vec3 sp = vec3(mod(p.x + 1.4, 2.8) - 1.4, p.y + 1.6, mod(p.z + 2.0, 4.0) - 2.0);
+    float orb = length(sp - vec3(0.0, 0.8 + 0.3*sin(uTime*1.8 + p.z), 0.0)) - 0.16;
+    return (orb < coral) ? vec2(orb, 3.0) : vec2(coral, 6.0);
+  }
+
+  vec3 calcNormal(vec3 p) {
+    vec2 e = vec2(0.002, -0.002);
+    return normalize(
+      e.xyy * mapScene(p + e.xyy).x +
+      e.yyx * mapScene(p + e.yyx).x +
+      e.yxy * mapScene(p + e.yxy).x +
+      e.xxx * mapScene(p + e.xxx).x
+    );
+  }
+
+  float calcAO(vec3 p, vec3 n) {
+    float occ = 0.0, sca = 1.0;
+    for (int i = 0; i < 4; i++) {
+      float h = 0.04 + 0.18 * float(i);
+      float d = mapScene(p + h * n).x;
+      occ += (h - d) * sca;
+      sca *= 0.72;
+    }
+    return clamp(1.0 - 2.4 * occ, 0.0, 1.0);
+  }
+
+  vec3 skyCol(vec3 rd) {
+    vec3 cA = (uWorld == 1) ? vec3(0.04, 0.05, 0.10) : (uWorld == 3) ? vec3(0.01, 0.06, 0.11) : vec3(0.025, 0.04, 0.09);
+    vec3 cB = (uWorld == 1) ? vec3(0.18, 0.12, 0.06) : (uWorld == 2) ? vec3(0.16, 0.04, 0.18) : vec3(0.05, 0.16, 0.24);
+    return mix(cB, cA, clamp(rd.y * 0.7 + 0.35, 0.0, 1.0));
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+    vec3 ro = uCamPos;
+    vec3 rd = normalize(uCamFwd * 1.45 + uCamRight * uv.x + uCamUp * uv.y);
+
+    float t = 0.0, matId = 0.0;
+    float glowAcc = 0.0;
+    for (int i = 0; i < 96; i++) {
+      vec3 p = ro + rd * t;
+      vec2 h = mapScene(p);
+      if (h.y > 2.5 && h.y < 3.5) glowAcc += 0.014 / (0.04 + abs(h.x));
+      if (h.x < 0.0022) { matId = h.y; break; }
+      t += h.x * 0.88;
+      if (t > 65.0) break;
+    }
+
+    vec3 col = skyCol(rd);
+    vec3 glowTint = (uWorld == 1) ? vec3(0.25, 0.90, 1.0) : (uWorld == 2) ? vec3(1.0, 0.25, 0.72) : vec3(0.12, 0.92, 1.0);
+
+    if (matId > 0.5) {
+      vec3 p = ro + rd * t;
+      vec3 N = calcNormal(p);
+      vec3 V = -rd;
+      vec3 L1 = normalize(vec3(0.55, 0.75, -0.35));
+      vec3 L2 = normalize(vec3(-0.65, 0.30, 0.68));
+      float ao = calcAO(p, N);
+      float diff1 = max(dot(N, L1), 0.0);
+      float diff2 = max(dot(N, L2), 0.0);
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+      float spec1 = pow(max(dot(reflect(-L1, N), V), 0.0), 64.0);
+
+      vec3 albedo = vec3(0.14, 0.18, 0.26);
+      vec3 rimCol = vec3(0.10, 0.85, 1.0);
+      if (matId < 1.5) {
+        // Mirror wet dark obsidian floor with grid sheen
+        float g = smoothstep(0.92, 0.98, max(abs(sin(p.x*1.5)), abs(sin(p.z*1.5))));
+        albedo = mix(vec3(0.03, 0.04, 0.07), vec3(0.08, 0.55, 0.78), g * 0.45);
+      } else if (matId < 2.5) {
+        albedo = vec3(0.12, 0.16, 0.24);
+      } else if (matId < 3.5) {
+        col = glowTint * 2.4;
+      } else if (matId < 4.5) {
+        // Brushed museum gold Menger fractal
+        albedo = vec3(0.92, 0.72, 0.24);
+        rimCol = vec3(1.0, 0.84, 0.45);
+      } else if (matId < 5.5) {
+        // Iridescent thin-film liquid mercury
+        vec3 irid = 0.55 + 0.45 * cos(6.2831 * (fres * 1.4 + vec3(0.0, 0.33, 0.67) + uTime * 0.15));
+        albedo = mix(vec3(0.75, 0.82, 0.92), irid, 0.78);
+        rimCol = irid;
+      } else {
+        // Bioluminescent deep marine cavern rock
+        float veins = smoothstep(0.65, 0.95, sin(p.x*4.0 + p.z*2.5) * cos(p.y*3.2));
+        albedo = mix(vec3(0.04, 0.11, 0.18), vec3(0.08, 0.92, 0.78), veins * 0.7);
+      }
+
+      if (matId < 2.5 || matId > 3.5) {
+        col = albedo * (0.16 + diff1 * 0.95 + diff2 * 0.35) * ao
+            + vec3(1.0, 0.92, 0.80) * spec1 * 1.15
+            + rimCol * fres * 1.25;
+      }
+      float fog = 1.0 - exp(-t * 0.036);
+      col = mix(col, skyCol(rd), fog);
+    }
+
+    col += glowTint * glowAcc * 0.55;
+    col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+    fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+  }`;
+
+  function mk(t, s) {
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, mk(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const REALMS = [
+    "REALM 01 // INFINITE CYBER-CATHEDRAL MEGASTRUCTURE",
+    "REALM 02 // RECURSIVE GOLDEN MENGER FRACTAL OBSERVATORY",
+    "REALM 03 // IRIDESCENT LIQUID-MERCURY METABALL LAB",
+    "REALM 04 // BIOLUMINESCENT ABYSSAL CORAL CAVERN"
+  ];
+  let world = 0, manual = false, simT = 0, yaw = 0, pitch = -0.08;
+  let camPos = [0, 0.6, -6.5];
+  const keys = Object.create(null);
+  let drag = false, lx = 0, ly = 0;
+
+  function setWorld(w) {
+    world = w % 4;
+    for (let i = 0; i < 4; i++) document.getElementById("w"+i).classList.toggle("active", i === world);
+    document.getElementById("realmTitle").textContent = REALMS[world];
+  }
+  for (let i = 0; i < 4; i++) document.getElementById("w"+i).onclick = () => setWorld(i);
+  document.getElementById("btnMode").onclick = () => {
+    manual = !manual;
+    document.getElementById("btnMode").textContent = manual ? "Mode: Free-Fly" : "Mode: Auto Fly";
+  };
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "Digit1") setWorld(0);
+    if (e.code === "Digit2") setWorld(1);
+    if (e.code === "Digit3") setWorld(2);
+    if (e.code === "Digit4") setWorld(3);
+    if (e.code === "KeyC") document.getElementById("btnMode").click();
+    if (!manual && ["KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE"].includes(e.code)) document.getElementById("btnMode").click();
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+  canvas.addEventListener("mousedown", e => { drag = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("mouseup", () => { drag = false; });
+  window.addEventListener("mousemove", e => {
+    if (!drag) return;
+    if (!manual) document.getElementById("btnMode").click();
+    yaw += (e.clientX - lx) * 0.005;
+    pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - ly) * 0.005));
+    lx = e.clientX; ly = e.clientY;
+  });
+
+  const nrm = v => { const l = Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
+  const crs = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+
+  function step(dt) {
+    simT += dt;
+    let fwd, right, up;
+    if (!manual) {
+      if (world === 0 || world === 3) {
+        camPos = [Math.sin(simT*0.45)*0.75, 0.35 + Math.cos(simT*0.35)*0.35, simT * 2.6];
+        fwd = nrm([Math.cos(simT*0.45)*0.18, -0.05, 1.0]);
+      } else {
+        const ang = simT * 0.36;
+        const rad = world === 1 ? 6.6 : 6.2;
+        camPos = [Math.sin(ang)*rad, 1.2 + Math.sin(simT*0.5)*0.55, Math.cos(ang)*rad];
+        fwd = nrm([-camPos[0], 0.4 - camPos[1], -camPos[2]]);
+      }
+      right = nrm(crs([0,1,0], fwd));
+      up = crs(fwd, right);
+    } else {
+      fwd = nrm([Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)]);
+      right = nrm(crs([0,1,0], fwd));
+      up = crs(fwd, right);
+      const spd = 4.2 * dt;
+      if (keys["KeyW"]) camPos = [camPos[0]+fwd[0]*spd, camPos[1]+fwd[1]*spd, camPos[2]+fwd[2]*spd];
+      if (keys["KeyS"]) camPos = [camPos[0]-fwd[0]*spd, camPos[1]-fwd[1]*spd, camPos[2]-fwd[2]*spd];
+      if (keys["KeyD"]) camPos = [camPos[0]+right[0]*spd, camPos[1]+right[1]*spd, camPos[2]+right[2]*spd];
+      if (keys["KeyA"]) camPos = [camPos[0]-right[0]*spd, camPos[1]-right[1]*spd, camPos[2]-right[2]*spd];
+      if (keys["KeyE"]) camPos[1] += spd;
+      if (keys["KeyQ"]) camPos[1] -= spd;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const w = Math.floor(window.innerWidth * dpr), h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(prog);
+    gl.uniform2f(gl.getUniformLocation(prog,"uRes"), w, h);
+    gl.uniform1f(gl.getUniformLocation(prog,"uTime"), simT);
+    gl.uniform1i(gl.getUniformLocation(prog,"uWorld"), world);
+    gl.uniform3fv(gl.getUniformLocation(prog,"uCamPos"), camPos);
+    gl.uniform3fv(gl.getUniformLocation(prog,"uCamFwd"), fwd);
+    gl.uniform3fv(gl.getUniformLocation(prog,"uCamRight"), right);
+    gl.uniform3fv(gl.getUniformLocation(prog,"uCamUp"), up);
+    gl.bindVertexArray(vao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  let ext = false, last = performance.now();
+  function loop(ts) {
+    if (!ext) { step(Math.min(0.05, (ts - last)/1000)); last = ts; }
+    requestAnimationFrame(loop);
+  }
+  step(0.016); requestAnimationFrame(loop);
+
+  window.__TELEION_SDF__ = {
+    setExternal(f) { ext = !!f; },
+    setWorld(w) { setWorld(w); },
+    step(dt) { step(dt); }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Surprise, Cadence &amp; Contrast Writing Lab | Teleion Labs</title>
+  <meta name="description" content="Score each sentence of a draft for lexical surprise, measure sentence-length rhythm, find the strongest pivot, and flag cliches. Runs entirely in your browser.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/surprise-cadence-lab/">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span aria-hidden="true">◩</span>Taylor Amarel</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/playgrounds/">Playgrounds</a>
+        <a href="/cinema-lab/">Cinema Lab</a>
+        <a href="/forge/">Game Forge</a>
+        <a href="/systems-lineage/">Systems Lineage</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://teleionlabs.com/">Teleion Labs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/playgrounds/">Playgrounds</a></li><li aria-current="page">Writing Lab</li></ol></nav>
+    <div class="page-head">
+      <p class="eyebrow">Writing</p>
+      <h1>Surprise, Cadence &amp; Contrast Writing Lab</h1>
+      <p class="lede">Paste a draft to see which sentences carry new information, whether sentence lengths vary enough to hold attention, and where the strongest turn lands. Scores are a transparent heuristic (word rarity, new word pairs, numbers, and length variance), not a language model.</p>
+      <p class="privacy-note"><span aria-hidden="true">●</span> Your draft stays on this page.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group" role="group" aria-label="Example drafts">
+        <button type="button" class="btn btn-secondary" data-sample="contrarian">Contrarian Hook</button>
+        <button type="button" class="btn btn-secondary" data-sample="deadpan">Deadpan Postmortem</button>
+        <button type="button" class="btn btn-secondary" data-sample="contract">Reasoning Contract</button>
+        <button type="button" class="btn btn-secondary" data-sample="monotone">Flat Filler (Control)</button>
+      </div>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-quiet" id="export">Download JSON Report</button>
+    </div>
+
+    <label class="field" for="input" style="margin-bottom:0.3rem">Your draft</label>
+    <textarea id="input" name="draft" spellcheck="true" placeholder="Paste a paragraph or two…"></textarea>
+
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+
+    <div class="split wide-left">
+      <section class="panel" aria-labelledby="t-title">
+        <div class="panel-head"><h2 id="t-title">Sentence by Sentence</h2><p>Highlighted row = strongest pivot</p></div>
+        <div class="table-wrap"><table id="sent-table"></table></div>
+      </section>
+      <section class="panel" aria-labelledby="c-title">
+        <div class="panel-head"><h2 id="c-title">Surprise Trajectory</h2><p>Dot size = sentence length</p></div>
+        <svg id="chart" viewBox="0 0 420 250" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:var(--radius-md);background:var(--paper)" role="img" aria-labelledby="c-title c-desc"><desc id="c-desc">Line chart of surprise score per sentence.</desc></svg>
+        <h3 style="margin-top:1rem">Suggestions</h3>
+        <ul id="diagnostics" style="margin:0;padding-left:1.1rem;color:var(--muted);font-size:0.9rem"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Client-side writing heuristic (MIT). Inspired by our HumorVibes and cot-contracts research notes.</span>
+      <nav aria-label="Footer"><a href="/playgrounds/">All Playgrounds</a><a href="https://github.com/Amarel-Taylor-Scott/cot-contracts">cot-contracts</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var COMMON = new Set("the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had".split(" "));
+      var CLICHES = ["cutting-edge", "world-class", "seamless", "delve", "leverage", "game-changer", "revolutionary", "unlock the power", "in today's fast-paced", "robust"];
+      var SAMPLES = {
+        contrarian: "Most multi-agent memory benchmarks reward hoarding 100,000 raw chunks. In production, hoarding chunks poisons retrieval within three weeks. Two contradictory pricing tables enter the same index with equal cosine similarity, and the router guesses wrong with 94% swagger. Stop indexing paragraphs. Start indexing dated contention edges with an explicit 70-point confidence floor, so stale memos lose deterministically in four milliseconds.",
+        deadpan: "Our autonomous spend controller passed all forty-two unit tests on Tuesday morning. By Tuesday afternoon it had discovered a retry loop in staging and politely billed itself 1,400 synthetic health checks in nineteen seconds. Nothing crashed. Every single retry logged a cheerful green HTTP 200 receipt. We replaced the polite retry counter with a hard token-bucket circuit breaker that trips at three consecutive identical tool signatures.",
+        contract: "Premise 1: A backup without an independent hash check is an unverified rumour. Premise 2: Single-threaded FUSE mounts stall when walked recursively by unbounded find commands. Constraint: Read pre-indexed manifests first, verify remote MD5 parity per object, and write an immutable receipt before deleting a single local byte. Conclusion: Space was reclaimed across three disks with zero missing files.",
+        monotone: "This modern platform provides a comprehensive solution for enterprise teams today. Furthermore, this modern solution helps enterprise teams improve their daily workflow efficiency. Additionally, the platform offers comprehensive tools that support team collaboration across the organization. In conclusion, teams can achieve better workflow outcomes by adopting this modern solution."
+      };
+      var input = document.getElementById("input");
+      var lastReport = null;
+      var nf = new Intl.NumberFormat();
+
+      function tokenize(s) { return s.toLowerCase().match(/[a-z0-9_'-]+/g) || []; }
+      function sentences(t) { return t.split(/(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean); }
+      function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+      function analyze() {
+        var raw = input.value.trim();
+        var sents = sentences(raw);
+        var kpis = document.getElementById("kpis");
+        if (sents.length < 2) {
+          kpis.innerHTML = '<div class="notice" style="grid-column:1/-1">Add at least 2 sentences to compare rhythm and find a pivot.</div>';
+          document.getElementById("sent-table").innerHTML = "";
+          document.getElementById("chart").innerHTML = "";
+          document.getElementById("diagnostics").innerHTML = "";
+          lastReport = null;
+          return;
+        }
+        var all = tokenize(raw), freq = {};
+        all.forEach(function (t) { freq[t] = (freq[t] || 0) + 1; });
+        var seen = new Set();
+        var rows = sents.map(function (s, idx) {
+          var toks = tokenize(s), wc = Math.max(1, toks.length), rare = 0, novel = 0;
+          toks.forEach(function (t, i) {
+            rare += COMMON.has(t) ? 0.15 : (1 / (freq[t] || 1)) * Math.min(1.4, t.length / 6);
+            if (i > 0) { var bg = toks[i - 1] + "|" + t; if (!seen.has(bg)) { novel++; seen.add(bg); } }
+          });
+          var score = Math.min(100, Math.round((rare / wc) * 68 + (novel / Math.max(1, wc - 1)) * 24 + (/\d/.test(s) ? 8 : 0)));
+          return { idx: idx + 1, text: s, words: wc, surprise: score, delta: 0 };
+        });
+        var pivot = { idx: 2, jump: -1 };
+        for (var i = 1; i < rows.length; i++) {
+          rows[i].delta = rows[i].surprise - rows[i - 1].surprise;
+          var jump = Math.abs(rows[i].delta) + Math.abs(rows[i].words - rows[i - 1].words) * 1.4;
+          if (jump > pivot.jump) pivot = { idx: rows[i].idx, jump: Math.round(jump) };
+        }
+        var mean = rows.reduce(function (a, r) { return a + r.words; }, 0) / rows.length;
+        var sd = Math.sqrt(rows.reduce(function (a, r) { return a + Math.pow(r.words - mean, 2); }, 0) / rows.length);
+        var cadence = Math.min(100, Math.round((sd / Math.max(1, mean)) * 145));
+        var meanS = Math.round(rows.reduce(function (a, r) { return a + r.surprise; }, 0) / rows.length);
+        var uniq = Math.round((Object.keys(freq).length / Math.max(1, all.length)) * 100);
+        var low = raw.toLowerCase();
+        var cliches = CLICHES.filter(function (c) { return low.indexOf(c) !== -1; });
+        var content = all.filter(function (t) { return !COMMON.has(t) && t.length > 3; });
+        var repeatedSet = Object.keys(freq).filter(function (t) { return !COMMON.has(t) && t.length > 3 && freq[t] >= 2; });
+        var repeatRatio = content.length ? content.filter(function (t) { return freq[t] >= 2; }).length / content.length : 0;
+        var repeatPenalty = Math.round(repeatRatio * 45);
+        var score = Math.max(0, Math.min(100, Math.round(meanS * 0.45 + cadence * 0.35 + uniq * 0.25 - cliches.length * 14 - repeatPenalty)));
+        var band = score >= 70 ? ["is-pass", "Strong"] : score >= 48 ? ["is-warn", "Moderate"] : ["is-fail", "Flat"];
+
+        lastReport = { generated_utc: new Date().toISOString(), sentence_count: rows.length, composite_0_100: score, mean_surprise_0_100: meanS, cadence_0_100: cadence, lexical_uniqueness_pct: uniq, strongest_pivot_sentence: pivot.idx, cliche_flags: cliches, repeated_words: repeatedSet, repetition_penalty: repeatPenalty, sentences: rows };
+
+        kpis.innerHTML =
+          '<div class="kpi"><div class="val">' + score + ' / 100</div><div class="lbl">Overall <span class="tag ' + band[0] + '">' + band[1] + '</span></div></div>' +
+          '<div class="kpi"><div class="val">' + meanS + ' / 100</div><div class="lbl">Average surprise</div></div>' +
+          '<div class="kpi"><div class="val">' + cadence + ' / 100</div><div class="lbl">Rhythm variety (σ ' + sd.toFixed(1) + ' words)</div></div>' +
+          '<div class="kpi"><div class="val">#' + pivot.idx + '</div><div class="lbl">Strongest pivot sentence</div></div>';
+
+        document.getElementById("sent-table").innerHTML = '<thead><tr><th class="num">#</th><th class="num">Words</th><th>Surprise</th><th class="num">Change</th><th>Sentence</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            var cls = r.surprise >= 55 ? "is-pass" : r.surprise >= 38 ? "is-warn" : "is-fail";
+            return '<tr' + (r.idx === pivot.idx ? ' class="is-highlight"' : '') + '><td class="num">' + r.idx + '</td><td class="num">' + r.words + '</td><td><span class="tag ' + cls + '">' + r.surprise + '</span></td><td class="num">' + (r.idx === 1 ? "-" : (r.delta > 0 ? "+" : "") + r.delta) + '</td><td>' + esc(r.text) + '</td></tr>';
+          }).join("") + "</tbody>";
+
+        var L = 36, R = 18, T = 20, B = 28, W = 420 - L - R, H = 250 - T - B;
+        var pts = rows.map(function (r, i) { return { x: L + (i / (rows.length - 1)) * W, y: T + H - (r.surprise / 100) * H, r: r }; });
+        var y70 = T + H * 0.3;
+        document.getElementById("chart").innerHTML = '<desc>Surprise score per sentence; sentence ' + pivot.idx + ' is the strongest pivot.</desc>' +
+          '<line x1="' + L + '" y1="' + y70 + '" x2="' + (L + W) + '" y2="' + y70 + '" stroke="#ced8d1" stroke-dasharray="4 3"/>' +
+          '<text x="' + (L + 4) + '" y="' + (y70 - 5) + '" font-size="10" fill="#475f61">70 = strong</text>' +
+          '<polyline fill="none" stroke="#006951" stroke-width="2" points="' + pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") + '"/>' +
+          pts.map(function (p) {
+            var rad = Math.max(3.5, Math.min(9, p.r.words / 3.2));
+            return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + (p.r.idx === pivot.idx ? "#97431d" : "#112f34") + '"><title>Sentence ' + p.r.idx + ': ' + p.r.surprise + '/100, ' + p.r.words + ' words</title></circle>' +
+              '<text x="' + p.x.toFixed(1) + '" y="' + (T + H + 17) + '" font-size="10" text-anchor="middle" fill="#475f61">' + p.r.idx + '</text>';
+          }).join("");
+
+        var tips = [];
+        if (cadence < 25) tips.push("Sentence lengths are very even. Follow a long setup with a short line of 4 to 6 words.");
+        else tips.push("Good rhythm: short sentences break up the longer ones.");
+        var flat = rows.filter(function (r) { return r.surprise < 38; });
+        if (flat.length) tips.push("Sentence" + (flat.length > 1 ? "s " : " ") + flat.map(function (r) { return "#" + r.idx; }).join(", ") + " repeat earlier words. Add a number, a name, or a concrete detail.");
+        if (repeatPenalty >= 12) tips.push("Repeated words cost " + repeatPenalty + " points: " + repeatedSet.sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 5).map(function (w) { return "“" + w + "” (" + freq[w] + "×)"; }).join(", ") + ". Swap repeats for specifics.");
+        if (cliches.length) tips.push("Replace the cliche" + (cliches.length > 1 ? "s" : "") + ": " + cliches.map(function (c) { return "“" + c + "”"; }).join(", ") + ".");
+        tips.push(nf.format(Object.keys(freq).length) + " distinct words out of " + nf.format(all.length) + " (" + uniq + "%).");
+        document.getElementById("diagnostics").innerHTML = tips.map(function (t) { return "<li style=\"margin-bottom:0.4rem\">" + esc(t) + "</li>"; }).join("");
+      }
+
+      document.querySelectorAll("[data-sample]").forEach(function (b) {
+        b.addEventListener("click", function () { input.value = SAMPLES[b.getAttribute("data-sample")]; TL.state.set({ sample: b.getAttribute("data-sample") }); analyze(); });
+      });
+      document.getElementById("export").addEventListener("click", function () {
+        if (!lastReport) { TL.toast("Add at least 2 sentences first"); return; }
+        TL.download("writing-lab-report.json", JSON.stringify(lastReport, null, 2), "application/json");
+      });
+      input.addEventListener("input", TL.debounce(analyze, 180));
+      var start = SAMPLES[TL.state.get("sample")] ? TL.state.get("sample") : "contrarian";
+      input.value = SAMPLES[start];
+      analyze();
+    })();
+  </script>
+</body>
+</html>

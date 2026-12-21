@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>12-Month Systems Lineage (Dec 2025 to Dec 2026) | Teleion Labs</title>
+  <meta name="description" content="A searchable timeline of open-source packages, verification tools, browser studios, and Org Brain systems built from December 2025 through December 2026, with live demos and source links.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="canonical" href="https://amarel-taylor-scott.github.io/systems-lineage/">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js"></script>
+  <style>
+    .timeline { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; align-items: end; height: 108px; margin: 0.4rem 0 0.3rem; }
+    .tl-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; border: 0; background: none; padding: 0; cursor: pointer; border-radius: var(--radius-sm); }
+    .tl-bar .fill { background: #b9cdc4; border-radius: 3px 3px 0 0; min-height: 3px; transition: background-color 150ms var(--ease); }
+    .tl-bar .n { font: 600 0.68rem/1.4 var(--mono); color: var(--muted); text-align: center; }
+    .tl-bar:hover .fill { background: var(--green); }
+    .tl-bar[aria-pressed="true"] .fill { background: var(--rust); }
+    .tl-bar:disabled { cursor: default; }
+    .tl-labels { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; font: 0.68rem/1.3 var(--mono); color: var(--muted); text-align: center; }
+    .lineage { font-size: 0.84rem; color: var(--ink); background: var(--paper); border-radius: var(--radius-md); padding: 0.5rem 0.65rem; }
+    .lineage b { font-weight: 600; color: var(--muted); }
+    mark { background: var(--warn-bg); color: inherit; border-radius: 2px; padding: 0 1px; }
+    @media (max-width: 560px) { .tl-labels span:nth-child(even) { visibility: hidden; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span aria-hidden="true">◩</span>Taylor Amarel</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/playgrounds/">Playgrounds</a>
+        <a href="/cinema-lab/">Cinema Lab</a>
+        <a href="/forge/">Game Forge</a>
+        <a href="/systems-lineage/">Systems Lineage</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://teleionlabs.com/">Teleion Labs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Systems Lineage</p>
+      <h1>Twelve Months of Systems, From First Primitives to Full Studios</h1>
+      <p class="lede">How small single-purpose tools from early 2026 (retrieval, entity matching, agent tracing, pose counting) grew into Org Brain memory, cryptographic evidence binders, and browser simulation studios by December. Every entry links to a live demo, its public source, or both.</p>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="panel" aria-labelledby="tl-title" style="margin-bottom:1rem">
+      <div class="panel-head"><h2 id="tl-title">Systems by Month</h2><p>Select a bar to filter by month</p></div>
+      <div class="timeline" id="timeline" role="group" aria-label="Filter by month"></div>
+      <div class="tl-labels" id="tl-labels" aria-hidden="true"></div>
+    </section>
+
+    <div class="toolbar" role="search">
+      <div class="search">
+        <label for="q" class="sr-only">Search systems</label>
+        <input id="q" type="search" name="q" data-search autocomplete="off" spellcheck="false" placeholder="Search, for example “JCS”, “Braille”, or “BM25”…">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <label class="field" for="sort"><span class="sr-only">Sort order</span>
+        <select id="sort" name="sort">
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+          <option value="az">A to Z</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" id="pillar-chips" role="group" aria-label="Filter by area" style="margin-bottom:0.9rem"></div>
+    <p class="result-count" id="count" aria-live="polite"></p>
+    <div class="grid" id="cards"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Curated by Taylor Amarel (Teleion Labs). Queued packages publish at most one per day.</span>
+      <nav aria-label="Footer"><a href="/playgrounds/">Playgrounds</a><a href="/cinema-lab/">Cinema Lab</a><a href="/forge/">Game Forge</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var MONTHS = ["2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+      var PILLARS = [
+        { id: "memory", label: "Org Brain & Memory" },
+        { id: "verify", label: "Verification & Safety" },
+        { id: "agents", label: "Agent Harnesses" },
+        { id: "spatial", label: "3D, Physics & Games" },
+        { id: "data", label: "Data & Signals" },
+        { id: "media", label: "Media & Accessibility" }
+      ];
+      // status: public = public repo, queued = built and tested but not yet published, demo = browser demo only
+      var ITEMS = [
+        { m: "2026-12", p: "memory", status: "public", name: "org-brain-generator", desc: "Composable Org Brain generator with 7 presets, 6 stack axes, 0-100 analog confidence scoring, and a question-set factory.", rel: "bm25lite and chunklib (June), codemap (August), medallion-org-brain-kit (December).", repo: "https://github.com/Amarel-Taylor-Scott/org-brain-generator", demo: "/playgrounds/github-portfolio-org-brain/" },
+        { m: "2026-12", p: "memory", status: "public", name: "medallion-org-brain-kit", desc: "Bronze, Silver, and Gold knowledge pipeline with bi-temporal episode extraction and 0-100 contention resolution.", rel: "bq-entity-resolution (June) and semantic-linker (August).", repo: "https://github.com/Amarel-Taylor-Scott/medallion-org-brain-kit", demo: "/playgrounds/bitemporal-contention-extractor-lab/" },
+        { m: "2026-08", p: "memory", status: "demo", name: "codemap and semantic-linker", desc: "Cross-repository code-graph tracer and guarded primitive composition engine, cataloged across 257 historical repositories.", rel: "Ideas carried into the multi-silo CodeGraph explorer.", repo: "", demo: "/playgrounds/org-brain-graph-explorer/" },
+        { m: "2026-06", p: "memory", status: "public", name: "bm25lite and chunklib", desc: "Persistable pure-Python Okapi BM25 index paired with a chunker that never splits a code block.", rel: "Lexical retrieval layer used by the offline Org Brain playgrounds.", repo: "https://github.com/Amarel-Taylor-Scott/bm25lite", demo: "/playgrounds/obsidian-analog-vault-workbench/" },
+        { m: "2026-06", p: "memory", status: "public", name: "bq-entity-resolution", desc: "SQL blocking, fuzzy entity linkage, and cannot-link reconciliation for noisy public directories.", rel: "Later reused for 4-state entity resolution.", repo: "https://github.com/Amarel-Taylor-Scott/bq-entity-resolution", demo: "/playgrounds/sample-org-explorer/" },
+
+        { m: "2026-12", p: "verify", status: "public", name: "claim-consistency-auditor", desc: "Numeric consistency checks, exact quote-span verification, polarity warnings, and invisible Unicode and bidi scanning.", rel: "llm-safety-framework (May) and cot-contracts (June).", repo: "https://github.com/Amarel-Taylor-Scott/claim-consistency-auditor", demo: "/playgrounds/claim-checker/" },
+        { m: "2026-12", p: "verify", status: "public", name: "multihop-contradiction-verifier", desc: "Builds contention graphs across documents to catch date inversions, numeric drift, and authority overrides.", rel: "The Bad Investigator benchmark and DueCare evaluations.", repo: "https://github.com/Amarel-Taylor-Scott/multihop-contradiction-verifier", demo: "/playgrounds/policy-contradiction-shield/" },
+        { m: "2026-12", p: "verify", status: "queued", name: "evidence-core and case-binder-engine", desc: "RFC 8785 JCS canonical JSON for Python and JavaScript, Merkle checkpoints, and redacted SHA-256 evidence binders.", rel: "The JCS canonicalizer playground and DueCare chain-of-custody work.", repo: "", demo: "/playgrounds/jcs-canonicalizer/" },
+        { m: "2026-12", p: "verify", status: "public", name: "pacer-ach-safety-verifier", desc: "Analysis of Competing Hypotheses matrix verifier that requires disconfirming evidence before high-impact decisions.", rel: "scenario-pacer-engine.", repo: "https://github.com/Amarel-Taylor-Scott/pacer-ach-safety-verifier", demo: "/playgrounds/analog-calibration-lab/" },
+        { m: "2026-05", p: "verify", status: "public", name: "duecare-journey-android and Bad Investigator benchmark", desc: "An offline legal pocket companion for migrant workers, paired with a benchmark of multi-hop investigation failures.", rel: "Starting point for the public-interest verification and accessibility work.", repo: "https://github.com/Amarel-Taylor-Scott/duecare-journey-android", demo: "/projects/" },
+
+        { m: "2026-12", p: "agents", status: "public", name: "deterministic-loop-fence", desc: "Circuit breaker for runaway tool-call loops with a deterministic token-bucket budget.", rel: "token-budget-guard and retry-backoff (June).", repo: "https://github.com/Amarel-Taylor-Scott/deterministic-loop-fence", demo: "" },
+        { m: "2026-12", p: "agents", status: "public", name: "replay-diff-kit", desc: "Deterministic replay debugger that bisects state-hash divergence and migrates versioned save states.", rel: "agenttape tool-call recording (June).", repo: "https://github.com/Amarel-Taylor-Scott/replay-diff-kit", demo: "/forge/" },
+        { m: "2026-12", p: "agents", status: "public", name: "skill-meta-linter", desc: "Strict static linter for agent skill packs: pinned references, license consistency, and token budgets.", rel: "open-harness-hub (May) and capability-manifest-validator (June).", repo: "https://github.com/Amarel-Taylor-Scott/skill-meta-linter", demo: "" },
+        { m: "2026-12", p: "agents", status: "queued", name: "skill-framework-compiler and skill-to-script-distiller", desc: "Compile one skill spec into 7 harness formats, and distill recurring skills into tested, zero-token Python scripts.", rel: "skill-meta-linter.", repo: "", demo: "" },
+        { m: "2026-06", p: "agents", status: "public", name: "agenttape and cot-contracts", desc: "A recorder and delta-debugger for agent tool loops, and design-by-contract checks for reasoning steps.", rel: "Early foundation for the deterministic harness gates.", repo: "https://github.com/Amarel-Taylor-Scott/agenttape", demo: "" },
+
+        { m: "2026-12", p: "spatial", status: "demo", name: "Cinema Lab: 6 browser studios", desc: "A night racer, an eroded-island flight engine, a 2.5D puppet rig, a Navier-Stokes wind tunnel, a raymarched SDF world, and a 3D prompt compiler.", rel: "The C++17 procedural cinema engine.", repo: "https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit", demo: "/cinema-lab/" },
+        { m: "2026-12", p: "spatial", status: "public", name: "Game Forge and canvas2d-loop-kit", desc: "24 playable browser games and engineering simulations built on zero-dependency loop and sandbox kits.", rel: "baltor-3d-fox-survival (September).", repo: "https://github.com/Amarel-Taylor-Scott/canvas2d-loop-kit", demo: "/forge/" },
+        { m: "2026-09", p: "spatial", status: "public", name: "baltor-3d-fox-survival", desc: "A single-file 3D survival world comparing harness-guided and baseline procedural generation side by side.", rel: "Led to the Fox Valley and Wildlands worlds in Game Forge.", repo: "https://github.com/Amarel-Taylor-Scott/baltor-3d-fox-survival-and-side-by-side-comparisons", demo: "/forge/" },
+
+        { m: "2026-12", p: "data", status: "public", name: "q4-i2-dp-recursive-pacer", desc: "Dynamic-programming router that assigns compute budgets across operating regimes.", rel: "worldexplorer (June).", repo: "https://github.com/Amarel-Taylor-Scott/q4-i2-dp-recursive-pacer", demo: "/playgrounds/situation-prioritizer/" },
+        { m: "2026-12", p: "data", status: "public", name: "grant-and-funding-radar", desc: "Deterministic ranker for non-dilutive grants and funding notices.", rel: "kaggle-radar (June).", repo: "https://github.com/Amarel-Taylor-Scott/grant-and-funding-radar", demo: "" },
+        { m: "2026-06", p: "data", status: "public", name: "chunkweight and densityweight", desc: "Leave-chunk-out sample influence and near-duplicate downweighting for tabular and time-series ML.", rel: "Data-valuation primitives.", repo: "https://github.com/Amarel-Taylor-Scott/chunkweight", demo: "" },
+        { m: "2025-12", p: "data", status: "public", name: "Real-ESRGAN-2025", desc: "PyTorch implementation of the Real-ESRGAN image super-resolution model, the earliest public repository in this window.", rel: "Precedes the procedural texture and media work.", repo: "https://github.com/taylor-s-amarel/Real-ESRGAN-2025", demo: "" },
+
+        { m: "2026-12", p: "media", status: "demo", name: "Braille Embosser Studio", desc: "Grade 1 .brf paginator with 6-dot cell inspector, round-trip check, and download.", rel: "The BRF embosser test files project (August).", repo: "", demo: "/playgrounds/braille-tactile-studio/" },
+        { m: "2026-12", p: "media", status: "demo", name: "Pose Biomechanics & Auto-Cut Lab", desc: "Joint-angle rep counter that rejects shallow reps and emits an FFmpeg trim command.", rel: "rep-counter (June) and the cali_app workout editor (August).", repo: "https://github.com/Amarel-Taylor-Scott/rep-counter", demo: "/playgrounds/biomechanics-rep-lab/" },
+        { m: "2026-12", p: "media", status: "demo", name: "Surprise & Cadence Writing Lab", desc: "Per-sentence surprise, rhythm variety, pivot detection, and cliche flags.", rel: "HumorVibes notes (August) and cot-contracts (June).", repo: "https://github.com/Amarel-Taylor-Scott/cot-contracts", demo: "/playgrounds/surprise-cadence-lab/" },
+        { m: "2026-12", p: "media", status: "public", name: "media-remix-pipeline", desc: "Rights-gated, deterministic FFmpeg remix pipeline for beat sync, reframing, captions, and loudness checks.", rel: "ai-video-pipeline (October) and 26 legacy FFmpeg notebooks.", repo: "https://github.com/Amarel-Taylor-Scott/media-remix-pipeline", demo: "/playgrounds/content-studio/" },
+        { m: "2026-12", p: "media", status: "queued", name: "cloud-drive-atlas and mtp-vault-sync", desc: "PII-filtered Drive search portal builder and triple-verified phone-to-vault sync, tested on 55,332 handset files.", rel: "Storage verification work.", repo: "", demo: "" }
+      ];
+      var STATUS = { "public": ["is-pass", "Public repo"], queued: ["is-warn", "Queued"], demo: ["", "Live demo"] };
+      var MONTH_FMT = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric", timeZone: "UTC" });
+      var SHORT_FMT = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+      function mDate(m) { return new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1)); }
+
+      var q = document.getElementById("q"), sortEl = document.getElementById("sort");
+      var state = { q: TL.state.get("q"), p: TL.state.get("area"), m: TL.state.get("month"), sort: TL.state.get("sort") || "new" };
+      q.value = state.q; sortEl.value = state.sort;
+
+      function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function hl(s) {
+        var safe = esc(s), t = state.q.trim();
+        if (!t) return safe;
+        var re = new RegExp("(" + esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+        return safe.replace(re, "<mark>$1</mark>");
+      }
+
+      var nPublic = ITEMS.filter(function (i) { return i.status === "public"; }).length;
+      var nDemo = ITEMS.filter(function (i) { return i.demo; }).length;
+      document.getElementById("kpis").innerHTML =
+        '<div class="kpi"><div class="val">' + ITEMS.length + '</div><div class="lbl">Systems and milestones</div></div>' +
+        '<div class="kpi"><div class="val">' + nPublic + '</div><div class="lbl">With public source</div></div>' +
+        '<div class="kpi"><div class="val">' + nDemo + '</div><div class="lbl">With a live demo</div></div>' +
+        '<div class="kpi"><div class="val">' + PILLARS.length + '</div><div class="lbl">Areas of work</div></div>';
+
+      function baseFiltered(ignore) {
+        var t = state.q.trim().toLowerCase();
+        return ITEMS.filter(function (i) {
+          return (ignore === "p" || !state.p || i.p === state.p) &&
+                 (ignore === "m" || !state.m || i.m === state.m) &&
+                 (!t || (i.name + " " + i.desc + " " + i.rel).toLowerCase().indexOf(t) !== -1);
+        });
+      }
+
+      function renderTimeline() {
+        var pool = baseFiltered("m");
+        var counts = MONTHS.map(function (m) { return pool.filter(function (i) { return i.m === m; }).length; });
+        var max = Math.max.apply(null, counts.concat([1]));
+        document.getElementById("timeline").innerHTML = MONTHS.map(function (m, idx) {
+          var n = counts[idx], pct = Math.round((n / max) * 82);
+          return '<button type="button" class="tl-bar" data-m="' + m + '" aria-pressed="' + (state.m === m) + '" aria-label="' + MONTH_FMT.format(mDate(m)) + ': ' + n + (n === 1 ? " system" : " systems") + '"' + (n ? "" : " disabled") + '><span class="n">' + (n || "") + '</span><span class="fill" style="height:' + pct + '%"></span></button>';
+        }).join("");
+        document.getElementById("tl-labels").innerHTML = MONTHS.map(function (m) { return "<span>" + SHORT_FMT.format(mDate(m)) + "</span>"; }).join("");
+      }
+
+      function renderChips() {
+        var pool = baseFiltered("p");
+        var all = [{ id: "", label: "All areas", n: pool.length }].concat(PILLARS.map(function (p) {
+          return { id: p.id, label: p.label, n: pool.filter(function (i) { return i.p === p.id; }).length };
+        }));
+        document.getElementById("pillar-chips").innerHTML = all.map(function (c) {
+          return '<button type="button" class="chip" data-p="' + c.id + '" aria-pressed="' + (c.id === state.p) + '">' + esc(c.label) + ' <span class="count">' + c.n + '</span></button>';
+        }).join("");
+      }
+
+      function renderCards() {
+        var rows = baseFiltered().slice();
+        rows.sort(function (a, b) {
+          if (state.sort === "az") return a.name.localeCompare(b.name);
+          return state.sort === "old" ? a.m.localeCompare(b.m) : b.m.localeCompare(a.m);
+        });
+        var label = rows.length + " of " + ITEMS.length + " systems";
+        if (state.m) label += " in " + MONTH_FMT.format(mDate(state.m));
+        document.getElementById("count").innerHTML = esc(label) + ((state.q || state.p || state.m) ? ' · <button type="button" class="btn btn-quiet" id="reset" style="min-height:0;padding:0">Clear filters</button>' : "");
+        var cards = document.getElementById("cards");
+        if (!rows.length) {
+          cards.innerHTML = '<div class="empty"><p>Nothing matches these filters.</p><button type="button" class="btn btn-secondary" data-reset>Clear Filters</button></div>';
+          return;
+        }
+        var pmap = {}; PILLARS.forEach(function (p) { pmap[p.id] = p.label; });
+        cards.innerHTML = rows.map(function (i) {
+          var st = STATUS[i.status];
+          var links = (i.demo ? '<a class="btn" href="' + i.demo + '">Open Demo</a>' : "") +
+            (i.repo ? '<a class="btn btn-secondary" href="' + i.repo + '">View Source</a>' : "") +
+            (!i.repo && i.status === "queued" ? '<span style="font-size:0.82rem;color:var(--muted)">Source publishes soon</span>' : "");
+          return '<article class="card"><div class="meta-list"><span class="tag">' + MONTH_FMT.format(mDate(i.m)) + '</span><span class="tag ' + st[0] + '">' + st[1] + '</span><span class="tag">' + esc(pmap[i.p]) + '</span></div>' +
+            '<h2>' + hl(i.name) + '</h2><p>' + hl(i.desc) + '</p>' +
+            '<div class="lineage"><b>Builds on:</b> ' + hl(i.rel) + '</div>' +
+            (links ? '<div class="card-foot">' + links + '</div>' : "") + '</article>';
+        }).join("");
+      }
+
+      function sync() {
+        TL.state.set({ q: state.q.trim(), area: state.p, month: state.m, sort: state.sort === "new" ? "" : state.sort });
+        renderTimeline(); renderChips(); renderCards();
+      }
+      function reset() { state.q = ""; state.p = ""; state.m = ""; q.value = ""; sync(); q.focus(); }
+
+      document.getElementById("timeline").addEventListener("click", function (e) { var b = e.target.closest(".tl-bar"); if (!b) return; state.m = state.m === b.dataset.m ? "" : b.dataset.m; sync(); });
+      document.getElementById("pillar-chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; state.p = state.p === b.dataset.p ? "" : b.dataset.p; sync(); });
+      document.addEventListener("click", function (e) { if (e.target.closest("#reset,[data-reset]")) reset(); });
+      q.addEventListener("input", TL.debounce(function () { state.q = q.value; sync(); }, 120));
+      sortEl.addEventListener("change", function () { state.sort = sortEl.value; sync(); });
+      sync();
+    })();
+  </script>
+</body>
+</html>
