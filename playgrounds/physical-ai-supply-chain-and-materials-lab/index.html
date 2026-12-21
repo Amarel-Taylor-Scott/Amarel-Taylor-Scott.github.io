@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physical-AI Supply-Chain, Materials Science & Manufacturing Rebound Lab | Teleion Labs</title>
+<meta name="description" content="Interactive Jevons-paradox AI token-compression rebound, 10-tier physical manufacturing bottleneck simulator, and SiC/AlSiC/AlN semiconductor thermal materials figure-of-merit lab.">
+<style>
+  :root[data-theme="dark"] {
+    --bg: #080b12; --panel: #101726; --panel2: #0c121e; --ink: #e8eef8; --muted: #97abc4;
+    --accent: #22d3ee; --gold: #f59e0b; --jade: #34d399; --rose: #fb7185; --border: #22314a;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f4ed; --panel: #ffffff; --panel2: #eeece2; --ink: #141b29; --muted: #4b5a70;
+    --accent: #0b6bcb; --gold: #b45309; --jade: #047857; --rose: #be123c; --border: #d5d1c4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 20px 56px; }
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { color: var(--ink); text-decoration: none; font-size: 0.84rem; padding: 6px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); }
+  .pill.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.btn { cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--ink); padding: 6px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; }
+  .cta { background: var(--accent); color: #041019; border: none; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; }
+  :root[data-theme="light"] .cta { color: #ffffff; }
+  .hero { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+  .eyebrow { font-family: ui-monospace, monospace; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+  h1 { margin: 8px 0 10px; font-size: clamp(1.45rem, 2.6vw, 2.1rem); line-height: 1.2; }
+  .sub { color: var(--muted); max-width: 920px; margin: 0 0 14px; font-size: 0.96rem; }
+  .notice { font-size: 0.78rem; color: var(--muted); background: var(--panel2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .ctrl { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .ctrl small { color: var(--muted); font-size: 0.76rem; display: block; margin-top: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi strong { display: block; font-size: 1.45rem; font-family: ui-monospace, monospace; color: var(--accent); }
+  .kpi span { font-size: 0.8rem; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .panel h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .tier { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+  .tier-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .tier-title { font-weight: 700; font-size: 0.92rem; }
+  .badge { font-family: ui-monospace, monospace; font-size: 0.73rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+  .bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; font-size: 0.75rem; color: var(--muted); }
+  .bar-track { height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.83rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mono { font-family: ui-monospace, monospace; }
+  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="nav-links">
+      <a class="pill" href="/v2/">Teleion v2</a>
+      <a class="pill" href="/compare/">Compare</a>
+      <a class="pill" href="/confidence/">0-100 Confidence</a>
+      <a class="pill" href="/universe/">Universe</a>
+      <a class="pill active" href="/supply-chain/">Physical-AI Supply Chain &amp; Materials</a>
+      <a class="pill" href="/edgar/">SEC EDGAR</a>
+      <a class="pill" href="/lab/">3D Engineering Lab</a>
+    </div>
+    <div class="nav-links">
+      <button class="btn" id="themeBtn" type="button">Toggle Theme</button>
+      <a class="cta" href="https://start.teleionlabs.com/?utm_source=social&amp;utm_campaign=org_brain">Open Free Org Brain</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">Physical-AI Manufacturing &amp; Materials Science Simulator [MODEL CALIBRATED 0-100]</div>
+    <h1>When Token Costs Drop 50x-500x, Bottlenecks Move From Software Into Atoms</h1>
+    <p class="sub">
+      Interactive simulator backed by our open-source <code>Amarel-Taylor-Scott/equity-research-signal-kit</code> (10-tier Jevons supply-chain rebound engine) and <code>teleion-physical-ai-materials-and-supply-chain-lab</code> (semiconductor thermal substrate figure-of-merit &amp; fab BOM Herfindahl concentration). Explore how cheaper autonomous agents multiply total physical task volume across 800V HVDC power, AlSiC/SiC thermal composites, 800G/1.6T photonics, CoWoS substrates, lithography, and critical minerals.
+    </p>
+    <div class="notice">
+      Research &amp; Engineering Disclaimer: Quantitative physical-systems, materials-science, and supply-chain bottleneck model only (`[MODELED ESTIMATE]` with `70%` default usable evidence confidence floor). Nothing on this page is financial, investment, or trading advice.
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="ctrl">
+      <label><span>Token Efficiency Gain</span><span class="mono" id="lblEff">50x</span></label>
+      <input id="inEff" type="range" min="2" max="500" value="50" step="2">
+      <small> Algorithmic + quantization + PACER routing compression per task.</small>
+    </div>
+    <div class="ctrl">
+      <label><span>Agent Task-Volume Elasticity</span><span class="mono" id="lblElast">1.45</span></label>
+      <input id="inElast" type="range" min="0.50" max="2.20" value="1.45" step="0.05">
+      <small>&gt;1.00 = Jevons expansion (always-on agents expand total physical demand).</small>
+    </div>
+    <div class="ctrl">
+      <label><span>Rack Power &amp; Thermal Density</span><span class="mono" id="lblRack">130 kW/rack</span></label>
+      <input id="inRack" type="range" min="40" max="260" value="130" step="10">
+      <small>Drives liquid cooling, 800V HVDC rectification, and CTE-matched baseplates.</small>
+    </div>
+    <div class="ctrl">
+      <label><span>Tariff &amp; Domestic Reshoring Shock</span><span class="mono" id="lblTariff">40%</span></label>
+      <input id="inTariff" type="range" min="0" max="100" value="40" step="5">
+      <small>Amplifies HHI concentration &amp; domestic fab qualification moats.</small>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><strong id="kpiRegime">JEVONS REBOUND ACTIVE</strong><span>Physical Demand Regime</span></div>
+    <div class="kpi"><strong id="kpiMult">2.34x</strong><span>Net Physical Infrastructure Torque</span></div>
+    <div class="kpi"><strong id="kpiTopTier">CoWoS &amp; Substrates</strong><span>Highest Bottleneck Pressure Tier</span></div>
+    <div class="kpi"><strong id="kpiTopMat">4H-SiC / AlSiC MMC</strong><span>Optimal CTE-Matched Thermal Substrate</span></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>10-Tier Physical Supply-Chain &amp; Manufacturing Bottleneck Propagation</h2>
+      <div style="font-size:0.82rem;color:var(--muted);">Continuous 0-100 analog calibration (70% default usable confidence floor across primary filings, lead-time disclosures, and fab utilization).</div>
+      <div id="tierList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Semiconductor &amp; Thermal Materials Figure-of-Merit (SiC / AlSiC / AlN / Cu)</h2>
+      <div style="font-size:0.82rem;color:var(--muted);">Evaluates thermal conductivity (W/m-K), die CTE mismatch against 4.2 ppm/K Si/SiC power &amp; AI dies, specific stiffness, and feedstock HHI concentration as rack kW scales.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Material / Composite</th>
+            <th>k (W/m-K)</th>
+            <th>CTE Delta</th>
+            <th>FOM (0-100)</th>
+          </tr>
+        </thead>
+        <tbody id="matBody"></tbody>
+      </table>
+
+      <h2 style="margin-top:22px;">Open-Source GitHub Repositories &amp; Live Silos</h2>
+      <div style="font-size:0.83rem;color:var(--muted);display:grid;gap:8px;margin-top:8px;">
+        <div class="tier">
+          <div class="tier-title">Amarel-Taylor-Scott/equity-research-signal-kit</div>
+          <div>Public MIT Python package: 10-tier Physical-AI supply-chain rebound engine, walk-forward factor ranker, and Rule 01/02 AST gates.</div>
+          <a href="https://github.com/Amarel-Taylor-Scott/equity-research-signal-kit" target="_blank" rel="noopener" style="color:var(--accent);font-size:0.8rem;">View on GitHub -&gt;</a>
+        </div>
+        <div class="tier">
+          <div class="tier-title">Teleion Multi-Silo Analog 0-100 Org Brain</div>
+          <div>Connect GitHub code, CAD/materials specs, SEC filings, and operational runbooks with 70% default usable confidence and RFC 8785 JCS receipts.</div>
+          <a href="https://teleionlabs.com/examples/github-org-brain" target="_blank" rel="noopener" style="color:var(--accent);font-size:0.8rem;">Open Live Multi-Silo Org Brain -&gt;</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div>Teleion Labs Physical-AI Supply-Chain &amp; Materials Science Studio | Zero binary framing | 70% Default Usable Confidence</div>
+    <div>
+      <a href="https://github.com/Amarel-Taylor-Scott/equity-research-signal-kit">GitHub</a> |
+      <a href="https://teleionlabs.com/examples/github-org-brain">Org Brain Demo</a> |
+      <a href="https://start.teleionlabs.com/?utm_source=social&amp;utm_campaign=org_brain">Start Free</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const TIERS = [
+  { id: "cowos", name: "Advanced CoWoS Packaging, Interposers & ABF Substrates", beta: 0.94, util: 0.93, lead: 18, hhi: 4650, qual: 24, reshor: 0.71, conf: 86 },
+  { id: "hvdc", name: "Grid Transformers, 800V HVDC Rectifiers & Switchgear", beta: 0.92, util: 0.91, lead: 22, hhi: 3400, qual: 24, reshor: 0.68, conf: 85 },
+  { id: "photonics", name: "800G/1.6T Optical Photonics, InP Lasers & Co-Packaged Optics", beta: 0.95, util: 0.89, lead: 15, hhi: 3600, qual: 18, reshor: 0.58, conf: 84 },
+  { id: "thermal", name: "Thermal Composites (AlSiC/SiC/Cu) & Direct Liquid Cooling", beta: 0.89, util: 0.87, lead: 16, hhi: 3850, qual: 22, reshor: 0.76, conf: 82 },
+  { id: "hbm", name: "HBM Die Stacking & High-Density Enterprise Storage", beta: 0.91, util: 0.90, lead: 14, hhi: 4200, qual: 18, reshor: 0.54, conf: 86 },
+  { id: "litho", name: "EUV/DUV Lithography, Photomasks & Process Metrology", beta: 0.78, util: 0.86, lead: 20, hhi: 5400, qual: 30, reshor: 0.64, conf: 88 },
+  { id: "minerals", name: "Critical Minerals (Gallium, Antimony, Rare Earths, SiC Powder)", beta: 0.74, util: 0.83, lead: 24, hhi: 4400, qual: 28, reshor: 0.88, conf: 78 },
+  { id: "nuclear", name: "Nuclear Baseload, Uranium Conversion & HALEU Fuel Cycle", beta: 0.81, util: 0.85, lead: 26, hhi: 4900, qual: 34, reshor: 0.82, conf: 81 },
+  { id: "robotics", name: "Autonomous Industrial Robotics, Edge Actuators & Defense ISR", beta: 0.84, util: 0.79, lead: 13, hhi: 2900, qual: 18, reshor: 0.79, conf: 79 },
+  { id: "reshoring", name: "Domestic Terafab Automation, Cleanrooms & Specialty Gas Systems", beta: 0.76, util: 0.84, lead: 19, hhi: 3500, qual: 24, reshor: 0.93, conf: 80 }
+];
+
+const MATERIALS = [
+  { name: "4H-SiC Single Crystal", k: 370, cte: 4.3, stiff: 0.96, hhi: 4100 },
+  { name: "AlSiC MMC (63% SiC)", k: 195, cte: 6.8, stiff: 0.88, hhi: 3850 },
+  { name: "Aluminum Nitride (AlN)", k: 220, cte: 4.6, stiff: 0.84, hhi: 3600 },
+  { name: "Diamond-Cu Composite", k: 520, cte: 6.2, stiff: 0.91, hhi: 5800 },
+  { name: "OFHC Copper Baseplate", k: 390, cte: 17.0, stiff: 0.42, hhi: 2100 },
+  { name: "Organic ABF Substrate", k: 18, cte: 13.5, stiff: 0.36, hhi: 6400 }
+];
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function render() {
+  const eff = Number(document.getElementById("inEff").value);
+  const elast = Number(document.getElementById("inElast").value);
+  const rack = Number(document.getElementById("inRack").value);
+  const tariff = Number(document.getElementById("inTariff").value) / 100;
+
+  document.getElementById("lblEff").textContent = eff + "x";
+  document.getElementById("lblElast").textContent = elast.toFixed(2);
+  document.getElementById("lblRack").textContent = rack + " kW/rack";
+  document.getElementById("lblTariff").textContent = Math.round(tariff * 100) + "%";
+
+  const logGain = Math.log10(eff);
+  const torque = Math.pow(1 + logGain * 0.65, elast) / Math.pow(1 + logGain * 0.65, 0.82);
+  const rackFactor = rack / 100;
+  const netMult = clamp(torque * (0.72 + 0.28 * rackFactor), 0.45, 5.50);
+  const jevons = elast > 1.0;
+
+  document.getElementById("kpiRegime").textContent = jevons ? "JEVONS REBOUND ACTIVE" : "COMPRESSION DIGESTION";
+  document.getElementById("kpiMult").textContent = netMult.toFixed(2) + "x";
+
+  const scoredTiers = TIERS.map(t => {
+    const rackBoost = (t.id === "thermal" || t.id === "hvdc") ? (rackFactor - 1) * 0.18 : 0;
+    const effUtil = clamp(t.util * (0.65 + 0.35 * netMult * t.beta) + rackBoost, 0, 1);
+    const utilKnee = effUtil > 0.78 ? clamp((effUtil - 0.78) / 0.22, 0, 1) : effUtil * 0.6;
+    const pressure = clamp((0.36 * utilKnee + 0.24 * (t.lead / 26) + 0.22 * (t.hhi / 6500) + 0.18 * (t.qual / 36) + tariff * t.reshor * 0.12) * 100, 18, 99.4);
+    const heat = clamp((0.46 * clamp(netMult / 2.6, 0, 1) * t.beta + 0.34 * (pressure / 100) + 0.20 * (rackFactor / 2.0)) * 100, 15, 99.2);
+    const strategy = clamp((0.32 * (t.qual / 34) + 0.30 * t.reshor * (0.6 + 0.6 * tariff) + 0.20 * (t.hhi / 6000) + 0.18 * (t.conf / 100)) * 100, 20, 98.8);
+    return { ...t, pressure, heat, strategy };
+  }).sort((a, b) => b.pressure - a.pressure);
+
+  document.getElementById("kpiTopTier").textContent = scoredTiers[0].name.split(",")[0];
+
+  document.getElementById("tierList").innerHTML = scoredTiers.map((t, i) => `
+    <div class="tier">
+      <div class="tier-head">
+        <span class="tier-title">#${i + 1} ${t.name}</span>
+        <span class="badge">Confidence: ${t.conf}% (&gt;=70% Floor)</span>
+      </div>
+      <div class="bars">
+        <div>Bottleneck: <strong class="mono">${t.pressure.toFixed(1)}</strong><div class="bar-track"><div class="bar-fill" style="width:${t.pressure}%;background:var(--gold)"></div></div></div>
+        <div>Heat: <strong class="mono">${t.heat.toFixed(1)}</strong><div class="bar-track"><div class="bar-fill" style="width:${t.heat}%;background:var(--accent)"></div></div></div>
+        <div>Strategy Moat: <strong class="mono">${t.strategy.toFixed(1)}</strong><div class="bar-track"><div class="bar-fill" style="width:${t.strategy}%;background:var(--jade)"></div></div></div>
+      </div>
+    </div>
+  `).join("");
+
+  const dieCte = 4.2;
+  const cteWeight = clamp(0.28 + (rack - 40) / 520, 0.25, 0.55);
+  const kWeight = clamp(0.54 - (rack - 40) / 800, 0.30, 0.55);
+  const stiffWeight = 1 - cteWeight - kWeight;
+
+  const scoredMats = MATERIALS.map(m => {
+    const kNorm = clamp(m.k / 450, 0, 1);
+    const delta = Math.abs(m.cte - dieCte);
+    const cteCompat = clamp(1 - delta / 14.5, 0, 1);
+    const tariffPen = tariff * (m.hhi / 10000) * 0.14;
+    const fom = clamp((kWeight * kNorm + cteWeight * cteCompat + stiffWeight * m.stiff - tariffPen) * 100, 12, 99.1);
+    return { ...m, delta, fom };
+  }).sort((a, b) => b.fom - a.fom);
+
+  document.getElementById("kpiTopMat").textContent = scoredMats[0].name;
+  document.getElementById("matBody").innerHTML = scoredMats.map(m => `
+    <tr>
+      <td><strong>${m.name}</strong></td>
+      <td class="mono">${m.k}</td>
+      <td class="mono">${m.delta.toFixed(1)} ppm/K</td>
+      <td class="mono" style="color:var(--accent);font-weight:700;">${m.fom.toFixed(1)}</td>
+    </tr>
+  `).join("");
+}
+
+for (const id of ["inEff", "inElast", "inRack", "inTariff"]) {
+  document.getElementById(id).addEventListener("input", render);
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+render();
+</script>
+</body>
+</html>
