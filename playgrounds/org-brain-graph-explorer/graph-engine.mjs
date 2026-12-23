@@ -189,7 +189,7 @@ export function exportBlueprintMarkdown(blueprint) {
     `> ${blueprint.tagline || "Vector + Graph Org Brain workspace seed."}`,
     "",
     "- **Teleion Labs Platform:** https://teleionlabs.com/",
-    "- **Org Brain Workspace Setup:** https://app.teleionlabs.com/start",
+    "- **Start an Org Brain:** https://teleionlabs.com/brain",
     "- **Remote OAuth 2.1 MCP Endpoint:** https://app.teleionlabs.com/mcp/v1",
     "",
     "## Nodes",

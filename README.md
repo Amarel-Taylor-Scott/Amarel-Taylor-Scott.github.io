@@ -2,7 +2,7 @@
 
 I'm a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and the founder of [Teleion Labs](https://teleionlabs.com/). I spent four years building counter-trafficking tools at Migrasia. I now study what AI systems miss when a worker asks for help and the evidence is spread across records.
 
-[Teleion Labs](https://teleionlabs.com/) · [Start Org Brain](https://app.teleionlabs.com/start) · [Interactive Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/) · [3D Game Forge](https://amarel-taylor-scott.github.io/forge/) · [Benchmarks Portfolio](https://benchmarks.teleionlabs.com/portfolio/)
+[Teleion Labs](https://teleionlabs.com/) · [Start Org Brain](https://teleionlabs.com/brain) · [Interactive Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/) · [3D Game Forge](https://amarel-taylor-scott.github.io/forge/) · [Benchmarks Portfolio](https://benchmarks.teleionlabs.com/portfolio/)
 
 ## Selected work
 
@@ -38,8 +38,8 @@ I'm a [Kaggle Notebooks Grandmaster](https://www.kaggle.com/taylorsamarel) and t
 30. [Bad Investigator Live Diagnostic Samples | 13 models, 32K ablation & 24-item audit](https://benchmarks.teleionlabs.com/papers/Bad_Investigator_Problem_Live_Diagnostic_Samples_2026.pdf)
 31. [Bad Investigator Diagnostic Audit | Executed Kaggle notebook & receipts](https://www.kaggle.com/code/taylorsamarel/bad-investigator-live-diagnostic-samples-audit)
 32. [Teleion 3D WebGL2/WebGPU Game Forge | 18 playable browser games, 3D CFD/FEA lab & native engines](https://amarel-taylor-scott.github.io/forge/)
-33. [Zero-Signup Developer Playgrounds (17 Client-Side Tools) | Computer-Use Set-of-Mark Studio, Multi-Silo 225-Repo + Drive Org Brain, 0-100 Analog Grader & 5-Game HTML5 Arcade](https://amarel-taylor-scott.github.io/playgrounds/)
-34. [Teleion Multi-Silo Analog 0-100 Org Brain | 225 GitHub Repos + Google Drive + CodeGraph/DocGraph Hybrid Vector & Graph RRF (70% Default Usable Confidence)](https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/)
+33. [Playgrounds | Small tools that run in your browser](https://amarel-taylor-scott.github.io/playgrounds/)
+34. [An Org Brain made from public repositories, in your browser](https://amarel-taylor-scott.github.io/playgrounds/github-portfolio-org-brain/)
 
 [More research, software and data](https://benchmarks.teleionlabs.com/portfolio/)
 
@@ -55,7 +55,7 @@ That's why we'll ask what an agent checked, whether the evidence changed its min
 
 ## More work
 
-[Teleion Labs](https://teleionlabs.com/) · [Start Org Brain](https://app.teleionlabs.com/start) · [Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/) · [3D Game Forge](https://amarel-taylor-scott.github.io/forge/) · [Benchmark methods](https://teleionlabs.com/benchmarks/methodology/) · [Baltor](https://baltor.ai/) · [Taylor Amarel](https://tayloramarel.com/) · [Archive](https://papers.tayloramarel.com/)
+[Teleion Labs](https://teleionlabs.com/) · [Start Org Brain](https://teleionlabs.com/brain) · [Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/) · [3D Game Forge](https://amarel-taylor-scott.github.io/forge/) · [Benchmark methods](https://teleionlabs.com/benchmarks/methodology/) · [Baltor](https://baltor.ai/) · [Taylor Amarel](https://tayloramarel.com/) · [Archive](https://papers.tayloramarel.com/)
 
 [Software and notebooks](https://benchmarks.teleionlabs.com/portfolio/#work) · [Papers](https://benchmarks.teleionlabs.com/portfolio/#reading) · [Research questions](https://benchmarks.teleionlabs.com/portfolio/#questions)
 
