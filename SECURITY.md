@@ -8,7 +8,7 @@ Active `main` branch releases and tagged publications for `Amarel-Taylor-Scott.g
 
 Please do **not** open a public GitHub issue for security vulnerabilities, accidental credential exposure, personally identifiable information (PII) findings, or benchmark contamination reports.
 
-Send a private report to **`taylor@teleionlabs.com`** (CC `amarel.taylor.s@gmail.com`) with:
+Send a private report to **`taylor@teleionlabs.com`** with:
 
 1. Affected repository (`Amarel-Taylor-Scott/Amarel-Taylor-Scott.github.io`), file path, and commit SHA.
 2. Minimal reproduction steps or exact hash/pattern match.
