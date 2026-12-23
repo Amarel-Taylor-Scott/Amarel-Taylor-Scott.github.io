@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Org Brain Preview &amp; Discovery Pool | Teleion Labs</title>
-  <meta name="description" content="Preview a skeletal Org Brain built from public business information, inspect 0-100 confidence across six dimensions, preserve competing addresses, and explore next discovery questions locally in your browser.">
+  <meta name="description" content="Preview an Org Brain with made-up companies: what it found, how sure it is from 0 to 100, where two records differ, and what it would ask next. Runs in your browser.">
   <link rel="canonical" href="https://amarel-taylor-scott.github.io/playgrounds/public-org-twin-discovery/">
   <meta property="og:title" content="Org Brain Preview &amp; Discovery Pool | Teleion Labs">
-  <meta property="og:description" content="Preview discovered entities, relationships, 0-100 confidence dimensions, and next business questions locally in your browser.">
+  <meta property="og:description" content="An Org Brain preview with made-up companies, in your browser.">
   <meta property="og:url" content="https://amarel-taylor-scott.github.io/playgrounds/public-org-twin-discovery/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://teleionlabs.com/assets/teleion-share-preview.jpg">
@@ -70,21 +70,21 @@
   <main id="main">
     <section>
       <h1>Org Brain Preview</h1>
-      <p class="lead">Select a public business twin or enter a company domain to preview discovered entities, confidence scores, competing records, and next questions.</p>
+      <p class="lead">Pick a company to see what an Org Brain found, how sure it is, where two records differ, and what it would ask next.</p>
+      <p class="lead"><strong>Every company on this page is made up</strong>, with its addresses and all its details.</p>
     </section>
 
     <section class="card" aria-label="Preview controls">
       <div class="controls">
         <label for="presetSelect" style="font-weight:600">Business sample</label>
         <select id="presetSelect">
-          <option value="ko_hvac">KO HVAC (Kingston, PA - Heating &amp; Cooling)</option>
-          <option value="smurl_hvac">Smurl HVAC (Scranton, PA - Commercial &amp; Residential)</option>
-          <option value="angel_hvac">Angel Heating &amp; Cooling (Philadelphia Area, PA)</option>
-          <option value="rohrers">Rohrer's Concrete &amp; Quarry (Lititz, PA)</option>
-          <option value="petersheim">Petersheim Water Well Drilling (Morgantown, PA)</option>
-          <option value="phoenix">Phoenix Courier &amp; Freight (Central PA)</option>
+          <option value="sample_heating">Dappleford Heating and Cooling (heating and cooling)</option>
+          <option value="sample_comfort">Fennwick Lantern Heating and Air (homes and offices)</option>
+          <option value="sample_plumbing">Quibblebrook Plumbing (plumbing)</option>
+          <option value="sample_stone">Gravelwhistle Concrete and Stone (concrete and quarry)</option>
+          <option value="sample_wells">Deepthimble Well Drilling (water wells)</option>
+          <option value="sample_courier">Zipwillow Courier (local delivery)</option>
         </select>
-        <input id="customName" type="text" placeholder="Optional custom business or domain" aria-label="Custom business or domain">
         <button id="runBtn" class="primary" type="button">Build preview</button>
       </div>
 
@@ -97,7 +97,7 @@
     </section>
 
     <section class="card" aria-labelledby="assertionsTitle">
-      <h2 id="assertionsTitle">Discovered Knowledge (0-100 Confidence)</h2>
+      <h2 id="assertionsTitle">What the Org Brain found (0 to 100)</h2>
       <ul id="assertionsList" class="list"></ul>
     </section>
 
@@ -113,7 +113,7 @@
   </main>
 
   <footer>
-    <span>Runs locally in your browser. Zero uploads.</span>
+    <span>All companies are made up. Runs in your browser and uploads nothing.</span>
     <nav aria-label="Footer">
       <a href="https://teleionlabs.com/brain">Open live product</a>
       <a href="https://app.teleionlabs.com/openapi.json">API reference</a>
@@ -124,48 +124,48 @@
   <script>
     (function () {
       var SAMPLES = {
-        ko_hvac: {
+        sample_heating: {
           entities: 28, edges: 27, conf: "91.9%", questionsCount: 17,
           assertions: [
-            { text: "PA contractor registration PA169105 and EPA 608 certification on public site", score: 92 },
+            { text: "Contractor registration and refrigerant certificate named on the website", score: 92 },
             { text: "$99 diagnostic service and flat-rate repair pricing published", score: 88 },
-            { text: "Customer financing offered through Wells Fargo and Synchrony", score: 92 },
-            { text: "WordPress + ServiceTitan + Housecall Pro scheduling widgets detected", score: 96 },
-            { text: "Competing addresses preserved: Kingston operating office vs registered filing address", score: 78 }
+            { text: "Customer financing offered through two lenders", score: 92 },
+            { text: "Website with an online scheduling form", score: 96 },
+            { text: "Competing addresses preserved: workshop at 12 Example Street vs registered office at 40 Example Street", score: 78 }
           ],
           axes: [
             ["Assertion confidence", 92], ["Source authority", 90], ["Information freshness", 91],
             ["Independent corroboration", 84], ["Entity resolution", 95], ["Operational relevance", 96]
           ],
           questions: [
-            { text: "Connect accounting software (QuickBooks or spreadsheets) to reconcile financed invoices", priority: "96/100" },
+            { text: "Connect accounting software or spreadsheets to reconcile financed invoices", priority: "96/100" },
             { text: "Verify flat-rate repair pricebook revisions against recent technician work orders", priority: "91/100" },
-            { text: "Confirm active expiration dates for general liability insurance and PA169105", priority: "89/100" }
+            { text: "Confirm active expiration dates for general liability insurance and the contractor registration", priority: "89/100" }
           ]
         },
-        smurl_hvac: {
+        sample_comfort: {
           entities: 14, edges: 13, conf: "89.0%", questionsCount: 15,
           assertions: [
-            { text: "Mitsubishi and Rheem equipment installation and preventative maintenance", score: 89 },
-            { text: "Customer financing available via Synchrony across residential and commercial jobs", score: 86 },
-            { text: "Squarespace web platform with multi-location Scranton territory coverage", score: 94 }
+            { text: "Installation of two equipment brands and preventive maintenance", score: 89 },
+            { text: "Customer financing for home and office jobs", score: 86 },
+            { text: "Website that names three towns it serves", score: 94 }
           ],
           axes: [
             ["Assertion confidence", 89], ["Source authority", 88], ["Information freshness", 90],
             ["Independent corroboration", 80], ["Entity resolution", 92], ["Operational relevance", 94]
           ],
           questions: [
-            { text: "Link manufacturer warranty registrations (Mitsubishi, Rheem) to installed customer serials", priority: "94/100" },
-            { text: "Identify dispatch calendar and branch assignment rules across Scranton locations", priority: "90/100" },
+            { text: "Link manufacturer warranty registrations to installed customer serials", priority: "94/100" },
+            { text: "Identify dispatch calendar and branch assignment rules across its locations", priority: "90/100" },
             { text: "Connect accounting system to track preventative maintenance agreement renewals", priority: "87/100" }
           ]
         },
-        angel_hvac: {
+        sample_plumbing: {
           entities: 49, edges: 48, conf: "87.6%", questionsCount: 14,
           assertions: [
-            { text: "PA contractor registration PA037522 and multi-county Philadelphia service area", score: 90 },
+            { text: "Contractor registration and a service area of several towns", score: 90 },
             { text: "Virtual estimates, same-day emergency dispatch, and maintenance plans", score: 86 },
-            { text: "WordPress website with online quote intake and multiple payment options", score: 91 }
+            { text: "Website with online quote requests and multiple payment options", score: 91 }
           ],
           axes: [
             ["Assertion confidence", 88], ["Source authority", 87], ["Information freshness", 89],
@@ -173,16 +173,16 @@
           ],
           questions: [
             { text: "Compare virtual estimate quotes against final completed job margins after labor and parts", priority: "95/100" },
-            { text: "Verify warranty terms and active standing for contractor registration PA037522", priority: "90/100" },
+            { text: "Verify warranty terms and active standing for the contractor registration", priority: "90/100" },
             { text: "Reconcile card, check, and financed payments against open customer invoices", priority: "88/100" }
           ]
         },
-        rohrers: {
+        sample_stone: {
           entities: 23, edges: 22, conf: "90.5%", questionsCount: 14,
           assertions: [
-            { text: "Ready-mix concrete, crushed limestone quarry, sand, aggregate, and dump-truck hauling (since 1886)", score: 93 },
-            { text: "WordPress + HubSpot + Cloudflare web stack with 24/7 dispatch cues", score: 95 },
-            { text: "Competing addresses preserved: quarry scale house vs billing office", score: 81 }
+            { text: "Ready-mix concrete, crushed limestone quarry, sand, aggregate, and dump-truck hauling", score: 93 },
+            { text: "Website with a contact form and round-the-clock dispatch", score: 95 },
+            { text: "Competing addresses preserved: quarry at 7 Example Street vs billing office at 90 Example Street", score: 81 }
           ],
           axes: [
             ["Assertion confidence", 91], ["Source authority", 92], ["Information freshness", 88],
@@ -191,31 +191,31 @@
           questions: [
             { text: "Link quarry scale tickets and concrete batch logs to customer job-costing invoices", priority: "95/100" },
             { text: "Check fleet DOT maintenance intervals across tri-axle and ready-mix trucks", priority: "91/100" },
-            { text: "Verify active PennDOT aggregate certifications and environmental quarry permits", priority: "89/100" }
+            { text: "Verify current aggregate certificates and environmental quarry permits", priority: "89/100" }
           ]
         },
-        petersheim: {
+        sample_wells: {
           entities: 34, edges: 33, conf: "90.6%", questionsCount: 16,
           assertions: [
-            { text: "Water well drilling, geothermal boring, and water treatment systems (PAHIC 178737, since 1916)", score: 92 },
+            { text: "Water well drilling, geothermal boring, and water treatment systems", score: 92 },
             { text: "Free estimates and customer financing options published", score: 87 },
-            { text: "WordPress + HubSpot intake forms detected", score: 94 }
+            { text: "Website with a form for new customers", score: 94 }
           ],
           axes: [
             ["Assertion confidence", 91], ["Source authority", 90], ["Information freshness", 89],
             ["Independent corroboration", 84], ["Entity resolution", 93], ["Operational relevance", 94]
           ],
           questions: [
-            { text: "Link DCNR geological well-log depth records and township permits to customer properties", priority: "95/100" },
+            { text: "Link well depth records and township permits to customer properties", priority: "95/100" },
             { text: "Track drilling rig maintenance hours and pump warranty coverage windows", priority: "90/100" },
             { text: "Connect accounting system to reconcile deposit schedules on multi-day drilling jobs", priority: "87/100" }
           ]
         },
-        phoenix: {
+        sample_courier: {
           entities: 18, edges: 24, conf: "91.0%", questionsCount: 14,
           assertions: [
-            { text: "24/7 immediate pickup, local courier delivery, and palletized freight across Central PA", score: 91 },
-            { text: "Lancaster, York, and Harrisburg route territory discovered", score: 90 },
+            { text: "24/7 immediate pickup, local courier delivery, and palletized freight across the area", score: 91 },
+            { text: "Three delivery routes found", score: 90 },
             { text: "Proof-of-delivery and commercial fleet insurance workflows inferred (status: unknown until connected)", score: 72 }
           ],
           axes: [
@@ -231,7 +231,6 @@
       };
 
       var presetEl = document.getElementById("presetSelect");
-      var customEl = document.getElementById("customName");
       var runBtn = document.getElementById("runBtn");
 
       function esc(s) {
@@ -239,17 +238,13 @@
       }
 
       function render() {
-        var d = SAMPLES[presetEl.value] || SAMPLES.ko_hvac;
-        var custom = customEl.value.trim();
+        var d = SAMPLES[presetEl.value] || SAMPLES.sample_heating;
         document.getElementById("kpiEntities").textContent = String(d.entities);
         document.getElementById("kpiEdges").textContent = String(d.edges);
         document.getElementById("kpiConf").textContent = d.conf;
         document.getElementById("kpiQuestions").textContent = String(d.questionsCount);
 
         var items = d.assertions.slice();
-        if (custom) {
-          items.unshift({ text: "Custom target queued for public-footprint discovery: " + custom, score: 85 });
-        }
         document.getElementById("assertionsList").innerHTML = items.map(function (a) {
           return '<li class="row-item"><span>' + esc(a.text) + '</span><span class="badge">' + a.score + '%</span></li>';
         }).join("");
